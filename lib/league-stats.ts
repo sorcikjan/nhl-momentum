@@ -112,6 +112,18 @@ export function skaterWindow(from: string, to: string): Promise<SkaterRow[]> {
   return shared(`league/skaters-all/${from}_${to}`, 6 * HOUR, () => skaters(windowQuery(from, to), 21_600));
 }
 
+// One skater's NHL regular seasons before `season`, summed into one row: his
+// career normal for the radar. Faceoffs are left out (defensemen have no row
+// there); any other report missing means no career rather than zeros.
+export async function skaterCareerBefore(id: number, season: string): Promise<SkaterRow | null> {
+  const q = `isAggregate=true&cayenneExp=${encodeURIComponent(`playerId=${id} and gameTypeId=2 and seasonId<${season}`)}`;
+  const names = ['summary', 'realtime', 'timeonice', 'penalties', 'percentages'];
+  const reports = await Promise.all(names.map(n => report('skater', n, q, 604_800).catch(() => [])));
+  if (!reports.every(r => r.length)) return null;
+  const [summary, realtime, toi, penalties, percentages] = reports;
+  return mergeSkaters(summary, realtime, toi, penalties, percentages, []).find(r => r.id === id) ?? null;
+}
+
 export function goalieTable(season: string): Promise<GoalieRow[]> {
   const past = isPast(season);
   const ttl = past ? 604_800 : 21_600;

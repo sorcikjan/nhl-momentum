@@ -6,11 +6,12 @@
 import type { GoalieRow, SkaterRow } from '@/lib/league-stats';
 import { ordinal, percentile } from '@/lib/profile-context';
 
-export type Axis = { key: string; label: string; season: number; recent: number | null };
+export type Axis = { key: string; label: string; season: number; recent: number | null; career?: number | null };
 export type Character = { axes: Axis[]; unused: string[] };
 
 const MIN_GP = 5; // Heat, SV%, radar and ranks start at 5 NHL games
 const MIN_RECENT_GP = 4;
+const MIN_CAREER_GP = 40; // fewer NHL games before this season and a career says nothing
 const per60 = (v: number, toiSec: number) => (toiSec > 0 ? (v * 3600) / toiSec : 0);
 const pg = (v: number, gp: number) => (gp > 0 ? v / gp : 0);
 
@@ -35,17 +36,20 @@ const D_AXES: SkaterAxisDef[] = [
 ];
 
 // Percentiles against his position (5+ games). The recent curve places his
-// last-3-weeks rate in the same season distribution.
-export function characterAxes(me: SkaterRow, recent: SkaterRow | null, field: SkaterRow[]): Character {
+// last-3-weeks rate in the same season distribution, and the career curve his
+// NHL seasons before this one.
+export function characterAxes(me: SkaterRow, recent: SkaterRow | null, field: SkaterRow[], career: SkaterRow | null = null): Character {
   const pool = field.filter(r => r.pos === me.pos && r.gp >= MIN_GP);
   const unused: string[] = [];
   if (me.pos === 'F' && pg(me.shToiSec, me.gp) < 30) unused.push('Penalty kill');
   if (me.pos === 'F' && pg(me.faceoffs, me.gp) < 2) unused.push('Faceoffs');
   if (me.gp < MIN_GP || !pool.length) return { axes: [], unused };
   const useRecent = recent && recent.gp >= MIN_RECENT_GP ? recent : null;
+  const useCareer = career && career.gp >= MIN_CAREER_GP ? career : null;
   const axes = (me.pos === 'D' ? D_AXES : F_AXES).map(d => {
     const xs = pool.map(d.of);
-    return { key: d.key, label: d.label, season: percentile(xs, d.of(me)), recent: useRecent ? percentile(xs, d.of(useRecent)) : null };
+    return { key: d.key, label: d.label, season: percentile(xs, d.of(me)), recent: useRecent ? percentile(xs, d.of(useRecent)) : null,
+      career: useCareer ? percentile(xs, d.of(useCareer)) : null };
   });
   return { axes, unused };
 }
@@ -68,7 +72,7 @@ export function goalieAxes(me: GoalieRow, field: GoalieRow[]): Character {
   const axes = defs.map(d => {
     const xs = pool.map(d.of).filter((v): v is number => v != null);
     const v = d.of(me);
-    return { key: d.key, label: d.label, season: v == null ? 0 : percentile(xs, v), recent: null };
+    return { key: d.key, label: d.label, season: v == null ? 0 : percentile(xs, v), recent: null, career: null };
   });
   return { axes, unused: [] };
 }

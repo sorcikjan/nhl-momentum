@@ -26,12 +26,19 @@ describe('Radar', () => {
     { key: 'g', label: 'Goals', season: 99, recent: 99 }, { key: 'a', label: 'Assists', season: 64, recent: 38 },
     { key: 's', label: 'Shots', season: 99, recent: 96 },
   ];
-  it('two curves, the recent value on each label and a delta when it moved 5+', () => {
+  it('two curves and the recent value on each label, no arrows: the chart shows the move', () => {
     const out = html(<Radar axes={axes} unused={['Faceoffs']} />);
     expect(out).toContain('Assists');
-    expect(out).toContain('▼26');
-    expect(out).not.toContain('▼3');
+    expect(out).toContain('>38<');
+    expect(out).not.toMatch(/[▲▼]/);
+    expect(out).not.toContain('Career');
     expect(out).toContain('Faceoffs · not used');
+  });
+  it('a third, grey dashed curve and legend entry when there is a career', () => {
+    const out = html(<Radar axes={axes.map(a => ({ ...a, career: 70 }))} unused={[]} />);
+    expect(out).toContain('Career');
+    expect(out).toContain('#b8c0cc');
+    expect(out).toContain('career 70');
   });
   it('empty state says how many games are still missing', () => {
     const out = html(<Radar axes={[]} unused={[]} emptyNote={{ have: 2, need: 5 }} labels={['Save %', 'Even strength', 'Shorthanded']} />);

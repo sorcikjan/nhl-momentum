@@ -35,6 +35,14 @@ describe('characterAxes', () => {
     expect(r.axes.find(a => a.label === 'Assists')!.recent).toBe(0);
     expect(characterAxes(me, { ...recent, gp: 3 }, [...field, me]).axes.every(a => a.recent === null)).toBe(true);
   });
+  it('the career curve is placed in this season\'s distribution; none under 40 games before', () => {
+    const career = sk({ id: me.id, gp: 160, toiSec: 160 * 900, g: 10, a: 40, sog: 300 });
+    const r = characterAxes(me, null, [...field, me], career);
+    expect(r.axes.find(a => a.label === 'Goals')!.career).toBeLessThan(r.axes.find(a => a.label === 'Goals')!.season);
+    expect(r.axes.every(a => a.career != null)).toBe(true);
+    expect(characterAxes(me, null, [...field, me], { ...career, gp: 39 }).axes.every(a => a.career === null)).toBe(true);
+    expect(characterAxes(me, null, [...field, me]).axes.every(a => a.career === null)).toBe(true);
+  });
   it('a player under 5 games gets no axes and no NaN', () => {
     const rookie = sk({ id: 1, gp: 2, toiSec: 0, g: 0, a: 0, sog: 0 });
     expect(characterAxes(rookie, null, [...field, rookie]).axes).toEqual([]);

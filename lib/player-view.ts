@@ -3,7 +3,7 @@
 import type { ProfileV3View, Result } from '@/components/player/v3/types';
 import { deriveOutStatus, daysAgo, fetchPeers, fetchPlayer, fetchSeasonPhase } from '@/lib/data';
 import { ppmToHeat } from '@/lib/heat';
-import { goalieTable, leagueSavePct, skaterSummary, skaterTable, skaterWindow, type GoalieRow, type SkaterRow } from '@/lib/league-stats';
+import { goalieTable, leagueSavePct, skaterSummary, skaterTable, skaterWindow, skaterCareerBefore, type GoalieRow, type SkaterRow } from '@/lib/league-stats';
 import { nextGame } from '@/lib/next-game';
 import { currentSeason, getPlayerLanding } from '@/lib/nhl-api';
 import { heatSeries } from '@/lib/player-profile';
@@ -49,7 +49,7 @@ export async function buildPlayerView(id: string): Promise<PlayerPageData | null
   const today = new Date().toISOString().slice(0, 10);
   const snap: Record<string, any> = metricTimeline?.[metricTimeline.length - 1] ?? {};
 
-  const [phase, landing, peers, table, window, goalies, next] = await Promise.all([
+  const [phase, landing, peers, table, window, goalies, next, career] = await Promise.all([
     fetchSeasonPhase().catch(() => ({ isPreseason: false })),
     getPlayerLanding(Number(id), 21600).catch(() => null),
     isGoalie ? Promise.resolve([]) : fetchPeers().catch(() => []),
@@ -57,6 +57,7 @@ export async function buildPlayerView(id: string): Promise<PlayerPageData | null
     isGoalie ? Promise.resolve([] as SkaterRow[]) : skaterWindow(minus(today, 21), today),
     isGoalie ? goalieTable(season) : Promise.resolve([] as GoalieRow[]),
     nextGame(team, today),
+    isGoalie ? Promise.resolve(null) : skaterCareerBefore(player.id, season).catch(() => null),
   ]);
 
   // Past NHL seasons ranked against their own league (skaters).
@@ -131,7 +132,7 @@ export async function buildPlayerView(id: string): Promise<PlayerPageData | null
       date: l.date, opp: `${l.home ? '' : '@'}${l.opp}`, result: l.result,
       cells: [String(l.g), String(l.a), String(l.sog)], strong: [l.g > 0, false, false], heat: l.heat,
     }));
-    character = meS ? characterAxes(meS, window.find(r => r.id === player.id) ?? null, table) : { axes: [], unused: [] };
+    character = meS ? characterAxes(meS, window.find(r => r.id === player.id) ?? null, table, career) : { axes: [], unused: [] };
     totals = meS ? seasonTotals(meS, table, false) : [
       { label: 'GAMES', value: String(gp), rank: null }, { label: 'GOALS', value: String(snap.season_goals ?? 0), rank: null },
       { label: 'ASSISTS', value: String(snap.season_assists ?? 0), rank: null }, { label: 'POINTS', value: String(Number(snap.season_goals ?? 0) + Number(snap.season_assists ?? 0)), rank: null },
