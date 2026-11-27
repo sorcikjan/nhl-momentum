@@ -1,27 +1,34 @@
 'use client';
-// The profile's four tabs. Every panel is server-rendered into the HTML; this
-// only switches which one shows, keeps ?tab= in the URL, and pins the compact
-// header + tab bar under the site header once they scroll out of view.
+// The profile's tabs (a player's four by default, a team's three). Every panel
+// is server-rendered into the HTML; this only switches which one shows, keeps
+// ?tab= in the URL, and pins the compact header + tab bar under the site
+// header once they scroll out of view.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 export type TabKey = 'now' | 'games' | 'player' | 'career';
 export const TABS: TabKey[] = ['now', 'games', 'player', 'career'];
-const LABEL: Record<TabKey, string> = { now: 'Now', games: 'Games', player: 'Player', career: 'Career' };
+const DEFAULT_TABS = TABS;
+const DEFAULT_LABEL: Record<TabKey, string> = { now: 'Now', games: 'Games', player: 'Player', career: 'Career' };
 
-type Props = { hero: ReactNode; mini: ReactNode; panels: Record<TabKey, ReactNode>; initial: TabKey };
+type Props<K extends string> = {
+  hero: ReactNode; mini: ReactNode; panels: Record<K, ReactNode>; initial: NoInfer<K>;
+  tabs?: readonly K[]; labels?: Record<K, string>; label?: string;
+};
 
-export function ProfileTabs({ hero, mini, panels, initial }: Props) {
-  const [tab, setTab] = useState<TabKey>(initial);
+export function ProfileTabs<K extends string = TabKey>({ hero, mini, panels, initial, tabs, labels, label = 'Player profile' }: Props<K>) {
+  const TABS = (tabs ?? DEFAULT_TABS) as readonly K[];
+  const LABEL = (labels ?? DEFAULT_LABEL) as Record<K, string>;
+  const [tab, setTab] = useState<K>(initial);
   const [pinned, setPinned] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
 
   // The page is cached without a query string; the tab comes from the URL here.
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get('tab') as TabKey | null;
+    const t = new URLSearchParams(window.location.search).get('tab') as K | null;
     // Read once after hydration: the cached HTML can't know the query string.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (t && TABS.includes(t)) setTab(t);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- read once after hydration
 
   useEffect(() => {
     const el = barRef.current;
@@ -33,7 +40,7 @@ export function ProfileTabs({ hero, mini, panels, initial }: Props) {
     return () => io.disconnect();
   }, []);
 
-  const go = (t: TabKey) => {
+  const go = (t: K) => {
     setTab(t);
     const url = new URL(window.location.href);
     if (t === 'now') url.searchParams.delete('tab'); else url.searchParams.set('tab', t);
@@ -44,12 +51,12 @@ export function ProfileTabs({ hero, mini, panels, initial }: Props) {
   // "Games ›" style links inside the panels.
   const onClick = (e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest('[data-goto]') as HTMLElement | null;
-    const t = a?.dataset.goto as TabKey | undefined;
+    const t = a?.dataset.goto as K | undefined;
     if (t && TABS.includes(t)) { e.preventDefault(); go(t); }
   };
 
   const bar = (
-    <div role="tablist" aria-label="Player profile" className="flex border-b px-2" style={{ borderColor: 'var(--border-soft)', background: 'var(--bg)' }}>
+    <div role="tablist" aria-label={label} className="flex border-b px-2" style={{ borderColor: 'var(--border-soft)', background: 'var(--bg)' }}>
       {TABS.map(t => (
         <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => go(t)}
           className="flex-1 py-3 text-xs font-bold lg:w-[150px] lg:flex-none lg:py-3.5 lg:text-sm"

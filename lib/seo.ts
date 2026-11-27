@@ -125,3 +125,34 @@ export function parsePredictionDate(s: string | undefined): string | null {
 export function predictionSitemapDates(today: string): string[] {
   return Array.from({ length: 15 }, (_, i) => new Date(Date.parse(`${today}T12:00:00Z`) + (i - 7) * 86_400_000).toISOString().slice(0, 10));
 }
+
+// A team page: the team, where it sits on the site, and its quick answers.
+export function teamLd(t: { name: string; url: string; logo: string; division: string; athletes: { name: string; url: string }[] }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SportsTeam',
+    name: t.name,
+    url: t.url,
+    sport: 'Ice Hockey',
+    logo: t.logo,
+    memberOf: { '@type': 'SportsOrganization', name: 'National Hockey League', url: 'https://www.nhl.com' },
+    ...(t.division && { description: `${t.name}, ${t.division} Division of the NHL.` }),
+    athlete: t.athletes.map(a => ({ '@type': 'Person', name: a.name, url: a.url })),
+  };
+}
+
+export function breadcrumbLd(items: { name: string; url: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: it.url })),
+  };
+}
+
+export function faqLd(faq: { q: string; a: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  };
+}
