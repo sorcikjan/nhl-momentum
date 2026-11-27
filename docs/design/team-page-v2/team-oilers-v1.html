@@ -1,0 +1,271 @@
+<h2>Týmová stránka v2 · Edmonton Oilers, skutečná data · + SEO</h2>
+<p class="subtitle">Nové: body v průběhu sezóny, lídři, kdo chybí, power ranking, doma/venku, krajané, čísla dresů, odkaz na preview. Vpravo SEO kostra stránky.</p>
+<style>  .pv{position:relative;background:#0d0f14;color:#e8ecf2;border-radius:26px;overflow:hidden;font-family:Inter,system-ui,sans-serif;width:360px;max-width:100%;margin:0 auto;line-height:1.35;border:6px solid #000;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+  .pv .scr{height:740px;overflow-y:auto;scrollbar-width:none}
+  .pv .scr::-webkit-scrollbar{display:none}
+  .pv:not([data-tab="now"]) .scr{padding-top:64px}
+  .pv:not([data-tab="now"]) .heroP{display:none}
+  .pv .panel{display:none}
+  .pv[data-tab="now"] [data-p="now"],.pv[data-tab="games"] [data-p="games"],.pv[data-tab="player"] [data-p="player"],.pv[data-tab="career"] [data-p="career"]{display:block}
+  .pv[data-tab="now"] .tabs [data-t="now"],.pv[data-tab="games"] .tabs [data-t="games"],.pv[data-tab="player"] .tabs [data-t="player"],.pv[data-tab="career"] .tabs [data-t="career"]{color:#fff;box-shadow:inset 0 -2px 0 #ff5a1f}
+  /* sticky mini header */
+  .pv .mini{position:absolute;left:0;right:0;top:0;z-index:6;height:64px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(135deg,#F47A38 0%,#8a4018 60%,#1a0f08 100%);transform:translateY(-100%);transition:transform .2s}
+  .pv.stuck .mini,.pv:not([data-tab="now"]) .mini{transform:none}
+  .pv .mini.det{background:linear-gradient(135deg,#CE1126 0%,#700a14 60%,#140406 100%)}
+  .pv .mini img{height:44px;border-radius:50%;background:rgba(0,0,0,.25)}
+  .pv .mini b{font-size:16px;font-weight:900;display:block;line-height:1.1}
+  .pv .mini span{font-size:11px;color:rgba(255,255,255,.85)}
+  .pv .mini u{text-decoration:none;font-weight:800;color:#fff}
+  .pv .mini u.am{color:#ffd060}
+  .pv .mini .h{margin-left:auto;text-align:right;font-size:22px;font-weight:900;color:#fff;line-height:1}
+  .pv .mini .h small{display:block;font:700 8px/1 ui-monospace,monospace;letter-spacing:1px;color:rgba(255,255,255,.75)}
+  .pv .mini .h.na{color:rgba(255,255,255,.45)}
+  .pv .tabwrap{position:sticky;top:0;z-index:5;background:#0d0f14}
+  .pv.stuck[data-tab="now"] .tabwrap{top:64px}
+  .pv .tabs{display:flex;border-bottom:1px solid #1e232e;padding:0 8px}
+  .pv .tabs span{flex:1;text-align:center;font-size:12px;font-weight:700;padding:12px 0;color:#5c6577;cursor:pointer}
+  /* hero */
+  .pv .hero{position:relative;height:178px;overflow:hidden}
+  .pv .hero .num{position:absolute;right:-4px;top:-22px;font-size:160px;font-weight:900;line-height:1;color:rgba(255,255,255,.08)}
+  .pv .hero img.ph{position:absolute;right:0;bottom:0;height:168px}
+  .pv .hero img.logo{position:absolute;left:14px;top:12px;height:54px}
+  .pv .hero .nm{position:absolute;left:16px;bottom:12px}
+  .pv .hero .f{font-size:15px;font-weight:600;color:rgba(255,255,255,.85)}
+  .pv .hero .l{font-size:32px;font-weight:900;line-height:1;letter-spacing:-.5px}
+  .pv .hero .pos{font-size:11px;color:rgba(255,255,255,.75);margin-top:4px}
+  .pv .body{padding:4px 10px 14px}
+  .pv .bio{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .pv .bio div{background:#141821;border-radius:10px;padding:8px 6px;text-align:center}
+  .pv .bio b{display:block;font-size:13px;font-weight:900;white-space:nowrap}
+  .pv .bio span{display:block;font-size:9px;color:#8a94a6;margin-top:2px;line-height:1.15}
+  .pv .say{font-size:15px;font-weight:800;margin:14px 4px 4px;line-height:1.3}
+  .pv .blk{margin-top:10px;background:#141821;border-radius:14px;padding:12px}
+  .pv .bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px}
+  .pv .bh .q{font-size:14px;font-weight:800}
+  .pv .bh .w{font:600 9px/1.2 ui-monospace,monospace;color:#5c6577;letter-spacing:.5px;text-transform:uppercase;text-align:right}
+  .pv .go{font-size:11px;font-weight:700;color:#ff8a4c;cursor:pointer;padding:2px 0}
+  .pv .hrow{display:flex;align-items:flex-end;gap:10px;margin-bottom:6px}
+  .pv .hv{font-size:56px;font-weight:900;line-height:.8;color:#ff3d00;letter-spacing:-2px}
+  .pv .hv.na{color:#2e3442}
+  .pv .dl{font-size:13px;font-weight:800;padding-bottom:2px}
+  .pv .dl.dn{color:#3a88ff}
+  .pv .dl small{display:block;font-size:10px;font-weight:600;color:#5c6577}
+  .pv .hk{margin-left:auto;text-align:right;font:700 8px/1.3 ui-monospace,monospace;letter-spacing:1px;color:#5c6577}
+  .pv .sub2{font:700 9px/1 ui-monospace,monospace;letter-spacing:1.2px;color:#5c6577;text-transform:uppercase;border-top:1px solid #232835;padding-top:10px;margin-top:10px}
+  .pv .games{display:flex;gap:5px;margin-top:8px}
+  .pv .gm{flex:1;border-radius:8px;padding:7px 0 6px;text-align:center;background:#0d0f14;min-height:38px}
+  .pv .gm b{display:block;font-size:12px;font-weight:900;line-height:1.1;color:#ff8a4c}
+  .pv .gm span{display:flex;align-items:center;justify-content:center;gap:3px;font-size:9px;color:#8a94a6;margin-top:5px}
+  .pv .gm.last{outline:1.5px solid #ff5a1f;outline-offset:-1.5px}
+  .pv .gm.off{border:1px dashed #262c38;background:none}
+  .pv .r{display:inline-block;width:15px;height:15px;border-radius:3px;font-size:9px;font-weight:800;line-height:15px;text-align:center;color:#0d0f14;font-style:normal}
+  .pv .gm .r{width:11px;height:11px;line-height:11px;font-size:7px}
+  .pv .r.w{background:#00e5a0}.pv .r.l{background:#ff4d6a}
+  .pv .lad{display:flex;align-items:flex-end;gap:3px;height:58px;margin-top:18px}
+  .pv .lad i{flex:1;background:#2a303d;border-radius:2px 2px 0 0;display:block}
+  .pv .lad i.me{background:#ff5a1f;position:relative}
+  .pv .lad i.me em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:800 10px/1.4 Inter,sans-serif;font-style:normal;color:#ff8a4c;white-space:nowrap}
+  .pv .ladl{display:flex;justify-content:space-between;font-size:9px;color:#5c6577;margin-top:4px}
+  .pv .gstarts div{display:grid;grid-template-columns:1fr 60px 22px;align-items:center;gap:8px;padding:4px 0;font-size:12px}
+  .pv .gstarts div i{grid-column:1;grid-row:1;height:14px;border-radius:3px;background:#2a303d;display:block}
+  .pv .gstarts div span{grid-column:2;grid-row:1;color:#8a94a6}
+  .pv .gstarts div b{grid-column:3;grid-row:1;text-align:right;font-weight:900}
+  .pv .gstarts div.me i{background:#ff5a1f}.pv .gstarts div.me span{color:#fff;font-weight:700}
+  .pv .strip{display:flex;align-items:center;gap:12px;background:#141821;border-radius:14px;padding:12px;margin-top:10px}
+  .pv .strip .nx{flex:1;font-size:14px}
+  .pv .strip .nx b{font-weight:800}
+  .pv .strip .nx span{display:block;font-size:11px;color:#8a94a6}
+  .pv .strip.am{background:#241c08;border:1px solid #4a3a10}
+  .pv .strip.am .nx b{color:#ffb000}
+  .pv .en{width:110px}
+  .pv .en .k{font:700 8px/1 ui-monospace,monospace;letter-spacing:1px;color:#5c6577}
+  .pv .en .bar{height:6px;border-radius:3px;background:#232835;margin-top:5px;overflow:hidden}
+  .pv .en .bar i{display:block;height:6px;border-radius:3px;background:#00e5a0}
+  .pv .en .v{display:flex;justify-content:space-between;font-size:11px;margin-top:3px;color:#8a94a6}
+  .pv .en .v b{color:#e8ecf2}
+  .pv .tot{display:flex;gap:6px}
+  .pv .tot div{flex:1;background:#0d0f14;border-radius:10px;padding:8px 0 7px;text-align:center}
+  .pv .tot b{display:block;font-size:20px;font-weight:900;line-height:1}
+  .pv .tot span{display:block;font:700 8px/1 ui-monospace,monospace;letter-spacing:1px;color:#5c6577;margin-top:3px}
+  .pv .tot em{display:block;font-style:normal;font-size:10px;font-weight:800;color:#8a94a6;margin-top:5px}
+  .pv .mo{font:700 9px/1 ui-monospace,monospace;letter-spacing:1.2px;color:#5c6577;text-transform:uppercase;margin:12px 0 2px}
+  .pv .gl{display:grid;grid-template-columns:48px 1fr 24px 24px 32px 40px;align-items:center;gap:4px;padding:8px 0;border-top:1px solid #1c212c;font-size:13px}
+  .pv .gl.g{grid-template-columns:48px 1fr 48px 40px 42px}
+  .pv .gl.hd{border:0;padding:0 0 2px;font:700 8px/1 ui-monospace,monospace;color:#5c6577;letter-spacing:.8px}
+  .pv .gl > :nth-child(n+3){text-align:right}
+  .pv .gl .d{color:#8a94a6;font-size:11px}
+  .pv .gl .o{font-weight:700;display:flex;align-items:center;gap:6px}
+  .pv .gl .z{color:#333a48}
+  .pv .gl .gg{color:#ff7a3a;font-weight:900}
+  .pv .gl .ht{font-weight:800}
+  .pv .more{font-size:11px;color:#8a94a6;text-align:center;margin-top:10px;padding:8px;border-radius:8px;background:#0d0f14}
+  .pv .leg2{display:flex;gap:14px;font-size:11px;color:#c5ccd8;margin:-2px 0 2px}
+  .pv .leg2 i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:5px}
+  .pv .nu{display:flex;gap:6px;justify-content:center;margin-top:4px}
+  .pv .nu span{font-size:10px;color:#5c6577;border:1px dashed #2a303d;border-radius:6px;padding:4px 7px}
+  .pv .cc{position:relative;display:flex;gap:8px;padding:0 4px 0 30px;margin-top:40px}
+  .pv .cc.mini{margin-top:30px}
+  .pv .cc .ax{position:absolute;left:0;right:0;font:700 8px/1 ui-monospace,monospace;color:#5c6577;border-top:1px solid #1e232e}
+  .pv .cc .ax span{position:absolute;left:0;top:-4px;background:#141821;padding-right:3px}
+  .pv .cc .ax.avg{border-top:1px dashed #5c6577}
+  .pv .cc .ax.avg span{color:#8a94a6}
+  .pv .cc .c{flex:1;position:relative;z-index:1}
+  .pv .cc .c i{position:absolute;bottom:0;left:12%;right:12%;border-radius:4px 4px 0 0;display:block}
+  .pv .cc .c .lb{position:absolute;left:-6px;right:-6px;text-align:center;line-height:1.1}
+  .pv .cc .c .lb b{display:block;font-size:13px;font-weight:900}
+  .pv .cc.mini .c .lb b{font-size:11px}
+  .pv .cc .c .lb small{font-size:9px;font-weight:700;color:#8a94a6}
+  .pv .cb{display:flex;gap:8px;padding:6px 4px 0 30px;border-top:1px solid #2a303d}
+  .pv .cb div{flex:1;text-align:center;font-size:9px;color:#8a94a6;line-height:1.2}
+  .pv .cb img{height:22px;display:block;margin:0 auto 2px}
+  .pv .cb b{display:block;color:#e8ecf2;font-size:9.5px;font-weight:700}
+  .pv .cb .dot{display:block;width:10px;height:10px;border-radius:50%;margin:2px auto 4px}
+  .pv .cap{font-size:9px;color:#5c6577;text-align:center;margin-top:6px}
+  .pv .hatch{background:repeating-linear-gradient(135deg,#CE1126 0 3px,#5a0a12 3px 6px)!important}
+  .pv .path{display:flex;flex-direction:column;margin-left:6px;border-left:2px solid #232835}
+  .pv .st{position:relative;padding:4px 0 8px 14px;font-size:12px}
+  .pv .st:before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:#2a303d;border:2px solid #141821}
+  .pv .st.now:before{background:#ff5a1f}
+  .pv .st b{font-weight:800}
+  .pv .st span{color:#8a94a6;font-size:11px}
+  .pv .st em{font-style:normal;color:#ff8a4c;font-weight:700;font-size:11px}
+  .pv .flags{display:flex;gap:6px;flex-wrap:wrap}
+  .pv .flags span{background:#1c212c;border-radius:8px;padding:6px 8px;font-size:11px}
+  .pv .flags span.mute{color:#5c6577;background:none;border:1px dashed #262c38}
+  .pv .flags b{font-weight:800}
+
+.pv .r.o{background:#ffb000}
+.pv .sr{display:grid;grid-template-columns:16px 1fr 26px 58px 34px 28px;gap:4px;align-items:center;padding:7px 4px;border-top:1px solid #1c212c;font-size:12.5px}
+.pv .sr.hd{border:0;padding:0 4px 3px;font:700 8px/1 ui-monospace,monospace;color:#5c6577;letter-spacing:.8px}
+.pv .sr > :nth-child(n+3){text-align:right}
+.pv .sr .p{color:#5c6577;font-size:11px}
+.pv .sr .o{display:flex;align-items:center;gap:6px;font-weight:700}
+.pv .sr .o img{height:18px;width:18px}
+.pv .sr b{font-weight:900}
+.pv .sr.me{background:rgba(255,90,31,.14);border-radius:8px;border-top-color:transparent}
+.pv .sr.me .o,.pv .sr.me b{color:#fff}.pv .sr.me .p{color:#ff8a4c}
+.pv .pos{color:#00e5a0}.pv .neg{color:#ff4d6a}
+.pv .games.ten{flex-wrap:wrap}.pv .games.ten .gm{flex:0 0 calc(20% - 4px)}
+.pv .gdb{display:flex;align-items:center;gap:5px;height:64px;margin-top:10px;position:relative}
+.pv .gdb:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #2a303d}
+.pv .gdb span{flex:1;display:flex;flex-direction:column;justify-content:center;height:100%}
+.pv .gdb i{display:block;border-radius:3px;width:100%}
+.pv .gdb i.up{background:#00e5a0;align-self:flex-end;margin-bottom:32px;transform:translateY(0)}
+.pv .gdb i.dn{background:#ff4d6a}
+.pv .cmp{margin-top:12px}.pv .cmp:first-child{margin-top:0}
+.pv .ct{display:flex;justify-content:space-between;font-size:12px}.pv .ct b{font-weight:800}.pv .ct span{color:#ff8a4c;font-weight:800}
+.pv .lad.sm{height:40px;margin-top:16px;gap:2px}
+.pv .hp{display:grid;grid-template-columns:38px 1fr 70px 26px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #1c212c}
+.pv .hp:first-of-type{border-top:0}
+.pv .hp img{height:38px;width:38px;border-radius:50%;background:#0d0f14;object-fit:cover}
+.pv .hn b{display:block;font-size:13px;font-weight:800}.pv .hn span{font-size:10px;color:#8a94a6}
+.pv .hb{height:6px;border-radius:3px;background:#232835;overflow:hidden}.pv .hb i{display:block;height:6px;background:#ff3d00;border-radius:3px}
+.pv .hh{font-size:16px;font-weight:900;color:#ff3d00;text-align:right}
+.pv .gl.t{grid-template-columns:1fr 18px 22px 20px 20px 24px 30px 26px}
+.pv .gl.t2{grid-template-columns:1fr 26px 26px 40px 38px}
+.pv .gl.t3{grid-template-columns:72px 1fr auto}
+.pv .gl.t3 > :nth-child(3){text-align:right}
+.pv .gl .o img{height:18px;width:18px}
+.pv .faq{border-top:1px solid #1c212c;padding:9px 0}.pv .faq:first-of-type{border-top:0}
+.pv .faq b{display:block;font-size:12.5px;font-weight:800}.pv .faq span{font-size:12px;color:#aab3c2}
+.pv .hero .num{font-size:120px;top:-8px}
+.pv .crumb{font-size:10px;color:#5c6577;padding:8px 14px 0}
+
+.pv .ld{flex:1;background:#0d0f14;border-radius:10px;padding:8px 4px 7px;text-align:center}
+.pv .ld img{height:36px;width:36px;border-radius:50%;object-fit:cover;background:#141821}
+.pv .ld span{display:block;font:700 7.5px/1 ui-monospace,monospace;letter-spacing:1px;color:#5c6577;margin-top:3px}
+.pv .ld b{display:block;font-size:19px;font-weight:900;line-height:1.1}
+.pv .ld em{display:block;font-style:normal;font-size:11px;font-weight:800}
+.pv .ld small{display:block;font-size:9px;color:#8a94a6;margin-top:1px}
+.pv .lds{display:flex;gap:5px}
+.pv .out{display:grid;grid-template-columns:1fr auto;gap:6px;padding:7px 0;border-top:1px solid #1c212c;font-size:12.5px}.pv .out:first-of-type{border-top:0}
+.pv .out b{font-weight:800}.pv .out span{font-size:11px;color:#ffb000;font-weight:700}.pv .out span.lt{color:#ff4d6a}
+.pv .hr2{display:flex;gap:6px;margin-top:8px}.pv .hr2 div{flex:1;background:#0d0f14;border-radius:10px;padding:7px 8px;font-size:11px;color:#8a94a6}.pv .hr2 b{display:block;font-size:15px;font-weight:900;color:#e8ecf2}
+.pv .pr{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #232835}.pv .pr .n{font-size:34px;font-weight:900;color:#ff3d00;line-height:.9}.pv .pr .t{flex:1;font-size:12px}.pv .pr .t b{display:block;font-size:13px;font-weight:800}
+.pv .gl.t4{grid-template-columns:20px 1fr 16px 22px 20px 20px 24px 28px}
+.seo{width:330px;font-family:Inter,system-ui,sans-serif;font-size:12.5px;color:#c5ccd8;background:#141821;border-radius:16px;padding:16px;line-height:1.45}
+.seo h3{margin:0 0 8px;color:#fff;font-size:14px}.seo h4{margin:14px 0 4px;color:#ff8a4c;font:700 9px/1 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}
+.seo .serp{background:#fff;color:#202124;border-radius:10px;padding:10px 12px;font-family:arial,sans-serif}.seo .serp .u{font-size:12px;color:#4d5156}.seo .serp .t{font-size:17px;color:#1a0dab;line-height:1.3;margin:2px 0}.seo .serp .d{font-size:13px;color:#4d5156}
+.seo code{background:#0d0f14;border-radius:4px;padding:1px 4px;font-size:11px}.seo li{margin-bottom:4px}.seo ul{padding-left:16px;margin:0}
+</style>
+<script>
+function pvTab(el){var pv=el.closest('.pv'),t=el.dataset.t;pv.dataset.tab=t;var s=pv.querySelector('.scr');s.scrollTop=0;pvScroll(s);if(event)event.stopPropagation();}
+function pvScroll(s){var pv=s.closest('.pv');pv.classList.toggle('stuck',pv.dataset.tab!=='now'||s.scrollTop>150);}
+</script>
+
+<div style="display:flex;gap:20px;justify-content:center;align-items:flex-start;flex-wrap:wrap">
+<div class="pv" data-tab="now">
+<div class="mini" style="background:linear-gradient(135deg,#FF4C00 0%,#8a2c06 45%,#041E42 100%)"><img src="https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg" alt="" style="background:none;border-radius:0"><div><b>Edmonton Oilers</b><span>1st Pacific · 17–6–4 · <u>Tonight vs SEA</u></span></div><div class="h">38<small>POINTS</small></div></div>
+<div class="scr" onscroll="pvScroll(this)">
+<div class="heroP"><div class="hero" style="background:linear-gradient(135deg,#FF4C00 0%,#8a2c06 45%,#041E42 100%)"><div class="num">EDM</div>
+<img class="logo" src="https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg" alt="" style="height:100px;top:auto;bottom:36px;left:auto;right:16px">
+<div class="nm"><div class="f">Edmonton</div><div class="l">OILERS</div><div class="pos">Standings, stats &amp; schedule 2026–27 · Pacific</div></div></div></div>
+<div class="tabwrap"><div class="tabs"><span data-t="now" onclick="pvTab(this)">Now</span><span data-t="games" onclick="pvTab(this)">Schedule</span><span data-t="player" onclick="pvTab(this)">Players</span></div></div>
+
+<div class="panel" data-p="now"><div class="body">
+<div class="bio"><div><b>1st</b><span>Pacific</span></div><div><b>38</b><span>points</span></div><div><b>17–6–4</b><span>record</span></div><div><b class="pos">+22</b><span>goal diff · 4th NHL</span></div></div>
+<div class="say">1st in the Pacific, 3 points clear of Vegas — but without a win in their last four games.</div>
+
+<div class="blk"><div class="bh"><span class="q">Where they stand</span><span class="w">Pacific · Nov 27</span></div>
+<div class="sr hd"><span></span><span>TEAM</span><span>GP</span><span>W-L-OT</span><span>DIFF</span><span>PTS</span></div><div class="sr me"><span class="p">1</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg" alt="">Oilers</span><span>27</span><span>17-6-4</span><span class="pos">+22</span><b>38</b></div><div class="sr"><span class="p">2</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/VGK_dark.svg" alt="">Golden Knights</span><span>26</span><span>15-6-5</span><span class="pos">+12</span><b>35</b></div><div class="sr"><span class="p">3</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/ANA_dark.svg" alt="">Ducks</span><span>26</span><span>12-13-1</span><span class="pos">+1</span><b>25</b></div><div class="sr"><span class="p">4</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/CGY_dark.svg" alt="">Flames</span><span>26</span><span>11-13-2</span><span class="neg">-22</span><b>24</b></div><div class="sr"><span class="p">5</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/SJS_dark.svg" alt="">Sharks</span><span>27</span><span>11-14-2</span><span class="neg">-30</span><b>24</b></div><div class="sr"><span class="p">6</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/SEA_dark.svg" alt="">Kraken</span><span>22</span><span>11-10-1</span><span class="neg">-5</span><b>23</b></div><div class="sr"><span class="p">7</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/LAK_dark.svg" alt="">Kings</span><span>22</span><span>8-12-2</span><span class="neg">-11</span><b>18</b></div><div class="sr"><span class="p">8</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/VAN_dark.svg" alt="">Canucks</span><span>27</span><span>6-20-1</span><span class="neg">-44</span><b>13</b></div>
+<div class="more">2nd in the West · 3rd in the NHL · full standings ›</div></div>
+
+<div class="blk"><div class="bh"><span class="q">The Pacific race</span><span class="w">points after each game</span></div><svg viewBox="0 0 300 150" width="100%" style="display:block;overflow:visible"><line x1="6" x2="256" y1="136" y2="136" stroke="#232835"/><polyline points="6.0,136.0 15.3,129.6 24.5,129.6 33.8,123.2 43.0,116.7 52.3,110.3 61.6,103.9 70.8,103.9 80.1,97.5 89.3,91.1 98.6,84.6 107.9,84.6 117.1,84.6 126.4,81.4 135.6,75.0 144.9,75.0 154.1,71.8 163.4,65.4 172.7,58.9 181.9,52.5 191.2,46.1 200.4,42.9 209.7,42.9 219.0,39.7 228.2,36.5 237.5,30.1 246.7,23.6" fill="none" stroke="#8a94a6" stroke-width="1.8" stroke-linejoin="round"/><text x="251.7" y="26.6" font-size="9" font-weight="800" fill="#c5ccd8">VGK 35</text><polyline points="6.0,136.0 15.3,129.6 24.5,123.2 33.8,123.2 43.0,116.7 52.3,110.3 61.6,110.3 70.8,110.3 80.1,110.3 89.3,110.3 98.6,110.3 107.9,103.9 117.1,100.7 126.4,100.7 135.6,94.3 144.9,87.8 154.1,81.4 163.4,75.0 172.7,68.6 181.9,68.6 191.2,68.6 200.4,62.2 209.7,62.2 219.0,62.2 228.2,62.2 237.5,62.2 246.7,55.7" fill="none" stroke="#323949" stroke-width="1.4" stroke-linejoin="round"/><text x="251.7" y="58.7" font-size="9" font-weight="800" fill="#5c6577">ANA 25</text><polyline points="6.0,136.0 15.3,136.0 24.5,136.0 33.8,136.0 43.0,136.0 52.3,136.0 61.6,129.6 70.8,129.6 80.1,123.2 89.3,116.7 98.6,110.3 107.9,103.9 117.1,103.9 126.4,97.5 135.6,97.5 144.9,91.1 154.1,87.8 163.4,87.8 172.7,81.4 181.9,81.4 191.2,75.0 200.4,75.0 209.7,68.6 219.0,68.6 228.2,65.4 237.5,65.4 246.7,58.9" fill="none" stroke="#323949" stroke-width="1.4" stroke-linejoin="round"/><polyline points="6.0,136.0 15.3,129.6 24.5,123.2 33.8,123.2 43.0,116.7 52.3,116.7 61.6,116.7 70.8,110.3 80.1,107.1 89.3,107.1 98.6,100.7 107.9,94.3 117.1,94.3 126.4,94.3 135.6,87.8 144.9,87.8 154.1,87.8 163.4,87.8 172.7,87.8 181.9,87.8 191.2,81.4 200.4,78.2 209.7,71.8 219.0,65.4 228.2,65.4 237.5,58.9 246.7,58.9 256.0,58.9" fill="none" stroke="#323949" stroke-width="1.4" stroke-linejoin="round"/><polyline points="6.0,136.0 15.3,129.6 24.5,129.6 33.8,123.2 43.0,123.2 52.3,116.7 61.6,110.3 70.8,103.9 80.1,100.7 89.3,100.7 98.6,94.3 107.9,87.8 117.1,87.8 126.4,81.4 135.6,81.4 144.9,75.0 154.1,75.0 163.4,75.0 172.7,75.0 181.9,68.6 191.2,68.6 200.4,62.2 209.7,62.2" fill="none" stroke="#323949" stroke-width="1.4" stroke-linejoin="round"/><polyline points="6.0,136.0 15.3,136.0 24.5,132.8 33.8,132.8 43.0,129.6 52.3,129.6 61.6,129.6 70.8,123.2 80.1,116.7 89.3,116.7 98.6,110.3 107.9,110.3 117.1,103.9 126.4,103.9 135.6,97.5 144.9,97.5 154.1,97.5 163.4,97.5 172.7,97.5 181.9,91.1 191.2,84.6 200.4,84.6 209.7,78.2" fill="none" stroke="#323949" stroke-width="1.4" stroke-linejoin="round"/><polyline points="6.0,136.0 15.3,129.6 24.5,129.6 33.8,123.2 43.0,123.2 52.3,123.2 61.6,123.2 70.8,123.2 80.1,123.2 89.3,119.9 98.6,119.9 107.9,119.9 117.1,119.9 126.4,119.9 135.6,113.5 144.9,113.5 154.1,113.5 163.4,113.5 172.7,113.5 181.9,113.5 191.2,113.5 200.4,113.5 209.7,107.1 219.0,100.7 228.2,100.7 237.5,94.3 246.7,94.3 256.0,94.3" fill="none" stroke="#323949" stroke-width="1.4" stroke-linejoin="round"/><text x="261.0" y="97.3" font-size="9" font-weight="800" fill="#5c6577">VAN 13</text><polyline points="6.0,136.0 15.3,132.8 24.5,126.4 33.8,119.9 43.0,113.5 52.3,107.1 61.6,100.7 70.8,100.7 80.1,94.3 89.3,87.8 98.6,81.4 107.9,81.4 117.1,78.2 126.4,71.8 135.6,65.4 144.9,58.9 154.1,55.7 163.4,55.7 172.7,49.3 181.9,42.9 191.2,36.5 200.4,30.1 209.7,23.6 219.0,17.2 228.2,17.2 237.5,17.2 246.7,14.0 256.0,14.0" fill="none" stroke="#ff5a1f" stroke-width="3" stroke-linejoin="round"/><text x="261.0" y="17.0" font-size="9" font-weight="800" fill="#ff8a4c">EDM 38</text><text x="6" y="148" font-size="9" fill="#5c6577">game 1</text><text x="256" y="148" text-anchor="end" font-size="9" fill="#5c6577">game 27</text></svg>
+<div class="cap">Edmonton pulled clear in November; Vegas is the only team keeping up.</div></div>
+
+<div class="blk"><div class="bh"><span class="q">How they're playing</span><span class="go" data-t="games" onclick="pvTab(this)">Schedule ›</span></div>
+<div class="hrow"><span class="hv" style="font-size:44px">6–3–1</span><span class="dl">last 10<small>0–3–1 in the last 4</small></span></div>
+<div class="games ten"><div class="gm"><b>4–2</b><span><i class="r w">W</i>VAN</span></div><div class="gm"><b>3–1</b><span><i class="r w">W</i>NYR</span></div><div class="gm"><b>3–2</b><span><i class="r w">W</i>PHI</span></div><div class="gm"><b>1–0</b><span><i class="r w">W</i>@TOR</span></div><div class="gm"><b>5–2</b><span><i class="r w">W</i>@PHI</span></div><div class="gm"><b>5–2</b><span><i class="r w">W</i>@FLA</span></div><div class="gm"><b>1–3</b><span><i class="r l">L</i>@TBL</span></div><div class="gm"><b>4–7</b><span><i class="r l">L</i>@CAR</span></div><div class="gm"><b>4–5</b><span><i class="r o">O</i>@STL</span></div><div class="gm"><b>3–5</b><span><i class="r l">L</i>VGK</span></div></div>
+<div class="hr2"><div><b>7–4–2</b>at home</div><div><b>10–2–2</b>on the road</div></div>
+<div class="pr"><div class="n">16th</div><div class="t"><b>Power ranking by form (Heat)</b>1st in the division, mid-table on current form. <span class="go">All 32 teams ›</span></div></div></div>
+
+<div class="blk"><div class="bh"><span class="q">Compared to the league</span><span class="w">all 32 teams</span></div><div class="cmp"><div class="ct"><b>Goals scored a game</b><span>3rd of 32</span></div><div class="lad sm"><i style="height:100%"></i><i style="height:94%"></i><i class=me style="height:84%"><em>3.81</em></i><i style="height:78%"></i><i style="height:77%"></i><i style="height:74%"></i><i style="height:72%"></i><i style="height:70%"></i><i style="height:68%"></i><i style="height:62%"></i><i style="height:58%"></i><i style="height:56%"></i><i style="height:54%"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:49%"></i><i style="height:48%"></i><i style="height:46%"></i><i style="height:42%"></i><i style="height:37%"></i><i style="height:37%"></i><i style="height:33%"></i><i style="height:28%"></i><i style="height:25%"></i><i style="height:25%"></i><i style="height:24%"></i><i style="height:22%"></i><i style="height:20%"></i><i style="height:19%"></i><i style="height:16%"></i><i style="height:12%"></i></div><div class="ladl"><span>best</span><span>league avg 3.15</span><span>worst</span></div></div><div class="cmp"><div class="ct"><b>Goals allowed a game</b><span>13th of 32</span></div><div class="lad sm"><i style="height:100%"></i><i style="height:98%"></i><i style="height:93%"></i><i style="height:80%"></i><i style="height:76%"></i><i style="height:76%"></i><i style="height:76%"></i><i style="height:75%"></i><i style="height:73%"></i><i style="height:71%"></i><i style="height:71%"></i><i style="height:71%"></i><i class=me style="height:71%"><em>2.93</em></i><i style="height:70%"></i><i style="height:67%"></i><i style="height:65%"></i><i style="height:62%"></i><i style="height:61%"></i><i style="height:59%"></i><i style="height:57%"></i><i style="height:56%"></i><i style="height:55%"></i><i style="height:51%"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:49%"></i><i style="height:45%"></i><i style="height:42%"></i><i style="height:42%"></i><i style="height:35%"></i><i style="height:32%"></i><i style="height:12%"></i></div><div class="ladl"><span>best</span><span>league avg 3.15</span><span>worst</span></div></div><div class="cmp"><div class="ct"><b>Power play</b><span>2nd of 32</span></div><div class="lad sm"><i style="height:100%"></i><i class=me style="height:94%"><em>32.2%</em></i><i style="height:94%"></i><i style="height:74%"></i><i style="height:67%"></i><i style="height:66%"></i><i style="height:65%"></i><i style="height:65%"></i><i style="height:60%"></i><i style="height:59%"></i><i style="height:58%"></i><i style="height:55%"></i><i style="height:54%"></i><i style="height:54%"></i><i style="height:52%"></i><i style="height:51%"></i><i style="height:50%"></i><i style="height:49%"></i><i style="height:48%"></i><i style="height:48%"></i><i style="height:47%"></i><i style="height:46%"></i><i style="height:44%"></i><i style="height:44%"></i><i style="height:43%"></i><i style="height:42%"></i><i style="height:36%"></i><i style="height:32%"></i><i style="height:28%"></i><i style="height:28%"></i><i style="height:16%"></i><i style="height:12%"></i></div><div class="ladl"><span>best</span><span>league avg 22.3%</span><span>worst</span></div></div><div class="cmp"><div class="ct"><b>Penalty kill</b><span>17th of 32</span></div><div class="lad sm"><i style="height:100%"></i><i style="height:97%"></i><i style="height:97%"></i><i style="height:86%"></i><i style="height:86%"></i><i style="height:80%"></i><i style="height:77%"></i><i style="height:76%"></i><i style="height:76%"></i><i style="height:75%"></i><i style="height:71%"></i><i style="height:70%"></i><i style="height:70%"></i><i style="height:68%"></i><i style="height:66%"></i><i style="height:65%"></i><i class=me style="height:62%"><em>77.3%</em></i><i style="height:61%"></i><i style="height:57%"></i><i style="height:56%"></i><i style="height:55%"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:49%"></i><i style="height:49%"></i><i style="height:48%"></i><i style="height:45%"></i><i style="height:41%"></i><i style="height:34%"></i><i style="height:16%"></i><i style="height:12%"></i></div><div class="ladl"><span>best</span><span>league avg 77.5%</span><span>worst</span></div></div></div>
+
+<div class="blk"><div class="bh"><span class="q">Team leaders</span><span class="go" data-t="player" onclick="pvTab(this)">Players ›</span></div><div class="lds"><div class="ld"><img src="https://assets.nhle.com/mugs/nhl/20262027/EDM/8478402.png" alt=""><span>POINTS</span><b>59</b><em>McDavid</em><small>14 G · 45 A</small></div><div class="ld"><img src="https://assets.nhle.com/mugs/nhl/20262027/EDM/8477934.png" alt=""><span>GOALS</span><b>23</b><em>Draisaitl</em><small>in 27 games</small></div><div class="ld"><img src="https://assets.nhle.com/mugs/nhl/20262027/EDM/8480803.png" alt=""><span>ASSISTS</span><b>29</b><em>Bouchard</em><small>most by a D on the team</small></div><div class="ld"><img src="https://assets.nhle.com/mugs/nhl/20262027/EDM/8482221.png" alt=""><span>WINS</span><b>10</b><em>Levi</em><small>.892 SV%</small></div></div></div>
+
+<div class="blk"><div class="bh"><span class="q">Who's hot</span><span class="w">Heat · last 5 games</span></div><div class="hp"><img src="https://assets.nhle.com/mugs/nhl/20262027/EDM/8481617.png" alt=""><div class="hn"><b>Vasily Podkolzin</b><span>1st on the team</span></div><div class="hb"><i style="width:54%"></i></div><b class="hh">54</b></div><div class="hp"><img src="https://assets.nhle.com/mugs/nhl/20262027/EDM/8477953.png" alt=""><div class="hn"><b>Kasperi Kapanen</b><span>2nd on the team</span></div><div class="hb"><i style="width:51%"></i></div><b class="hh">51</b></div><div class="hp"><img src="https://assets.nhle.com/mugs/nhl/20262027/EDM/8478402.png" alt=""><div class="hn"><b>Connor McDavid</b><span>3rd on the team</span></div><div class="hb"><i style="width:42%"></i></div><b class="hh">42</b></div></div>
+
+<div class="blk"><div class="bh"><span class="q">Out of the lineup</span><span class="w">vs last game</span></div>
+<div class="out"><b>Zach Hyman</b><span>missed 1 game</span></div>
+<div class="out"><b>Ty Emberson</b><span>missed 1 game</span></div>
+<div class="out"><b>Frederik Andersen</b><span class="lt">no games this season</span></div>
+<div class="out"><b>Mattias Janmark · Matt Savoie</b><span class="lt">no games this season</span></div></div>
+
+<div class="strip"><div class="nx"><b>Tonight vs Seattle</b><span>8:00 PM ET · Rogers Place · <u class="go" style="text-decoration:none">Preview &amp; prediction ›</u></span></div><div class="en"><div class="k">WIN CHANCE</div><div class="bar"><i style="width:61%;background:#ff5a1f"></i></div><div class="v"><b>61 %</b><span>illustr.</span></div></div></div>
+
+<div class="blk"><div class="bh"><span class="q">Oilers by country</span></div><div class="flags"><span>🇩🇪 <b>Draisaitl</b></span><span>🇫🇮 <b>Kapanen</b></span><span>🇸🇪 <b>Ekholm</b> · Hallander · Janmark</span><span>🇩🇰 <b>Andersen</b></span></div>
+<div class="cap" style="text-align:left">Each links to its nation page (Deutsche in der NHL, Suomalaiset NHL:ssä…)</div></div>
+
+<div class="blk"><div class="bh"><span class="q">Quick answers</span></div>
+<div class="faq"><b>Where are the Oilers in the standings?</b><span>1st in the Pacific, 2nd in the West and 3rd in the NHL with 38 points (Nov 27, 2026).</span></div>
+<div class="faq"><b>What is the Oilers' record?</b><span>17–6–4 after 27 games: 7–4–2 at home, 10–2–2 on the road.</span></div>
+<div class="faq"><b>Who leads the Oilers in scoring?</b><span>Connor McDavid, 59 points (14 goals, 45 assists).</span></div>
+<div class="faq"><b>When do the Oilers play next?</b><span>Tonight at home against Seattle.</span></div></div>
+</div></div>
+
+<div class="panel" data-p="games"><div class="body">
+<div class="blk"><div class="bh"><span class="q">Oilers schedule</span><span class="w">next 5</span></div><div class="gl t3"><span class="d">Fri Nov 27</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/SEA_dark.svg" alt="">vs SEA</span><span class="go">Preview ›</span></div><div class="gl t3"><span class="d">Sat Nov 28</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/SEA_dark.svg" alt="">at SEA</span><span class="go">Preview ›</span></div><div class="gl t3"><span class="d">Tue Dec 1</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/BUF_dark.svg" alt="">vs BUF</span><span class="go">Preview ›</span></div><div class="gl t3"><span class="d">Thu Dec 3</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/WSH_dark.svg" alt="">vs WSH</span><span class="go">Preview ›</span></div><div class="gl t3"><span class="d">Sun Dec 6</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/CHI_dark.svg" alt="">at CHI</span><span class="go">Preview ›</span></div><div class="more">Full season schedule ›</div></div>
+<div class="blk"><div class="bh"><span class="q">Results</span><span class="w">last 10</span></div><div class="gl t3"><span class="d">Tue Nov 24</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/VGK_dark.svg" alt="">vs VGK</span><span><i class="r l">L</i> 3–5</span></div><div class="gl t3"><span class="d">Sun Nov 22</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/STL_dark.svg" alt="">at STL</span><span><i class="r o">O</i> 4–5 SO</span></div><div class="gl t3"><span class="d">Sat Nov 21</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/CAR_dark.svg" alt="">at CAR</span><span><i class="r l">L</i> 4–7</span></div><div class="gl t3"><span class="d">Thu Nov 19</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/TBL_dark.svg" alt="">at TBL</span><span><i class="r l">L</i> 1–3</span></div><div class="gl t3"><span class="d">Tue Nov 17</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/FLA_dark.svg" alt="">at FLA</span><span><i class="r w">W</i> 5–2</span></div><div class="gl t3"><span class="d">Sun Nov 15</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/PHI_dark.svg" alt="">at PHI</span><span><i class="r w">W</i> 5–2</span></div><div class="gl t3"><span class="d">Sat Nov 14</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg" alt="">at TOR</span><span><i class="r w">W</i> 1–0</span></div><div class="gl t3"><span class="d">Wed Nov 11</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/PHI_dark.svg" alt="">vs PHI</span><span><i class="r w">W</i> 3–2 OT</span></div><div class="gl t3"><span class="d">Mon Nov 9</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/NYR_dark.svg" alt="">vs NYR</span><span><i class="r w">W</i> 3–1</span></div><div class="gl t3"><span class="d">Sat Nov 7</span><span class="o"><img src="https://assets.nhle.com/logos/nhl/svg/VAN_dark.svg" alt="">vs VAN</span><span><i class="r w">W</i> 4–2</span></div></div>
+</div></div>
+
+<div class="panel" data-p="player"><div class="body">
+<div class="blk"><div class="bh"><span class="q">Oilers player stats 2026–27</span><span class="w">by points</span></div>
+<div class="gl t4 hd"><span>#</span><span>PLAYER</span><span></span><span>GP</span><span>G</span><span>A</span><span>P</span><span>HEAT</span></div><div class="gl t4"><span class="d">97</span><span class="o">C. McDavid</span><span class="d">C</span><span>27</span><span>14</span><span>45</span><span class="gg">59</span><span class="ht">42</span></div><div class="gl t4"><span class="d">29</span><span class="o">L. Draisaitl</span><span class="d">C</span><span>27</span><span>23</span><span>24</span><span class="gg">47</span><span class="ht">42</span></div><div class="gl t4"><span class="d">2</span><span class="o">E. Bouchard</span><span class="d">D</span><span>27</span><span>12</span><span>29</span><span class="gg">41</span><span class="ht">30</span></div><div class="gl t4"><span class="d">92</span><span class="o">V. Podkolzin</span><span class="d">R</span><span>27</span><span>14</span><span>9</span><span class="gg">23</span><span class="ht">54</span></div><div class="gl t4"><span class="d">42</span><span class="o">K. Kapanen</span><span class="d">R</span><span>27</span><span>7</span><span>9</span><span class="gg">16</span><span class="ht">51</span></div><div class="gl t4"><span class="d">14</span><span class="o">M. Ekholm</span><span class="d">D</span><span>25</span><span>3</span><span>8</span><span class="gg">11</span><span class="ht">–</span></div><div class="gl t4"><span class="d">93</span><span class="o">R. Nugent-Hopkins</span><span class="d">C</span><span>13</span><span>4</span><span>7</span><span class="gg">11</span><span class="ht">–</span></div><div class="gl t4"><span class="d">21</span><span class="o">M. Joseph</span><span class="d">R</span><span>27</span><span>4</span><span>7</span><span class="gg">11</span><span class="ht">38</span></div><div class="gl t4"><span class="d">6</span><span class="o">R. Shea</span><span class="d">D</span><span>27</span><span>1</span><span>7</span><span class="gg">8</span><span class="ht">–</span></div><div class="gl t4"><span class="d">34</span><span class="o">C. Dach</span><span class="d">C</span><span>21</span><span>6</span><span>2</span><span class="gg">8</span><span class="ht">38</span></div><div class="gl t4"><span class="d">18</span><span class="o">Z. Hyman</span><span class="d">L</span><span>14</span><span>4</span><span>2</span><span class="gg">6</span><span class="ht">–</span></div><div class="gl t4"><span class="d">16</span><span class="o">J. Dickinson</span><span class="d">C</span><span>18</span><span>2</span><span>4</span><span class="gg">6</span><span class="ht">25</span></div><div class="more">Full roster · all 27 players ›</div></div>
+<div class="blk"><div class="bh"><span class="q">Goalies</span></div><div class="gl t2 hd"><span>GOALIE</span><span>GP</span><span>W</span><span>SV%</span><span>GAA</span></div><div class="gl t2"><span class="o">D. Levi</span><span>14</span><span>10</span><span class="gg">.892</span><span>2.92</span></div><div class="gl t2"><span class="o">T. Jarry</span><span>11</span><span>6</span><span class="gg">.907</span><span>2.57</span></div><div class="gl t2"><span class="o">M. Tomkins</span><span>2</span><span>1</span><span class="gg">.88</span><span>3.09</span></div></div>
+</div></div>
+</div></div>
+
+<div class="seo"><h3>SEO kostra</h3>
+<h4>Jak to uvidí Google</h4>
+<div class="serp"><div class="u">hockeymomentum.com › teams › edmonton-oilers</div><div class="t">Edmonton Oilers Standings, Stats &amp; Schedule 2026–27</div><div class="d">Nov 27, 2026 — Oilers are 1st in the Pacific with 38 points (17–6–4). Player stats, form, power ranking and next games.</div></div>
+<h4>Dotazy z GSC → blok</h4>
+<ul><li><b>oilers standings</b> (+ „oiler“, „standing“) → titulek, věta, tabulka Pacifiku</li><li><b>… record</b> → dlaždice + otázka „What is the Oilers' record?“</li><li><b>… stats / player stats</b> → záložka Players, H2 „Oilers player stats 2026–27“</li><li><b>… schedule / next game</b> → strip + Schedule</li><li><b>… score</b> → poslední výsledek ve formě</li><li><b>nhl power rankings</b> → dlaždice power ranking → <code>/hot/teams</code></li></ul>
+<h4>Nadpisy</h4>
+<ul><li>H1: Edmonton Oilers (+ podtitul se slovy standings, stats, schedule)</li><li>H2: Where they stand · The Pacific race · How they're playing · Team leaders · Out of the lineup · Oilers player stats · Oilers schedule · Quick answers</li></ul>
+<h4>Strukturovaná data</h4>
+<ul><li><code>SportsTeam</code> (název, liga, logo, hráči jako <code>athlete</code>)</li><li><code>BreadcrumbList</code> NHL › Pacific › Oilers</li><li><code>FAQPage</code> z rychlých odpovědí</li><li><code>SportsEvent</code> pro příští zápas</li></ul>
+<h4>Odkazy</h4>
+<ul><li>každý hráč → profil · každý soupeř → jeho týmová stránka</li><li>krajané → národní stránky · power ranking → <code>/hot/teams</code> · zápas → preview</li></ul>
+<h4>Technika</h4>
+<ul><li>všechny záložky v HTML, výchozí Now</li><li>datum aktualizace viditelně i v <code>dateModified</code></li><li>data z NHL API + cache, žádná DB</li></ul>
+</div></div>
