@@ -548,6 +548,24 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  // Automatic Supabase restart (netlify/functions/db-autorestart.mts): is it
+  // running, and can its token restart the project when the database hangs?
+  {
+    try {
+      const { getStore } = await import('@netlify/blobs');
+      const st = await getStore({ name: 'ops', consistency: 'strong' }).get('db-autorestart/state', { type: 'json' }) as
+        { tokenOk?: boolean; lastProbeAt?: number; lastRestart?: number | null; lastRestartResult?: string } | null;
+      const probeAgeMin = st?.lastProbeAt ? Math.round((Date.now() - st.lastProbeAt) / 60_000) : null;
+      checks.dbAutorestart = st
+        ? { tokenOk: st.tokenOk ?? null, lastProbeMinAgo: probeAgeMin, lastRestart: st.lastRestart ? new Date(st.lastRestart).toISOString() : null, lastRestartResult: st.lastRestartResult ?? null }
+        : 'no state yet';
+      if (st && st.tokenOk === false) issues.push('DB AUTORESTART: SUPABASE_ACCESS_TOKEN missing or rejected — a hung database will not be restarted');
+      if (probeAgeMin != null && probeAgeMin > 30) issues.push(`DB AUTORESTART: last probe ${probeAgeMin} min ago — the 5-min guard is not running`);
+    } catch (e) {
+      checks.dbAutorestart = `unreadable: ${e}`;
+    }
+  }
+
   // ── 9. GOALIE DATA INTEGRITY ──────────────────────────────────────────────
   // Verifies that active goalies have recent game_goalie_stats rows accessible
   // in the DB — the same query path used by the player profile page.
