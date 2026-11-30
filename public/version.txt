@@ -1,1 +1,1 @@
-nation topic pages render on demand (27 Nov 2026)
+team page v2 + pipeline date fix (30 Nov 2026)
