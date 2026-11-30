@@ -29,8 +29,11 @@ export default async function handler() {
       });
       if (!res.ok) return [];
       const json = await res.json();
+      // Schedule games carry no gameDate of their own — the ET game date lives on
+      // the gameWeek day. Copy it onto each game, or the record falls back to the
+      // UTC date and late games land on the wrong day (breaks recap + stats sweeps).
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (json.gameWeek ?? []).flatMap((w: any) => w.games ?? []);
+      return (json.gameWeek ?? []).flatMap((w: any) => (w.games ?? []).map((g: any) => ({ ...g, gameDate: g.gameDate ?? w.date })));
     } catch {
       return [];
     }

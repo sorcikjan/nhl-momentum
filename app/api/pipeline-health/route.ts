@@ -173,11 +173,21 @@ export async function GET(req: NextRequest) {
 
     const gameIds = finalGames.map(g => g.id);
 
+    // Skater rows: ~36 per game, so 3 days of games exceed PostgREST's 1000-row
+    // cap — read in pages, or the newest games look empty (false GAMELOGS alarm).
+    const allSkaterRows = async () => {
+      const rows: { game_id: number }[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data } = await supabaseAdmin.from('game_player_stats').select('game_id')
+          .in('game_id', gameIds).order('game_id').range(from, from + 999);
+        rows.push(...(data ?? []));
+        if (!data || data.length < 1000) return { data: rows };
+      }
+    };
+
     // Fetch skater and goalie coverage in parallel
     const [{ data: skaterCounts }, { data: goalieCounts }, { data: newestStat }] = await Promise.all([
-      gameIds.length
-        ? supabaseAdmin.from('game_player_stats').select('game_id').in('game_id', gameIds)
-        : Promise.resolve({ data: [] }),
+      gameIds.length ? allSkaterRows() : Promise.resolve({ data: [] }),
       gameIds.length
         ? supabaseAdmin.from('game_goalie_stats').select('game_id').in('game_id', gameIds)
         : Promise.resolve({ data: [] }),
