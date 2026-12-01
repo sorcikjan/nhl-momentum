@@ -21,6 +21,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { lastDayLoad } from '@/lib/load-log';
+import { overdueUnrecorded } from '@/lib/game-overdue';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -122,14 +123,15 @@ export async function GET(req: NextRequest) {
       g => g.home_score == null || g.away_score == null
     );
 
-    // Games from earlier days our DB still thinks are unplayed: the post-game
+    // Games that must be over but our DB still thinks are unplayed: the post-game
     // worker never recorded them (6 Nov: all 11 of the night stayed FUT).
-    const { data: unrecorded } = await supabaseAdmin
+    const { data: notFinal } = await supabaseAdmin
       .from('games')
-      .select('id, game_date, game_state')
+      .select('id, game_date, game_state, start_time_utc')
       .gte('game_date', since3d)
-      .lt('game_date', today)
+      .lte('game_date', today)
       .not('game_state', 'in', '(FINAL,OFF)');
+    const unrecorded = overdueUnrecorded(notFinal ?? [], Date.now());
 
     checks.games = {
       finalLast3Days: recentFinal?.length ?? 0,
@@ -142,7 +144,7 @@ export async function GET(req: NextRequest) {
     };
 
     if (unrecorded?.length) {
-      issues.push(`GAMES NOT RECORDED: ${unrecorded.length} game(s) from before today are still ${[...new Set(unrecorded.map(g => g.game_state))].join('/')} in the DB (IDs: ${unrecorded.map(g => g.id).join(', ')}) — post-game worker didn't run`);
+      issues.push(`GAMES NOT RECORDED: ${unrecorded.length} game(s) that started over 6 h ago are still ${[...new Set(unrecorded.map(g => g.game_state))].join('/')} in the DB (IDs: ${unrecorded.map(g => g.id).join(', ')}) — post-game worker didn't run`);
     }
 
     if (missingScores.length > 0) {
