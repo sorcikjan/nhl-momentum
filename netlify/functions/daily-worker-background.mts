@@ -114,6 +114,13 @@ const handler: BackgroundHandler = async (event) => {
     }
   }
 
+  // 2a. Power-play/shorthanded ice time, hits, blocks — not in the game log (lib/skater-ice.ts).
+  if (phases.includes('gamelogs')) {
+    const since = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10);
+    const r = await call(`${base}/api/ingest/skater-ice?since=${since}`, h, { timeoutMs: 60_000 });
+    log.push(r.data ? `skater-ice: ${r.data.updated}/${r.data.fetched} rows${r.data.errors?.length ? ` err: ${r.data.errors.join('; ')}` : ''}` : `skater-ice err: ${r.error}`);
+  }
+
   // 2b. Gamelogs full sweep — only run when explicitly requested (e.g. weekly historical refresh)
   if (phases.includes('gamelogs-full')) {
     const sweep = await paginate(

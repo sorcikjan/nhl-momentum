@@ -58,6 +58,13 @@ const handler: BackgroundHandler = async (event) => {
     : { rows: 0, needed: 0, stillMissing: null, added: [] as string[], errors: ['no gameIds'] };
   log.push(`stats: ${stats.needed} players needed, ${stats.rows} rows, ${stats.stillMissing ?? 'unknown'} still missing${stats.added.length ? `, added: ${stats.added.join('; ')}` : ''}`);
   problems.push(...stats.errors);
+  // Ice time on the power play / shorthanded, hits, blocks (lib/skater-ice.ts). Best
+  // effort: the NHL stats API can lag the game log; the 08:00 run fills any gap.
+  if (gameIds.length > 0) {
+    const since = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
+    const ice = await call(`${base}/api/ingest/skater-ice?since=${since}`, h, { timeoutMs: 60_000, retries: 0 });
+    log.push(ice.data ? `skater-ice: ${ice.data.updated} rows` : `skater-ice: ${ice.error}`);
+  }
 
   // NHL API delay guard: game logs usually publish 15–30 min after the final horn.
   // While stats are incomplete and the game is young, exit and let the poller retry.

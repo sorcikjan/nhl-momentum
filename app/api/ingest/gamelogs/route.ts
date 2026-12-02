@@ -206,16 +206,14 @@ export async function GET(req: NextRequest) {
           assists:            g.assists            ?? 0,
           plus_minus:         g.plusMinus          ?? 0,
           pim:                g.pim                ?? 0,
-          hits:               g.hits               ?? 0,
-          blocked_shots:      g.blockedShots       ?? 0,
           shots_on_goal:      g.shots              ?? 0,
+          // hits, blocked_shots, pp/sh ice time aren't in the game log: /api/ingest/skater-ice
+          // fills them; leaving them out keeps this upsert from zeroing them again.
           toi_seconds:        toiToSeconds(g.toi),
           pp_goals:           g.powerPlayGoals     ?? 0,
           pp_points:          g.powerPlayPoints    ?? 0,
-          pp_toi_seconds:     toiToSeconds(g.powerPlayToi),
           sh_goals:           g.shorthandedGoals   ?? 0,
           sh_points:          g.shorthandedPoints  ?? 0,
-          sh_toi_seconds:     toiToSeconds(g.shorthandedToi),
           game_winning_goals: g.gameWinningGoals   ?? 0,
           ot_goals:           g.otGoals            ?? 0,
         });
