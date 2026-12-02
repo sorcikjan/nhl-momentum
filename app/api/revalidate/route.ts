@@ -1,4 +1,5 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
+import { FULL_SWEEP_KEY } from '@/lib/sweep-policy';
 import { NextResponse } from 'next/server';
 import { bumpGeneration } from '@/lib/db-fallback';
 import { refreshRankings } from '@/lib/data';
@@ -19,8 +20,10 @@ import { NHL_TAG } from '@/lib/cache-policy';
 //   numbers are on, plus only those games, their teams and their players;
 // - { scope: 'summary' } (the other daily-worker runs): the league-wide pages
 //   and the games from yesterday to tomorrow (scores, picks);
-// - no body or { scope: 'full' } (the 08:00 daily pipeline, once a day):
-//   everything, so ranks on every player page move once a day.
+// - no body or { scope: 'full' } (the Monday 08:00 run):
+//   everything, so ranks on every player page move at least once a week;
+// - { scope: 'daily' } (the 08:00 run on other days): summary plus the
+//   players and teams that played last night (lib/sweep-policy.ts).
 // A full sweep on every run had crawlers re-render ~2,500 pages from the
 // database up to 6 times a day.
 
@@ -31,12 +34,17 @@ const RANKINGS_BUDGET_MS = 15_000;
 type Targets = { gameIds: number[]; teamIds: number[] };
 
 // Games from yesterday to tomorrow: their pages show the scores and picks the
-// daily runs write.
-async function recentGames(): Promise<Targets> {
+// daily runs write. With `teamsOf` (an ET date), also the teams that played
+// that day, so their players' pages show the 08:00 run's numbers.
+async function recentGames(teamsOf?: string): Promise<Targets> {
   const day = (k: number) => new Date(Date.now() + k * 86_400_000).toISOString().slice(0, 10);
-  const { data } = await supabaseAdmin.from('games').select('id').gte('game_date', day(-1)).lte('game_date', day(1));
-  return { gameIds: (data ?? []).map(g => g.id as number), teamIds: [] };
+  const { data } = await supabaseAdmin.from('games').select('id, game_date, home_team_id, away_team_id').gte('game_date', day(-1)).lte('game_date', day(1));
+  const games = data ?? [];
+  const teamIds = teamsOf ? [...new Set(games.filter(g => g.game_date === teamsOf).flatMap(g => [g.home_team_id as number, g.away_team_id as number]))] : [];
+  return { gameIds: games.map(g => g.id as number), teamIds };
 }
+
+const etYesterday = () => new Date(Date.now() - 86_400_000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 
 function parseTargets(body: unknown): Targets | null {
   const b = body as Partial<Targets> | null;
@@ -49,7 +57,7 @@ function parseTargets(body: unknown): Targets | null {
 async function targetPaths({ gameIds, teamIds }: Targets): Promise<string[]> {
   const [teams, players, games] = await Promise.all([
     teamIds.length ? supabaseAdmin.from('teams').select('id, name').in('id', teamIds) : null,
-    teamIds.length ? supabaseAdmin.from('players').select('id, first_name, last_name').in('team_id', teamIds).limit(500) : null,
+    teamIds.length ? supabaseAdmin.from('players').select('id, first_name, last_name').in('team_id', teamIds).limit(1500) : null,
     gameIds.length ? supabaseAdmin.from('games').select('id, game_date, home_team_id, away_team_id').in('id', gameIds) : null,
   ]);
   const paths: string[] = [];
@@ -87,8 +95,11 @@ export async function POST(request: Request) {
   ]).finally(() => clearTimeout(timer));
 
   const body = await request.json().catch(() => null) as { scope?: string } | null;
-  const summary = body?.scope === 'summary';
-  const targets = summary ? await recentGames().catch(() => null) : parseTargets(body);
+  // 'daily' (the 08:00 run except Mondays, lib/sweep-policy.ts) = summary plus
+  // the players and teams that played last night.
+  const daily = body?.scope === 'daily';
+  const summary = body?.scope === 'summary' || daily;
+  const targets = summary ? await recentGames(daily ? etYesterday() : undefined).catch(() => null) : parseTargets(body);
   for (const p of SUMMARY_PATHS) revalidatePath(p);
   revalidatePath('/recaps', 'layout');
 
@@ -97,7 +108,7 @@ export async function POST(request: Request) {
     for (const p of paths) revalidatePath(p);
     // A finished game's own data cache (game pages); other games keep theirs.
     for (const id of targets.gameIds) revalidateTag(`game:${id}`, { expire: 0 });
-    return NextResponse.json({ revalidated: true, scope: summary ? 'summary' : 'targeted', targeted: paths.length, generation, rankings, ts: new Date().toISOString() });
+    return NextResponse.json({ revalidated: true, scope: daily ? 'daily' : summary ? 'summary' : 'targeted', targeted: paths.length, generation, rankings, ts: new Date().toISOString() });
   }
   if (summary) return NextResponse.json({ revalidated: true, scope: 'summary', targeted: 0, generation, rankings, ts: new Date().toISOString() });
 
@@ -108,6 +119,10 @@ export async function POST(request: Request) {
   revalidateTag('pipeline', { expire: 0 });
   // External answers pages were rendered from (lib/cache-policy.ts): once a day.
   revalidateTag(NHL_TAG, { expire: 0 });
+  // pipeline-health warns when this is older than 8 days (lib/sweep-policy.ts).
+  const recorded = await import('@netlify/blobs')
+    .then(({ getStore }) => getStore({ name: 'ops', consistency: 'strong' }).set(FULL_SWEEP_KEY, new Date().toISOString()))
+    .then(() => 'recorded', e => `not recorded: ${e}`);
 
-  return NextResponse.json({ revalidated: true, scope: 'full', generation, rankings, ts: new Date().toISOString() });
+  return NextResponse.json({ revalidated: true, scope: 'full', recorded, generation, rankings, ts: new Date().toISOString() });
 }

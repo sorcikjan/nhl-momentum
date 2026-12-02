@@ -27,7 +27,7 @@ const handler: BackgroundHandler = async (event) => {
   const body = event.body ? JSON.parse(event.body) : {};
   // Which pages to render again afterwards (/api/revalidate): 'full' once a
   // day (the 08:00 run), otherwise the league-wide pages and recent games.
-  const scope: 'full' | 'summary' = body.revalidate === 'full' ? 'full' : 'summary';
+  const scope: 'full' | 'daily' | 'summary' = body.revalidate === 'full' || body.revalidate === 'daily' ? body.revalidate : 'summary';
   const phases: string[] = body.phases ?? ['rosters', 'backfill', 'outcomes', 'outcomes-backfill', 'gamelogs', 'metrics', 'snapshots', 'odds', 'energy', 'extras', 'assignments', 'recap', 'game-stories', 'prune'];
   const dateParam: string = body.date ?? '';
   const dateSuffix = dateParam ? `&date=${dateParam}` : '';

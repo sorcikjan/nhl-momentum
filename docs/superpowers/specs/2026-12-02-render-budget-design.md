@@ -1,6 +1,6 @@
 # Render budget: fewer page renders after the daily pipeline
 
-Date: 2026-12-02. Status: proposal, waiting for the user's decision.
+Date: 2026-12-02. Status: agreed with the user 2026-12-02, implemented (see "As built").
 
 ## Why
 
@@ -95,3 +95,27 @@ until 18 Dec.
 - `/api/revalidate`: summary scope from the 08:00 run; a full sweep no longer marks all
   game pages; recent games are marked by tag.
 - The weekly rule (Monday) as a pure, tested function, like `inDailyRunWindow`.
+
+## As built (2026-12-02)
+
+The user agreed and set the rules; they are the header of `lib/sweep-policy.ts`:
+
+- A player's own numbers are current: refreshed after each of his games, and by the
+  08:00 run for every team that played the night before.
+- Ranks, percentiles and radar can lag until his next game, **at most 7 days**.
+- League-wide pages refresh every run; they hold the authoritative rank.
+- No player, team or game page is older than 7 days.
+
+Differences from the proposal above, found while building:
+
+- **08:00 runs a new scope `daily`** (not `summary`): summary plus the players and
+  teams that played the night before (ET), because the 08:00 run recalculates their
+  metrics after the post-game worker did.
+- **Old game pages refresh weekly, not never.** Game pages carry the `pipeline` and
+  `NHL_TAG` tags and had a 1-day backstop, so they re-rendered daily even without the
+  full sweep. The backstop is now 7 days (like player and team pages) and the Monday
+  full sweep refreshes them too: ~440 renders a week instead of a day.
+- **OG image change skipped** (small share, separate render path).
+- **pipeline-health** reports `FULL SWEEP: ...` when the last full sweep, recorded in
+  Blobs (`ops` / `revalidate/last-full`), is older than 8 days.
+- `/rankings` got `alternates.canonical` (Bing flagged `?pos=` filters as duplicates).

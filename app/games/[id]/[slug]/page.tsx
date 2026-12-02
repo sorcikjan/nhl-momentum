@@ -49,7 +49,7 @@ import { EXTERNAL_TTL, LIVE_TTL, liveTtl } from '@/lib/cache-policy';
 
 // Rendered again when the pipeline writes (/api/revalidate) or, while the game
 // isn't over, as its live feed asks (liveTtl). This is only a backstop.
-export const revalidate = 86400;
+export const revalidate = 604800; // backstop: pages change on /api/revalidate (lib/cache-policy.ts, lib/sweep-policy.ts)
 
 // Render on first visit, then serve from the ISR cache for `revalidate` seconds.
 // Without this, a dynamic-segment page is rendered on every request.

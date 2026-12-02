@@ -14,6 +14,8 @@ export const revalidate = 86400; // backstop: pages change on /api/revalidate (l
 export const metadata: Metadata = {
   title: 'NHL Player Rankings 2026–27',
   description: 'NHL player rankings — top skaters by Heat (recent form), season totals and trend, plus the best goalies by recent save percentage.',
+  // ?pos= and ?sort= filter on the client; the server HTML is the same page.
+  alternates: { canonical: '/rankings' },
   openGraph: {
     images: [SHARE_IMAGE],
     title: 'NHL Player Rankings — momentum.',

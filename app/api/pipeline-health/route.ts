@@ -19,6 +19,7 @@
 // ok=false means at least one check failed. Issues list every specific problem found.
 
 import { NextRequest, NextResponse } from 'next/server';
+import { FULL_SWEEP_KEY, fullSweepOverdue } from '@/lib/sweep-policy';
 import { supabaseAdmin } from '@/lib/supabase';
 import { lastDayLoad } from '@/lib/load-log';
 import { overdueUnrecorded } from '@/lib/game-overdue';
@@ -563,6 +564,10 @@ export async function GET(req: NextRequest) {
         : 'no state yet';
       if (st && st.tokenOk === false) issues.push('DB AUTORESTART: SUPABASE_ACCESS_TOKEN missing or rejected — a hung database will not be restarted');
       if (probeAgeMin != null && probeAgeMin > 30) issues.push(`DB AUTORESTART: last probe ${probeAgeMin} min ago — the 5-min guard is not running`);
+      // Player, team and game pages are refreshed in full every Monday (lib/sweep-policy.ts).
+      const lastFull = await getStore({ name: 'ops', consistency: 'strong' }).get(FULL_SWEEP_KEY, { type: 'text' });
+      checks.lastFullSweep = lastFull ?? 'not recorded yet';
+      if (fullSweepOverdue(lastFull)) issues.push(`FULL SWEEP: last full page refresh ${lastFull ?? '?'} — player pages may show ranks older than 7 days (Monday 08:00 run)`);
     } catch (e) {
       checks.dbAutorestart = `unreadable: ${e}`;
     }
