@@ -49,18 +49,27 @@ snapshots.
 
 Also hold while a pipeline run you started by hand is still going (worker, backfill).
 
-## 3. Deploy budget: at most 2–3 a day
+## 3. Deploy budget: at most 8 a billing month, 2 a day
 
-Count today's pushes from the remote-tracking reflog:
+Each deploy costs 15 Netlify credits, and the deploy that empties the cache costs more in
+function compute while ~1,200 pages re-render. The Personal plan has 1,000 credits a month
+and they ran out on 1 Dec 2026 (16 deploys that cycle = 240 credits). The billing month
+starts on the **18th**.
+
+Count this billing month's pushes from the remote-tracking reflog (local Prague dates):
 
 ```bash
-git reflog show origin/main --date=iso | grep "update by push" | grep "$(date +%Y-%m-%d)"
+start=$(python3 -c "import datetime as d; t=d.date.today(); s=t.replace(day=18) if t.day>=18 else (t.replace(day=1)-d.timedelta(days=1)).replace(day=18); print(s)")
+git reflog show origin/main --date=short | grep "update by push" | awk -v s="$start" '{gsub(/.*@\{|\}.*/,"",$0); if ($0>=s) print}' | wc -l
+git reflog show origin/main --date=short | grep "update by push" | grep -c "$(date +%Y-%m-%d)"
 ```
 
-The reflog shows local time (Prague), so count by the local date.
-
-With 3 already today, normal commits wait for tomorrow. Two is comfortable, three is the
-ceiling.
+- **8 normal deploys per billing month.** At 8, normal commits wait for the 18th. Plan
+  batches so that about two go out a week.
+- **2 a day at most**, normal or P0 combined unless the P0 fixes an outage.
+- **P0 always goes out** (see step 1). It counts toward the 8, so after a P0 the
+  remaining normal deploys shrink.
+- Tell the user the count in every push or hold message ("deploy 3/8 this billing month").
 
 ## 4. Time window
 
