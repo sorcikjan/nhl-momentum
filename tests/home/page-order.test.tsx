@@ -42,6 +42,8 @@ const base: HomeData = {
     { abbrev: 'FLA', name: 'Panthers', href: '/teams/13/florida-panthers', conference: 'Eastern', division: 'Atlantic', gp: 11, w: 5, l: 4, otl: 2, pts: 12, gd: -3, l10: '4-4-2', streak: 'L2', heat: 79 },
     { abbrev: 'EDM', name: 'Oilers', href: '/teams/22/edmonton-oilers', conference: 'Western', division: 'Pacific', gp: 10, w: 8, l: 1, otl: 1, pts: 17, gd: 15, l10: '8-1-1', streak: 'W3', heat: 60 },
   ],
+  changed: [{ kind: 'bigger-role', tag: 'Bigger role', tone: 'hot', playerId: 8483468, first: 'Jiří', last: 'Kulich', team: 'BUF', photo: null,
+    pre: "Jiří Kulich's ice time jumped from 13:36 to ", hi: '18:33', post: ' a game.', score: 5 }],
   statLeaders: [{ key: 'points', title: 'Points', unit: 'PTS', rows: [
     { id: 8478402, name: 'Connor McDavid', team: 'EDM', pos: 'C', photo: null, href: '/players/8478402/connor-mcdavid', value: '31', heat: 100 },
   ] }],
@@ -51,8 +53,8 @@ const html = (d: HomeData) => renderToStaticMarkup(<HomeBody data={d} />);
 const order = (out: string) => [...out.matchAll(/<section data-section="([a-z-]+)"/g)].map(m => m[1]);
 
 describe('homepage', () => {
-  it('renders the agreed sections in order: results, Heat, tonight, rankings, stories, standings, leaders', () => {
-    expect(HOME_SECTIONS).toEqual(['results', 'heat', 'tonight', 'rankings', 'stories', 'standings', 'leaders']);
+  it('renders the agreed sections in order: results, what changed, Heat, tonight, rankings, stories, standings, leaders', () => {
+    expect(HOME_SECTIONS).toEqual(['results', 'changed', 'heat', 'tonight', 'rankings', 'stories', 'standings', 'leaders']);
     expect(order(html(base))).toEqual([...HOME_SECTIONS]);
   });
 

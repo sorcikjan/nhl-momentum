@@ -1,5 +1,7 @@
 // Homepage data (regular season) — shapes the existing fetchers into what the
 // design's sections show (docs/design/redesign-2026/homepage-final.js).
+import { readWhatChanged } from './what-changed-store';
+import type { Story } from './what-changed';
 import {
   fetchGameStoriesByDate, fetchGamesRange, fetchGoalieRankings, fetchNewcomerWatch, fetchRankings,
   fetchPlayerPhotos, fetchPregameKeyPlayers, fetchRecentCompletedGames, fetchRecentRecaps, fetchStatLines,
@@ -33,6 +35,7 @@ export type HomeData = {
   heatingUp: PlayerRowData[]; coolingOff: PlayerRowData[];
   goalies: PlayerRowData[]; rookies: PlayerRowData[];
   standings: StandingRow[]; statLeaders: LeaderBoard[];
+  changed: Story[];
 };
 
 const side = (abbrev: string): TeamSide => ({ abbrev, name: teamColor(abbrev).name });
@@ -100,13 +103,14 @@ export function todayET(now = new Date()): string {
 
 export async function fetchHomeData(today: string): Promise<HomeData> {
   const emptyRange = { games: [], predictions: [], odds: [], topHeatByGameTeam: new Map(), keyPlayersByGameTeam: new Map<string, KeyPlayer[]>() };
-  const [range, recent, rankings, goalies, rookies, recaps] = await Promise.all([
+  const [range, recent, rankings, goalies, rookies, recaps, changed] = await Promise.all([
     safe(fetchGamesRange([today]), emptyRange),
     safe(fetchRecentCompletedGames(4, 20), { games: [], predMap: new Map() }),
     safe(fetchRankings(), null),
     safe(fetchGoalieRankings(), []),
     safe(fetchNewcomerWatch(), []),
     safe(fetchRecentRecaps(1), []),
+    readWhatChanged(),
   ]);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -204,5 +208,6 @@ export async function fetchHomeData(today: string): Promise<HomeData> {
     goalies: goalies.slice(0, 10).map((g, i) => goalieRow(g, i + 1)),
     rookies: rookies.slice(0, 10).map((r, i) => rookieRow(r, i + 1)),
     standings, statLeaders: [...skaterBoards, ...goalieBoards],
+    changed,
   };
 }

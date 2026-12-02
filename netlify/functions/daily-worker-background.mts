@@ -159,6 +159,12 @@ const handler: BackgroundHandler = async (event) => {
     }
   }
 
+  // 3b. Homepage "What changed" stories (lib/what-changed.ts), from the fresh game stats.
+  if (phases.includes('what-changed')) {
+    const r = await call(`${base}/api/ingest/what-changed`, h, { timeoutMs: 60_000, retries: 1 });
+    log.push(r.data ? `what-changed: ${r.data.saved} of ${r.data.candidates} candidates` : `what-changed err: ${r.error}`);
+  }
+
   // 4. Snapshots + predictions — today (and tomorrow look-ahead)
   if (phases.includes('snapshots') && await gate('snapshots')) {
     try {
