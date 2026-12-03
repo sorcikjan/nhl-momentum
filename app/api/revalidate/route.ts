@@ -1,5 +1,5 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
-import { FULL_SWEEP_KEY } from '@/lib/sweep-policy';
+import { FULL_SWEEP_HISTORY_KEY, FULL_SWEEP_KEY, pathList } from '@/lib/sweep-policy';
 import { NextResponse } from 'next/server';
 import { bumpGeneration } from '@/lib/db-fallback';
 import { refreshRankings } from '@/lib/data';
@@ -84,6 +84,17 @@ export async function POST(request: Request) {
   // The answers pages saved from the database are stale from here on.
   const generation = await bumpGeneration().then(() => 'bumped', e => `failed: ${e}`);
 
+  const body = await request.json().catch(() => null) as { scope?: string; paths?: unknown } | null;
+
+  // { paths: [...] } alone: the pages rendered while the database failed
+  // (lib/db-fallback.ts healDegradedPages). Just those — no rankings rebuild, no
+  // summary pages: right after an outage the database needs the quiet.
+  const paths = pathList(body?.paths);
+  if (paths.length && !body?.scope && !parseTargets(body)) {
+    for (const p of paths) revalidatePath(p);
+    return NextResponse.json({ revalidated: true, scope: 'paths', targeted: paths.length, generation, ts: new Date().toISOString() });
+  }
+
   // Pages only read rankings; this is where they're rebuilt (lib/data.ts).
   // Before the paths below, so their next render reads the new ones. Capped so
   // a slow database can't stop the revalidation itself: a page rebuilds stale
@@ -94,7 +105,6 @@ export async function POST(request: Request) {
     new Promise<string>(resolve => { timer = setTimeout(() => resolve('timed out'), RANKINGS_BUDGET_MS); }),
   ]).finally(() => clearTimeout(timer));
 
-  const body = await request.json().catch(() => null) as { scope?: string } | null;
   // 'daily' (the 08:00 run except Mondays, lib/sweep-policy.ts) = summary plus
   // the players and teams that played last night.
   const daily = body?.scope === 'daily';
@@ -102,6 +112,7 @@ export async function POST(request: Request) {
   const targets = summary ? await recentGames(daily ? etYesterday() : undefined).catch(() => null) : parseTargets(body);
   for (const p of SUMMARY_PATHS) revalidatePath(p);
   revalidatePath('/recaps', 'layout');
+  for (const p of paths) revalidatePath(p);
 
   if (targets) {
     const paths = await targetPaths(targets).catch(() => []);
@@ -123,6 +134,13 @@ export async function POST(request: Request) {
   const recorded = await import('@netlify/blobs')
     .then(({ getStore }) => getStore({ name: 'ops', consistency: 'strong' }).set(FULL_SWEEP_KEY, new Date().toISOString()))
     .then(() => 'recorded', e => `not recorded: ${e}`);
+
+  // Every full sweep, newest first (last 30): what pages cost on a day it ran.
+  await import('@netlify/blobs').then(async ({ getStore }) => {
+    const st = getStore({ name: 'ops', consistency: 'strong' });
+    const prev = (await st.get(FULL_SWEEP_HISTORY_KEY, { type: 'json' }).catch(() => null)) as { at: string; scope: string | null; ua: string | null }[] | null;
+    await st.setJSON(FULL_SWEEP_HISTORY_KEY, [{ at: new Date().toISOString(), scope: body?.scope ?? null, ua: request.headers.get('user-agent') }, ...(prev ?? [])].slice(0, 30));
+  }).catch(() => {});
 
   return NextResponse.json({ revalidated: true, scope: 'full', recorded, generation, rankings, ts: new Date().toISOString() });
 }

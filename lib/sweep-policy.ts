@@ -13,6 +13,7 @@
 export type DailyScope = 'full' | 'daily';
 
 export const FULL_SWEEP_KEY = 'revalidate/last-full';
+export const FULL_SWEEP_HISTORY_KEY = 'revalidate/full-history';
 // A week plus a day of slack for a late or retried Monday run.
 export const FULL_SWEEP_MAX_AGE_MS = 8 * 86_400_000;
 
@@ -26,4 +27,10 @@ export function fullSweepOverdue(lastFullIso: string | null | undefined, now = D
   if (!lastFullIso) return false;
   const t = Date.parse(lastFullIso);
   return !Number.isFinite(t) || now - t > FULL_SWEEP_MAX_AGE_MS;
+}
+
+// Page paths for /api/revalidate { paths }: absolute, short, at most 500.
+export function pathList(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return [...new Set(v.filter((p): p is string => typeof p === 'string' && p.startsWith('/') && p.length < 300))].slice(0, 500);
 }

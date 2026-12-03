@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { getStore, type Store } from '@netlify/blobs';
 import { after } from 'next/server';
 import { workAsyncStorage } from 'next/dist/server/app-render/work-async-storage.external';
+import { workUnitAsyncStorage } from 'next/dist/server/app-render/work-unit-async-storage.external';
 import { SITE_URL } from './site';
 import { recordEvent } from './load-log';
 
@@ -162,19 +163,53 @@ function save(key: string, res: Response): void {
 }
 
 // Pages rendered while the database failed are cached with gaps and the
-// "data delayed" notice — until the next revalidation (a week, player pages). A render that had to
-// fall back leaves a mark; once the database answers again, healDegradedPages()
-// revalidates everything through /api/revalidate, as a pipeline run does.
-const DEGRADED_KEY = 'meta/degraded';
-let degradedNotedAt = 0;
+// "data delayed" notice — until the next revalidation (a week, player pages). A
+// render that had to fall back leaves a mark naming its page; once the database
+// answers again, healDegradedPages() revalidates exactly those pages.
+//
+// Until 2026-12-03 the heal re-rendered the whole site ({ scope: 'full' }) after
+// any wobble: ~1,300 pages on a database that had just struggled (07:20 that day:
+// 3x the usual load, 26 errors, the next slowdown an hour later).
+const DEGRADED_PREFIX = 'meta/degraded/';
+const LEGACY_DEGRADED_KEY = 'meta/degraded';
+const notedAt = new Map<string, number>();
 let healCheckedAt = 0;
 
+// The page being rendered. Next tags every render with `_N_T_<pathname>` next to
+// its route templates (`_N_T_/players/[id]/layout`, `…/page`).
+export function renderedPath(tags: readonly string[] | undefined): string | null {
+  const t = tags?.find(x => x.startsWith('_N_T_/') && !/\/(layout|page)$/.test(x));
+  if (!t) return null;
+  const path = t.slice('_N_T_'.length);
+  return path === '/index' ? '/' : path;
+}
+
+function currentPath(): string | null {
+  try {
+    const store = workUnitAsyncStorage.getStore() as { implicitTags?: { tags?: string[] } } | undefined;
+    return renderedPath(store?.implicitTags?.tags);
+  } catch {
+    return null;
+  }
+}
+
+// '*' when the page can't be named: the heal then refreshes the summary pages.
 function noteDegraded(): void {
   const s = blobs();
-  if (!s || Date.now() - degradedNotedAt < 30_000) return;
-  degradedNotedAt = Date.now();
-  const job = timed(s.set(DEGRADED_KEY, new Date().toISOString())).catch(() => {});
+  if (!s) return;
+  const path = currentPath() ?? '*';
+  if (Date.now() - (notedAt.get(path) ?? 0) < 30_000) return;
+  notedAt.set(path, Date.now());
+  const key = DEGRADED_PREFIX + createHash('sha256').update(path).digest('hex').slice(0, 24);
+  const job = timed(s.setJSON(key, { path, at: new Date().toISOString() })).catch(() => {});
   try { after(job); } catch { /* outside a request: let it run */ }
+}
+
+// What to send /api/revalidate for these marks: just the pages, plus the summary
+// pages when some render couldn't be named.
+export function healBody(paths: string[]): { paths: string[]; scope?: 'summary' } {
+  const named = paths.filter(p => p !== '*');
+  return paths.includes('*') ? { scope: 'summary', paths: named } : { paths: named };
 }
 
 // Called when the database answers (assertDatabaseUp); checks at most once a
@@ -187,13 +222,19 @@ export function healDegradedPages(): void {
   if (Date.now() - healCheckedAt < 60_000) return;
   healCheckedAt = Date.now();
   const job = (async () => {
-    const mark = await timed(s.get(DEGRADED_KEY, { type: 'text' }));
-    if (mark == null || Date.now() - Date.parse(mark) < 60_000) return;
-    await timed(s.delete(DEGRADED_KEY));
+    const { blobs: listed } = await timed(s.list({ prefix: DEGRADED_PREFIX }));
+    const legacy = await timed(s.get(LEGACY_DEGRADED_KEY, { type: 'text' }));
+    const marks = await Promise.all(listed.slice(0, 500).map(async b =>
+      ({ key: b.key, mark: await timed(s.get(b.key, { type: 'json' })).catch(() => null) as { path?: string; at?: string } | null })));
+    const ready = marks.filter(m => m.mark?.path && m.mark.at && Date.now() - Date.parse(m.mark.at) >= 60_000);
+    if (legacy != null && Date.now() - Date.parse(legacy) >= 60_000) ready.push({ key: LEGACY_DEGRADED_KEY, mark: { path: '*' } });
+    if (!ready.length) return;
+    await Promise.all(ready.map(m => timed(s.delete(m.key)).catch(() => {})));
+    const body = healBody([...new Set(ready.map(m => m.mark!.path!))]);
+    recordEvent(`heal: ${body.paths.length} pages${body.scope ? ' + summary' : ''}`);
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 15_000);
-    // Everything: degraded pages can be any page, and they show gaps. Once per outage.
-    await fetch(`${process.env.URL || SITE_URL}/api/revalidate`, { method: 'POST', headers: { 'x-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ scope: 'full' }), signal: ctrl.signal })
+    await fetch(`${process.env.URL || SITE_URL}/api/revalidate`, { method: 'POST', headers: { 'x-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal })
       .finally(() => clearTimeout(timer));
   })().catch(() => {});
   try { after(job); } catch { /* outside a request: let it run */ }

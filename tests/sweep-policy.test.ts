@@ -26,3 +26,12 @@ describe('fullSweepOverdue', () => {
     expect(fullSweepOverdue('garbage', now)).toBe(true);
   });
 });
+
+describe('pathList', () => {
+  it('keeps absolute, short, unique paths, at most 500', async () => {
+    const { pathList } = await import('@/lib/sweep-policy');
+    expect(pathList(['/a', '/a', 'b', 5, '/' + 'x'.repeat(400), '/c'])).toEqual(['/a', '/c']);
+    expect(pathList(Array.from({ length: 600 }, (_, i) => `/p${i}`))).toHaveLength(500);
+    expect(pathList(undefined)).toEqual([]);
+  });
+});

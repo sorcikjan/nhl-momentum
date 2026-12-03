@@ -7,7 +7,12 @@ vi.mock('@netlify/blobs', () => ({
     set: async (k: string, v: unknown) => { blobs.set(k, v); },
     setJSON: async (k: string, v: unknown) => { blobs.set(k, v); },
     delete: async (k: string) => { blobs.delete(k); },
+    list: async ({ prefix }: { prefix: string }) => ({ blobs: [...blobs.keys()].filter(k => k.startsWith(prefix)).map(key => ({ key })) }),
   }),
+}));
+let tags: string[] | undefined = ['_N_T_/layout', '_N_T_/players/[id]/[slug]/page', '_N_T_/players/9/connor-mcdavid'];
+vi.mock('next/dist/server/app-render/work-unit-async-storage.external', () => ({
+  workUnitAsyncStorage: { getStore: () => (tags ? { implicitTags: { tags } } : undefined) },
 }));
 let route: string | undefined = '/players/[id]/[slug]';
 vi.mock('next/dist/server/app-render/work-async-storage.external', () => ({
@@ -135,22 +140,62 @@ describe('fallback store safety', () => {
 });
 
 describe('healing pages cached while the database was down', () => {
-  beforeEach(() => { vi.resetModules(); blobs.clear(); route = '/players/[id]/[slug]'; process.env.INGEST_API_KEY = 'k'; });
+  beforeEach(() => {
+    vi.resetModules(); blobs.clear(); route = '/players/[id]/[slug]'; process.env.INGEST_API_KEY = 'k';
+    tags = ['_N_T_/layout', '_N_T_/players/[id]/[slug]/page', '_N_T_/players/9/connor-mcdavid'];
+  });
 
-  it('a fallback render leaves a mark; recovery revalidates once the mark is a minute old', async () => {
+  const marks = () => [...blobs.entries()].filter(([k]) => k.startsWith('meta/degraded/')).map(([, v]) => v as { path: string; at: string });
+  const age = () => { for (const [k, v] of blobs) if (k.startsWith('meta/degraded/')) blobs.set(k, { ...(v as object), at: new Date(Date.now() - 120_000).toISOString() }); };
+
+  it('a fallback render marks its own page; recovery revalidates just that page once the mark is a minute old', async () => {
     const { fetchWithFallback, healDegradedPages, markDatabaseDown } = await import('@/lib/db-fallback');
     markDatabaseDown();
     await fetchWithFallback(URL_, {}, async () => ok('[]'));
     await flush();
-    expect(blobs.has('meta/degraded')).toBe(true);
+    expect(marks().map(m => m.path)).toEqual(['/players/9/connor-mcdavid']);
 
-    blobs.set('meta/degraded', new Date(Date.now() - 120_000).toISOString());
-    const calls: string[] = [];
-    vi.stubGlobal('fetch', async (u: string) => { calls.push(u); return new Response('{}'); });
-    healDegradedPages();
+    const calls: { url: string; body: unknown }[] = [];
+    vi.stubGlobal('fetch', async (u: string, init: RequestInit) => { calls.push({ url: u, body: JSON.parse(String(init.body)) }); return new Response('{}'); });
+    healDegradedPages();                       // mark too young: nothing yet
     await new Promise(r => setTimeout(r, 10));
-    expect(calls).toEqual([expect.stringMatching(/\/api\/revalidate$/)]);
+    expect(calls).toEqual([]);
+
+    vi.resetModules();                         // a new minute / instance
+    age();
+    const again = await import('@/lib/db-fallback');
+    again.healDegradedPages();
+    await new Promise(r => setTimeout(r, 10));
+    expect(calls).toEqual([{ url: expect.stringMatching(/\/api\/revalidate$/), body: { paths: ['/players/9/connor-mcdavid'] } }]);
+    expect(marks()).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+
+  it('a render it cannot name, or an old-style mark, heals the summary pages — never the whole site', async () => {
+    tags = undefined;
+    const { fetchWithFallback, markDatabaseDown } = await import('@/lib/db-fallback');
+    markDatabaseDown();
+    await fetchWithFallback(URL_, {}, async () => ok('[]'));
+    await flush();
+    age();
+    blobs.set('meta/degraded', new Date(Date.now() - 120_000).toISOString());
+    const calls: unknown[] = [];
+    vi.stubGlobal('fetch', async (_u: string, init: RequestInit) => { calls.push(JSON.parse(String(init.body))); return new Response('{}'); });
+    vi.resetModules();
+    (await import('@/lib/db-fallback')).healDegradedPages();
+    await new Promise(r => setTimeout(r, 10));
+    expect(calls).toEqual([{ scope: 'summary', paths: [] }]);
     expect(blobs.has('meta/degraded')).toBe(false);
     vi.unstubAllGlobals();
+  });
+});
+
+describe('renderedPath', () => {
+  it('finds the concrete page among the implicit tags', async () => {
+    const { renderedPath } = await import('@/lib/db-fallback');
+    expect(renderedPath(['_N_T_/layout', '_N_T_/players/layout', '_N_T_/players/[id]/[slug]/page', '_N_T_/players/9/x'])).toBe('/players/9/x');
+    expect(renderedPath(['_N_T_/layout', '_N_T_/page', '_N_T_/index'])).toBe('/');
+    expect(renderedPath(['_N_T_/layout'])).toBeNull();
+    expect(renderedPath(undefined)).toBeNull();
   });
 });
