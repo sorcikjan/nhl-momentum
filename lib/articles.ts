@@ -134,14 +134,23 @@ export function articleProblems(f: ArticleFront, body: string, publish = false):
 
 // ─── Store ──────────────────────────────────────────────────────────────────
 
-const store = () => getStore({ name: ARTICLE_STORE, consistency: 'strong' });
+// Eventual consistency: strong reads hung in this site's functions (30 s →
+// 504, 2026-12-04). A fresh write can take up to a minute to show
+// everywhere, so publishing re-renders the pages again after a minute
+// (scripts/article.mjs → action "refresh").
+const store = () => getStore({ name: ARTICLE_STORE });
+// No Blobs call may hang a request: fail loudly after 10 s instead.
+function timed<T>(op: Promise<T>, ms = 10_000): Promise<T> {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([op, new Promise<T>((_, rej) => { t = setTimeout(() => rej(new Error('Blobs timed out')), ms); })]).finally(() => clearTimeout(t));
+}
 const key = (slug: string) => `article/${slug}`;
 const INDEX = 'index';
 
 export async function getArticle(slug: string): Promise<Article | null> {
   if (!slugOk(slug)) return null;
   try {
-    return (await store().get(key(slug), { type: 'json' })) as Article | null;
+    return (await timed(store().get(key(slug), { type: 'json' }))) as Article | null;
   } catch {
     return null;
   }
@@ -150,7 +159,7 @@ export async function getArticle(slug: string): Promise<Article | null> {
 // Published articles, newest first.
 export async function listArticles(): Promise<ArticleSummary[]> {
   try {
-    const list = ((await store().get(INDEX, { type: 'json' })) ?? []) as ArticleSummary[];
+    const list = ((await timed(store().get(INDEX, { type: 'json' }))) ?? []) as ArticleSummary[];
     return list.filter(a => a.publishedAt).sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''));
   } catch {
     return [];
@@ -173,7 +182,7 @@ export async function saveDraft(front: ArticleFront, body: string): Promise<Arti
     publishedAt: prev?.publishedAt ?? null,
     modifiedAt: now,
   };
-  await store().setJSON(key(front.slug), article);
+  await timed(store().setJSON(key(front.slug), article));
   if (article.status === 'published') await writeIndex(article);
   return article;
 }
@@ -185,14 +194,14 @@ export async function publish(slug: string): Promise<Article> {
   if (problems.length) throw new Error(problems.join('; '));
   const now = new Date().toISOString();
   const published: Article = { ...a, status: 'published', publishedAt: a.publishedAt ?? now, modifiedAt: a.publishedAt ? a.modifiedAt : now };
-  await store().setJSON(key(slug), published);
+  await timed(store().setJSON(key(slug), published));
   await writeIndex(published);
   return published;
 }
 
 async function writeIndex(a: Article) {
-  const list = ((await store().get(INDEX, { type: 'json' })) ?? []) as ArticleSummary[];
-  await store().setJSON(INDEX, [summary(a), ...list.filter(x => x.slug !== a.slug)]);
+  const list = ((await timed(store().get(INDEX, { type: 'json' }))) ?? []) as ArticleSummary[];
+  await timed(store().setJSON(INDEX, [summary(a), ...list.filter(x => x.slug !== a.slug)]));
 }
 
 // Reading time at ~230 words a minute.
