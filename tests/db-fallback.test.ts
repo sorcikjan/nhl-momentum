@@ -93,6 +93,23 @@ describe('fresh saved answers spare the database', () => {
     expect(res.headers.get('x-db-cache')).toBe('1');
   });
 
+  it('after a deploy, a copy hours old but newer than the last pipeline write still spares the database', async () => {
+    const { fetchWithFallback, fallbackKey, bumpGeneration } = await import('@/lib/db-fallback');
+    await bumpGeneration();                          // the 08:00 run wrote
+    await new Promise(r => setTimeout(r, 2));
+    await fetchWithFallback(URL_, {}, async () => ok('[{"id":4}]'));
+    await flush();
+    const key = fallbackKey(URL_);
+    blobs.set(key, { ...(blobs.get(key) as object), at: Date.now() - 7 * 3_600_000 + 60_000 });
+    blobs.set('meta/generation', new Date(Date.now() - 7 * 3_600_000).toISOString());
+    vi.resetModules();                               // the deploy: a fresh instance
+    const fresh = await import('@/lib/db-fallback');
+    const doFetch = vi.fn(async () => ok('[{"id":5}]'));
+    const res = await fresh.fetchWithFallback(URL_, {}, doFetch);
+    expect(doFetch).not.toHaveBeenCalled();
+    expect(await res.json()).toEqual([{ id: 4 }]);
+  });
+
   it('asks the database again once the pipeline wrote (new generation)', async () => {
     const { fetchWithFallback, bumpGeneration } = await import('@/lib/db-fallback');
     await fetchWithFallback(URL_, {}, async () => ok('[{"id":4}]'));

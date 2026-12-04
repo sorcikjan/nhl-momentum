@@ -21,8 +21,15 @@ import { recordEvent } from './load-log';
 // database directly: stale input to a write would corrupt data.
 
 const STORE = 'db-last-good';
-// Writers that don't call /api/revalidate show up within this long.
-export const FRESH_MS = 30 * 60_000;
+// The generation decides freshness; this only bounds a writer that forgot to
+// call /api/revalidate. Every writer ends with it (audited 2026-12-04: the
+// daily worker, the post-game worker, db-autorestart through the worker), so
+// it matches the pages' own 24 h backstop. It was 30 min until 2026-12-04:
+// every deploy then found all saved answers "old" and rebuilt ~1,300 pages
+// from the database — 2,628 queries, 342 errors and a 30-min outage on
+// 2026-12-03 15:00. Queries keyed by date (game_date >= today) get a new key
+// each day, so the day still turns over on time.
+export const FRESH_MS = 24 * 3_600_000;
 const GENERATION_KEY = 'meta/generation';
 // After a failed read, skip the database for this long: pages render from
 // saved answers in milliseconds instead of waiting out a timeout per query.
