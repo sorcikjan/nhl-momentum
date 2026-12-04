@@ -8,6 +8,7 @@ import { predictionSitemapDates } from '@/lib/seo';
 import { NATIONS } from '@/lib/nations';
 import { topicPaths } from '@/lib/nation-topics';
 import { currentSeason } from '@/lib/nhl-api';
+import { AUTHOR, listArticles } from '@/lib/articles';
 
 const base = SITE_URL;
 
@@ -32,6 +33,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/games`,        lastModified: now, changeFrequency: 'hourly',  priority: 0.9 },
     { url: `${base}/predictions`,  lastModified: now, changeFrequency: 'hourly',  priority: 0.9 },
     { url: `${base}/recaps`,       lastModified: now, changeFrequency: 'daily',   priority: 0.8 },
+    { url: `${base}/articles`,     lastModified: now, changeFrequency: 'daily',   priority: 0.8 },
+    { url: `${base}${AUTHOR.path}`, changeFrequency: 'monthly', priority: 0.4 },
     ...Object.values(NATIONS).map(n => ({ url: `${base}${n.path}`, lastModified: now, changeFrequency: 'hourly' as const, priority: 0.8 })),
     ...Object.values(NATIONS).flatMap(n => topicPaths(n, currentSeason())).map(path => ({ url: `${base}${path}`, lastModified: now, changeFrequency: 'daily' as const, priority: 0.7 })),
     { url: `${base}/welcome`,      changeFrequency: 'monthly', priority: 0.6 },
@@ -119,5 +122,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
 
-  return [...statics, ...teamEntries, ...playerEntries, ...gameEntries, ...recapEntries];
+  // Feature articles (Netlify Blobs): the freshest pages on the site.
+  const articleEntries: MetadataRoute.Sitemap = (await listArticles()).map(a => ({
+    url: `${base}/articles/${a.slug}`,
+    lastModified: a.modifiedAt,
+    changeFrequency: 'weekly',
+    priority: 0.9,
+    images: [`${base}/articles/${a.slug}/image`],
+  }));
+
+  return [...statics, ...articleEntries, ...teamEntries, ...playerEntries, ...gameEntries, ...recapEntries];
 }

@@ -104,6 +104,23 @@ export default function AboutPage() {
         </p>
       </Section>
 
+      <Section id="standards" kicker="EDITORIAL STANDARDS" title="Who writes it, and how we check it.">
+        <p>
+          momentum. is built and edited by <Link href="/authors/jan-sorcik" className="recap-inline-link">Jan Šorčík</Link>. Feature
+          articles in <Link href="/articles" className="recap-inline-link">Analysis</Link> are written with AI assistance from our own data,
+          then read and fact-checked by him before they are published, under his name.
+        </p>
+        <p>
+          <B>Every number is checked.</B> Stats come from our database, built from the NHL&apos;s official stats API, and each figure in an article
+          is checked against that source. We don&apos;t publish rumours, unattributed quotes, injury news without a team or league source, or
+          betting advice. Before calling a player hot, we check he is actually in the lineup.
+        </p>
+        <p>
+          <B>Corrections.</B> When we get something wrong we fix it in the article and say so at the bottom, with the date. An article&apos;s
+          updated date changes only when its content does.
+        </p>
+      </Section>
+
       <Section id="predictions" kicker="PREDICTIONS" title="A pick for every game, with its record in public.">
         <p>
           Each game gets a pre-game pick from our model, built on Heat, goaltending, rest and home ice. Its full record — every pick, hit or
