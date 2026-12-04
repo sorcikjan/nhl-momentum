@@ -167,6 +167,10 @@ async function checkedRankings() {
   return value;
 }
 
+// Missed this many of his team's games in a row: out, not hot.
+export const MISSED_OUT = 3;
+export const isSidelined = (missed: number | null | undefined) => (missed ?? 0) >= MISSED_OUT;
+
 async function buildRankings() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const data = await latestSnapshotRows<any>(`
@@ -233,12 +237,17 @@ async function buildRankings() {
   const heatOrder = [...skaters]
     .filter((r: any) => (r.momentum_games ?? 0) >= 3)
     .sort((a, b) => (b.momentum_ppm ?? 0) - (a.momentum_ppm ?? 0));
-  // The Heat Index: top 50 (homepage shows 9, /hot all of them).
-  const momentumLeaderSkaters = heatOrder.slice(0, 50);
+  // The Heat Index: top 50 (homepage shows 9, /hot all of them). Filled in
+  // below, once games missed are known.
+  let momentumLeaderSkaters: typeof heatOrder = [];
   // Each team's hottest skater ("who's hot on my team").
-  const hottestByTeam = [...new Map(heatOrder.filter((r: any) => r.players?.teams?.abbrev)
-    .map((r: any) => [r.players.teams.abbrev as string, r] as const).reverse()).values()]
-    .sort((a: any, b: any) => (b.momentum_ppm ?? 0) - (a.momentum_ppm ?? 0));
+  let hottestByTeam: typeof heatOrder = [];
+  const rankHeat = (order: typeof heatOrder) => {
+    momentumLeaderSkaters = order.slice(0, 50);
+    hottestByTeam = [...new Map(order.filter((r: any) => r.players?.teams?.abbrev)
+      .map((r: any) => [r.players.teams.abbrev as string, r] as const).reverse()).values()]
+      .sort((a: any, b: any) => (b.momentum_ppm ?? 0) - (a.momentum_ppm ?? 0));
+  };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const goalies = latest.filter((r: any) => r.players?.position_code === 'G');
   const momentumLeaderGoalies = [...goalies]
@@ -343,6 +352,11 @@ async function buildRankings() {
       ? teamGids.filter(gid => gid > lastGid).length
       : teamGids.length; // never played → all recent team games = missed
   }
+
+  // Heat is the last five games *played*: a player out injured keeps his old
+  // Heat. "Hot right now" lists skip anyone who missed his team's last
+  // MISSED_OUT games (Ehlers led at 85 while out since 22 Nov 2026).
+  rankHeat(heatOrder.filter((r: any) => !isSidelined(r.consecutive_games_missed)));
 
   return {
     top100,
