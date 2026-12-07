@@ -56,6 +56,12 @@ the conclusion. "Buffalo has handed him five more minutes a night" is a fact.
   "PPG", "SV%", "GAA", "P/60" in body text.
 - Round once, in the reader's favor: "five more minutes" for 4:57.
 - Dates as "Nov. 21", never "11-21". Days of the week only if the input gives them.
+- **Lead with numbers a casual fan already understands; Heat supports** (agreed
+  2026-12-07). Readers from Google Discover don't know Heat, so the headline, dek, lead
+  and hero graphic use goals, points, shots, shooting percentage, ice time and "a point
+  every 12 minutes on ice" (Heat's own input, said plainly). Heat appears once, after
+  the facts, with a one-line explanation and a link to /about#heat, never in the
+  headline.
 
 ## Structure (article, 220–380 words)
 
@@ -109,6 +115,7 @@ End with a genuine question only if we'd actually like the answer.
 - [ ] Every number traces to the input. Re-count totals from the game list.
 - [ ] No reason, quote, injury or line change that isn't in the input.
 - [ ] Headline is true on its own and has a number.
+- [ ] Headline, dek, lead and hero use plain stats; Heat only as support, explained.
 - [ ] Every number has a comparison.
 - [ ] No banned words (Voice) and no unexplained abbreviations.
 - [ ] Names spelled with accents; team names correct for this season.
