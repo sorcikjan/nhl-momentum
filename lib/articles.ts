@@ -1,15 +1,15 @@
 // Feature articles (/articles): written in a Claude Code session with the
 // hockey-article-writer and google-discover-optimizer skills, read by a human,
-// then published. They live in Netlify Blobs, not the database: publishing
-// needs no deploy and adds no database load, and the free-tier database is the
-// site's weak point (Dec 2026).
+// then published. They live in the `articles` table (migration 018): publishing
+// needs no deploy, and the pages are cached, so the database sees a handful of
+// reads a day. They lived in Netlify Blobs until 2026-12-07, when Blobs writes
+// hung for hours while reads worked.
 //
 // Input is the skill's own output: Markdown with a frontmatter block, the
 // article, then an "Editor's note" for the human that never reaches the page.
 import { randomBytes } from 'node:crypto';
-import { getStore } from '@netlify/blobs';
+import { supabaseAdmin } from './supabase';
 
-export const ARTICLE_STORE = 'articles';
 export const AUTHOR = { name: 'Jan Šorčík', slug: 'jan-sorcik', path: '/authors/jan-sorcik' } as const;
 
 // The hero graphic (1600x900, made from the site's own data: no licensed photos).
@@ -134,40 +134,42 @@ export function articleProblems(f: ArticleFront, body: string, publish = false):
 
 // ─── Store ──────────────────────────────────────────────────────────────────
 
-// Eventual consistency: strong reads hung in this site's functions (30 s →
-// 504, 2026-12-04). A fresh write can take up to a minute to show
-// everywhere, so publishing re-renders the pages again after a minute
-// (scripts/article.mjs → action "refresh").
-const store = () => getStore({ name: ARTICLE_STORE });
-// No Blobs call may hang a request: fail loudly after 10 s instead.
-function timed<T>(op: Promise<T>, ms = 10_000): Promise<T> {
-  let t: ReturnType<typeof setTimeout> | undefined;
-  return Promise.race([op, new Promise<T>((_, rej) => { t = setTimeout(() => rej(new Error('Blobs timed out')), ms); })]).finally(() => clearTimeout(t));
-}
-const key = (slug: string) => `article/${slug}`;
-const INDEX = 'index';
+type Row = {
+  slug: string; status: 'draft' | 'published'; token: string; front: Omit<ArticleFront, 'slug'>; body: string;
+  created_at: string; published_at: string | null; modified_at: string;
+};
+const COLS = 'slug, status, token, front, body, created_at, published_at, modified_at';
 
+const fromRow = (r: Row): Article => ({
+  ...r.front, slug: r.slug, body: r.body, status: r.status, token: r.token,
+  createdAt: r.created_at, publishedAt: r.published_at, modifiedAt: r.modified_at,
+});
+function toRow(a: Article): Row {
+  const { slug, body, status, token, createdAt, publishedAt, modifiedAt, ...front } = a;
+  return { slug, status, token, front, body, created_at: createdAt, published_at: publishedAt, modified_at: modifiedAt };
+}
+
+// Reads never break a page: a database error means "no article" (404 / empty list).
 export async function getArticle(slug: string): Promise<Article | null> {
   if (!slugOk(slug)) return null;
-  try {
-    return (await timed(store().get(key(slug), { type: 'json' }))) as Article | null;
-  } catch {
-    return null;
-  }
+  const { data, error } = await supabaseAdmin.from('articles').select(COLS).eq('slug', slug).maybeSingle();
+  return error || !data ? null : fromRow(data as Row);
 }
 
 // Published articles, newest first.
 export async function listArticles(): Promise<ArticleSummary[]> {
-  try {
-    const list = ((await timed(store().get(INDEX, { type: 'json' }))) ?? []) as ArticleSummary[];
-    return list.filter(a => a.publishedAt).sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''));
-  } catch {
-    return [];
-  }
+  const { data, error } = await supabaseAdmin.from('articles').select(COLS)
+    .eq('status', 'published').order('published_at', { ascending: false });
+  return error || !data ? [] : (data as Row[]).map(r => summary(fromRow(r)));
 }
 
 const summary = (a: Article): ArticleSummary =>
   ({ slug: a.slug, headline: a.headline, meta_description: a.meta_description, publishedAt: a.publishedAt, modifiedAt: a.modifiedAt, hero: a.hero, format: a.format });
+
+async function write(a: Article): Promise<void> {
+  const { error } = await supabaseAdmin.from('articles').upsert(toRow(a));
+  if (error) throw new Error(`database: ${error.message}`);
+}
 
 // A draft saved again keeps its preview token; a published article saved
 // again stays published with a new modified date (substantive edits only).
@@ -182,8 +184,7 @@ export async function saveDraft(front: ArticleFront, body: string): Promise<Arti
     publishedAt: prev?.publishedAt ?? null,
     modifiedAt: now,
   };
-  await timed(store().setJSON(key(front.slug), article));
-  if (article.status === 'published') await writeIndex(article);
+  await write(article);
   return article;
 }
 
@@ -194,14 +195,8 @@ export async function publish(slug: string): Promise<Article> {
   if (problems.length) throw new Error(problems.join('; '));
   const now = new Date().toISOString();
   const published: Article = { ...a, status: 'published', publishedAt: a.publishedAt ?? now, modifiedAt: a.publishedAt ? a.modifiedAt : now };
-  await timed(store().setJSON(key(slug), published));
-  await writeIndex(published);
+  await write(published);
   return published;
-}
-
-async function writeIndex(a: Article) {
-  const list = ((await timed(store().get(INDEX, { type: 'json' }))) ?? []) as ArticleSummary[];
-  await timed(store().setJSON(INDEX, [summary(a), ...list.filter(x => x.slug !== a.slug)]));
 }
 
 // Reading time at ~230 words a minute.

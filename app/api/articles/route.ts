@@ -29,8 +29,7 @@ export async function POST(request: Request) {
         blocksPublishing: articleProblems(f, text, true),
       });
     }
-    // Blobs reads are eventually consistent: render the pages again once the
-    // write has reached every edge (scripts/article.mjs calls this a minute later).
+    // Render the article pages again by hand (e.g. after a row was fixed in the database).
     if (body?.action === 'refresh' && typeof body.slug === 'string') {
       revalidateArticle(body.slug);
       return NextResponse.json({ refreshed: body.slug });

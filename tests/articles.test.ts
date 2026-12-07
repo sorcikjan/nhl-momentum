@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@netlify/blobs', () => ({ getStore: () => ({}) }));
+vi.mock('@/lib/supabase', () => ({ supabaseAdmin: {} }));
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
 

@@ -122,7 +122,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
 
-  // Feature articles (Netlify Blobs): the freshest pages on the site.
+  // Feature articles (table articles): the freshest pages on the site.
   const articleEntries: MetadataRoute.Sitemap = (await listArticles()).map(a => ({
     url: `${base}/articles/${a.slug}`,
     lastModified: a.modifiedAt,
