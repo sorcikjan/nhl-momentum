@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase';
 import { requireIngestAuth } from '@/lib/ingest-auth';
 import { currentSeason } from '@/lib/nhl-api';
 import { WHAT_CHANGED_KEY, WHAT_CHANGED_STORE, type WhatChangedSaved } from '@/lib/what-changed-store';
-import { accented, goalieStories, pickStories, skaterStories, withName, type GoalieGame, type Person, type SkaterGame, type Story } from '@/lib/what-changed';
+import { accented, goalieStories, pickDaily, remember, skaterStories, withName, type GoalieGame, type Person, type SkaterGame, type Story } from '@/lib/what-changed';
 
 // Picks the homepage's "What changed" stories (lib/what-changed.ts) from this
 // season's regular-season games and saves them to Blobs. Runs once a day in the
@@ -86,8 +86,20 @@ export async function GET(req: NextRequest) {
       const p = person(id, rows[rows.length - 1].teamId);
       if (p) candidates.push(...goalieStories(p, rows, latest));
     }
+    // A new story every day: yesterday's players give way unless something new
+    // happened (lib/what-changed.ts pickDaily). A re-run on the same day ignores
+    // its own earlier pick.
+    const today = new Date().toISOString().slice(0, 10);
+    // Eventual read (strong reads hung, 2026-12-04); a save without history
+    // counts its own stories as shown on the day they were saved.
+    const prev = await Promise.race([
+      getStore({ name: WHAT_CHANGED_STORE }).get(WHAT_CHANGED_KEY, { type: 'json' }).catch(() => null) as Promise<WhatChangedSaved | null>,
+      new Promise<null>(resolve => setTimeout(() => resolve(null), 10_000)),
+    ]);
+    const shown = (prev?.shown ?? remember([], prev?.stories ?? [], (prev?.savedAt ?? today).slice(0, 10)))
+      .filter(x => x.date !== today);
     // Names with accents for the picked few (one NHL call each).
-    const stories = await Promise.all(pickStories(candidates).map(async s => {
+    const stories = await Promise.all(pickDaily(candidates, shown, today).map(async s => {
       try {
         const res = await fetch(`https://api-web.nhle.com/v1/player/${s.playerId}/landing`, { signal: AbortSignal.timeout(8_000), cache: 'no-store' });
         if (!res.ok) return s;
@@ -99,7 +111,7 @@ export async function GET(req: NextRequest) {
 
     // An empty pick keeps yesterday's stories rather than blanking the section.
     if (stories.length) {
-      const saved: WhatChangedSaved = { through: latest, savedAt: new Date().toISOString(), stories };
+      const saved: WhatChangedSaved = { through: latest, savedAt: new Date().toISOString(), stories, shown: remember(shown, stories, today) };
       await getStore({ name: WHAT_CHANGED_STORE, consistency: 'strong' }).setJSON(WHAT_CHANGED_KEY, saved);
     }
     return NextResponse.json({ latest, candidates: candidates.length, saved: stories.length, stories: stories.map(s => s.pre + s.hi + s.post) });

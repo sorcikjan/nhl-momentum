@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { skaterStories, goalieStories, pickStories, mmss, svPct, type SkaterGame, type GoalieGame, type Story } from '@/lib/what-changed';
+import { skaterStories, goalieStories, pickStories, pickDaily, remember, mmss, svPct, type Shown, type SkaterGame, type GoalieGame, type Story } from '@/lib/what-changed';
 
 const P = { id: 1, first: 'Jiří', last: 'Kulich', team: 'BUF', photo: null };
 const day = (i: number) => new Date(Date.UTC(2026, 9, 10) + i * 2 * 86_400_000).toISOString().slice(0, 10);
@@ -90,5 +90,55 @@ describe('accented names', () => {
     expect(accented(undefined, 'Jiri')).toBe('Jiri');
     const s = { kind: 'slump', tag: '', tone: 'cold', playerId: 1, first: 'Jiri', last: 'Kulich', team: '', photo: null, pre: "Jiri Kulich's ice time", hi: '', post: '', score: 0 } as const;
     expect(withName({ ...s }, 'Jiří', 'Kulich').pre).toBe("Jiří Kulich's ice time");
+  });
+});
+
+describe('pickDaily: a new story every day', () => {
+  const mk = (playerId: number, kind: Story['kind'], score: number, hi = '', tone: Story['tone'] = 'hot'): Story =>
+    ({ kind, tag: '', tone, playerId, first: '', last: '', team: '', photo: null, pre: '', hi, post: '', score });
+  const all = [
+    mk(1, 'point-streak', 25, '15 straight'), mk(2, 'bigger-role', 15, '20:53'), mk(3, 'leaky', 14, '.867', 'cold'),
+    mk(4, 'point-streak', 14, '8 straight'), mk(5, 'bigger-role', 12, '15:55'), mk(6, 'slump', 11, '0 points', 'cold'),
+  ];
+  const shownYesterday: Shown[] = [
+    { playerId: 1, kind: 'point-streak', hi: '15 straight', date: '2026-12-06' },
+    { playerId: 2, kind: 'bigger-role', hi: '20:53', date: '2026-12-06' },
+    { playerId: 3, kind: 'leaky', hi: '.867', date: '2026-12-06' },
+  ];
+
+  it('without history it is the plain strongest pick', () => {
+    expect(pickDaily(all, [], '2026-12-07').map(s => s.playerId)).toEqual([1, 2, 3]);
+  });
+
+  it('players shown in the last 3 days give way to fresh stories', () => {
+    expect(pickDaily(all, shownYesterday, '2026-12-07').map(s => s.playerId)).toEqual([4, 5, 6]);
+  });
+
+  it('a streak comes back once it has grown by 3 games', () => {
+    const grown = [mk(1, 'point-streak', 27, '18 straight'), ...all.slice(1)];
+    expect(pickDaily(grown, shownYesterday, '2026-12-07').map(s => s.playerId)).toContain(1);
+    const notYet = [mk(1, 'point-streak', 26, '17 straight'), ...all.slice(1)];
+    expect(pickDaily(notYet, shownYesterday, '2026-12-07').map(s => s.playerId)).not.toContain(1);
+  });
+
+  it('a new kind of story for the same player is new', () => {
+    const turned = [mk(2, 'slump', 30, '0 points', 'cold'), ...all.filter(s => s.playerId !== 2)];
+    expect(pickDaily(turned, shownYesterday, '2026-12-07').map(s => s.playerId)).toContain(2);
+  });
+
+  it('after 3 days a player is fresh again', () => {
+    expect(pickDaily(all, shownYesterday, '2026-12-10').map(s => s.playerId)).toEqual([1, 2, 3]);
+  });
+
+  it('fills with repeats when there are too few fresh stories', () => {
+    const few = all.slice(0, 4);
+    expect(pickDaily(few, shownYesterday, '2026-12-07')).toHaveLength(3);
+    expect(pickDaily(few, shownYesterday, '2026-12-07')[0].playerId).toBe(4);
+  });
+
+  it('remember keeps a week of history', () => {
+    const old: Shown = { playerId: 9, kind: 'slump', hi: '', date: '2026-11-28' };
+    const h = remember([old, ...shownYesterday], [mk(4, 'point-streak', 14, '8 straight')], '2026-12-07');
+    expect(h.map(x => x.playerId)).toEqual([4, 1, 2, 3]);
   });
 });

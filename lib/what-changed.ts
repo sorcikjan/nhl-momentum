@@ -137,6 +137,44 @@ export function pickStories(all: Story[], n = 3): Story[] {
   return pick;
 }
 
+// ─── A new story every day (agreed 2026-12-07) ─────────────────────────────
+// The strongest stories last for days (a 15-game point streak stays on top), so
+// readers saw the same three players. Each day's pick is remembered; a player
+// shown in the last REPEAT_DAYS comes back only with something new: a streak
+// that grew by STREAK_STEP games, or a different kind of story.
+export type Shown = { playerId: number; kind: StoryKind; hi: string; date: string };
+const REPEAT_DAYS = 3;
+const STREAK_STEP = 3;
+const HISTORY_DAYS = 7;
+const STREAKS: StoryKind[] = ['point-streak', 'goal-streak'];
+const lead = (hi: string) => Number.parseInt(hi, 10);
+
+function isNew(s: Story, shown: Shown[], today: string): boolean {
+  const recent = shown.filter(x => x.playerId === s.playerId && daysBetween(x.date, today) <= REPEAT_DAYS);
+  const same = recent.filter(x => x.kind === s.kind);
+  if (!same.length) return true;
+  if (!STREAKS.includes(s.kind)) return false;
+  return same.every(x => lead(s.hi) - lead(x.hi) >= STREAK_STEP);
+}
+
+// Fresh stories first (pickStories rules); repeats only fill empty places.
+export function pickDaily(all: Story[], shown: Shown[], today: string, n = 3): Story[] {
+  const fresh = all.filter(s => isNew(s, shown, today));
+  const pick = pickStories(fresh, n);
+  for (const s of [...all].sort((a, b) => b.score - a.score)) {
+    if (pick.length >= n) break;
+    if (pick.some(x => x.playerId === s.playerId || x.kind === s.kind)) continue;
+    pick.push(s);
+  }
+  return pick;
+}
+
+// Today's pick goes first; history older than a week is dropped.
+export function remember(shown: Shown[], picked: Story[], today: string): Shown[] {
+  const now = picked.map(s => ({ playerId: s.playerId, kind: s.kind, hi: s.hi, date: today }));
+  return [...now, ...shown.filter(x => x.date !== today && daysBetween(x.date, today) <= HISTORY_DAYS)];
+}
+
 // The NHL API keeps the plain spelling as `default` and the accented one under a
 // language key ({ default: 'Jiri', cs: 'Jiří' }). House style wants the accents:
 // use a variant that is the same name once accents are stripped.

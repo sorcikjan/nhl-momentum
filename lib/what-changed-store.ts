@@ -1,11 +1,12 @@
 import { getStore } from '@netlify/blobs';
-import type { Story } from './what-changed';
+import type { Shown, Story } from './what-changed';
 
 // Where /api/ingest/what-changed saves the day's stories, and the homepage's
 // read of them. Blobs, not the database: the homepage makes no query for this.
 export const WHAT_CHANGED_STORE = 'ops';
 export const WHAT_CHANGED_KEY = 'home/what-changed';
-export type WhatChangedSaved = { through: string; savedAt: string; stories: Story[] };
+// `shown`: the last week's picks, so tomorrow's pick can bring something new.
+export type WhatChangedSaved = { through: string; savedAt: string; stories: Story[]; shown?: Shown[] };
 
 // Stories older than this aren't "what changed" any more: hide the section.
 const MAX_AGE_MS = 4 * 86_400_000;
