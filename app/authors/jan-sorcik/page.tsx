@@ -22,7 +22,7 @@ export default async function AuthorPage() {
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',
-        mainEntity: { '@type': 'Person', name: AUTHOR.name, url: `${SITE_URL}${AUTHOR.path}`, jobTitle: 'Founder and editor', worksFor: { '@type': 'Organization', name: 'momentum.', url: SITE_URL } },
+        mainEntity: { '@type': 'Person', name: AUTHOR.name, url: `${SITE_URL}${AUTHOR.path}`, jobTitle: 'Founder and editor', email: 'mailto:sorcikjan@gmail.com', worksFor: { '@type': 'Organization', name: 'momentum.', url: SITE_URL } },
       }} />
       <SectionHeading as="h1" size="page" kicker="AUTHOR" title={AUTHOR.name} sub="Founder and editor of momentum." />
       <div className="flex flex-col gap-4 text-[15px] leading-[1.7]" style={{ color: 'var(--text)' }}>
@@ -34,6 +34,9 @@ export default async function AuthorPage() {
         <p>
           He edits every feature article on the site and fact-checks each number against the NHL&apos;s official stats before it is published.
           How that works is set out in our <Link href="/about#standards" className="recap-inline-link">editorial standards</Link>.
+        </p>
+        <p>
+          Contact: <a href="mailto:sorcikjan@gmail.com" className="recap-inline-link">sorcikjan@gmail.com</a>
         </p>
       </div>
       {articles.length > 0 && (

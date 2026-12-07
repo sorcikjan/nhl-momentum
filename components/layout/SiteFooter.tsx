@@ -30,6 +30,7 @@ export function SiteFooter() {
         <Link href="/about#heat" className="hover:text-[var(--text-bright)]">How Heat works</Link>
         <Link href="/about" className="hover:text-[var(--text-bright)]">About</Link>
         <Link href="/accuracy" className="hover:text-[var(--text-bright)]">Methodology</Link>
+        <Link href="/about#contact" className="hover:text-[var(--text-bright)]">Contact</Link>
         <CookieSettingsButton />
       </nav>
     </footer>

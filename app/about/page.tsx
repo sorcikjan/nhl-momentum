@@ -140,6 +140,14 @@ export default function AboutPage() {
         </p>
       </Section>
 
+      <Section id="contact" kicker="CONTACT" title="Who runs it, and how to reach us.">
+        <p>
+          momentum. is run by <Link href="/authors/jan-sorcik" className="recap-inline-link">Jan Šorčík</Link>, an independent publisher in
+          Prague, Czech Republic. Corrections, questions and press:{' '}
+          <a href="mailto:sorcikjan@gmail.com" className="recap-inline-link">sorcikjan@gmail.com</a>.
+        </p>
+      </Section>
+
       <div className="flex flex-wrap gap-5 border-t pt-5" style={{ borderColor: 'var(--border-soft)' }}>
         <SectionLink href="/hot">Who&apos;s hot now</SectionLink>
         <SectionLink href="/recaps">Last night&apos;s stories</SectionLink>
