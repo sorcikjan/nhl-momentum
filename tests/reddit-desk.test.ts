@@ -8,7 +8,7 @@ const row = (playerId: number, name: string, team: string, l5 = 'L5 2G 9A', chip
 });
 const d: ShareData = {
   dateLabel: 'WED, NOV 11',
-  leader: { playerId: 1, href: '/p', first: 'Cutter', last: 'Gauthier', photo: null, team: 'ANA', teamName: 'Anaheim Ducks', pos: 'C', heat: 100, pace: 91, goals: 11, assists: 2, games: 5, tonight: null },
+  leader: { playerId: 1, href: '/p', first: 'Cutter', last: 'Gauthier', photo: null, team: 'ANA', teamName: 'Anaheim Ducks', pos: 'C', heat: 100, pace: 91, goals: 11, assists: 2, games: 5, ppm: 0.12, seasonPpm: 0.06, tonight: null },
   top: [row(2, 'Mikael Granlund', 'ANA'), row(3, 'Jack Hughes', 'NJD', 'L5 5G 6A'), row(4, 'Beckett Sennecke', 'ANA', 'L5 2G 8A'), row(5, 'Logan Cooley', 'UTA', 'L5 7G 2A')],
   heatingUp: [row(6, 'Viggo Björck', 'WPG', 'L5 0G 4A', '+286%')],
   coolingOff: [row(7, 'Artturi Lehkonen', 'COL', 'L5 1G 0A · season 42', '−79%')],

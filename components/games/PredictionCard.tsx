@@ -1,4 +1,5 @@
-type PredictionFactor = { label: string; away: { name?: string; value: number | null }; home: { name?: string; value: number | null } };
+// `value` compares the sides; `text` is what's shown when it differs (Heat → "12 min").
+type PredictionFactor = { label: string; away: { name?: string; value: number | null; text?: string }; home: { name?: string; value: number | null; text?: string } };
 
 export default function PredictionCard({
   mode, favoredAbbrev, favoredPct, correct, accuracyYtd, accuracyRound, chips,
@@ -94,11 +95,11 @@ export default function PredictionCard({
                   style={{ borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}
                 >
                   <span className="text-xs font-mono font-semibold" style={{ color: awayBetter ? 'var(--heat)' : 'var(--text)' }}>
-                    {f.away.name ? `${f.away.name} ` : ''}{f.away.value ?? '—'}
+                    {f.away.name ? `${f.away.name} ` : ''}{f.away.text ?? f.away.value ?? '—'}
                   </span>
                   <span className="text-xs" style={{ color: 'var(--text)', opacity: 0.6 }}>{f.label}</span>
                   <span className="text-xs font-mono font-semibold" style={{ color: homeBetter ? 'var(--heat)' : 'var(--text)' }}>
-                    {f.home.value ?? '—'}{f.home.name ? ` ${f.home.name}` : ''}
+                    {f.home.text ?? f.home.value ?? '—'}{f.home.name ? ` ${f.home.name}` : ''}
                   </span>
                 </div>
               );

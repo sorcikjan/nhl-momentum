@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import HeatBadge from '@/components/ui/HeatBadge';
+import { heatMinText } from '@/lib/heat';
 
 export interface Mover {
   playerId: number;
@@ -29,10 +30,10 @@ function MoverColumn({ title, color, movers }: { title: string; color: string; m
               <span className="text-sm font-semibold truncate" style={{ color: 'var(--text-bright)' }}>{m.name}</span>
             </div>
             <div className="flex items-center gap-1.5 flex-shrink-0 text-xs font-mono">
-              <span style={{ color: 'var(--text)', opacity: 0.6 }}>{m.before}</span>
+              {/* Minutes per point before → after this game (Heat colours the badge). */}
+              <span style={{ color: 'var(--text)', opacity: 0.6 }}>{heatMinText(m.before)}</span>
               <span style={{ color: 'var(--text)', opacity: 0.4 }}>→</span>
               <HeatBadge heat={m.after} size="sm" />
-              <span className="font-bold w-6 text-right" style={{ color }}>{m.delta > 0 ? '+' : ''}{m.delta}</span>
             </div>
           </Link>
         ))}

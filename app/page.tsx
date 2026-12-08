@@ -11,7 +11,7 @@ export const revalidate = 86400; // backstop: pages change on /api/revalidate (l
 
 // Search-facing: people search "who's hot in the NHL", not the brand name.
 const TITLE = "Who's Hot in the NHL Right Now — Heat Rankings & Tonight's Games";
-const DESC = "Every NHL player's form in one number: Heat, 0–100, from the last five games. Who's heating up, who's going cold, last night's results and tonight's best game.";
+const DESC = "Every NHL player's form in one number: Heat, a point every so many minutes on ice over the last five games. Who's heating up, who's going cold, last night's results and tonight's best game.";
 
 export const metadata: Metadata = {
   title: { absolute: `${TITLE} | momentum.` },

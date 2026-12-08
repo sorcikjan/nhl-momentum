@@ -21,7 +21,7 @@ describe('PredictionsBody', () => {
   });
   it('shows each game card with a factual sentence', () => {
     expect(out).toContain('data-card-player');
-    expect(out).toContain('Buffalo are 65% favourites at home against Philadelphia; watch Jack Quinn (Heat 60).');
+    expect(out).toContain('Buffalo are 65% favourites at home against Philadelphia; watch Jack Quinn (a point every 14 min).');
   });
   it('links to the previous and next day', () => {
     expect(out).toContain('href="/predictions/2026-10-21"');

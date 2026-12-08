@@ -72,7 +72,7 @@ export function ArticleView({ a, draft = false }: { a: Article; draft?: boolean 
 
       <footer className="flex flex-col gap-3 border-t pt-5 text-[13px] leading-[1.6]" style={{ borderColor: 'var(--border-soft)', color: 'var(--text-dim)' }}>
         <p>
-          Data through {longDate(`${a.data_as_of}T12:00:00Z`)}. Heat measures points per minute of ice time over a player&apos;s last five games, scaled 0–100 (<Link href="/about#heat" className="underline">how Heat works</Link>).
+          Data through {longDate(`${a.data_as_of}T12:00:00Z`)}. Heat is minutes of ice time per point over a player&apos;s last five games, fewer is hotter (<Link href="/about#heat" className="underline">how Heat works</Link>).
           Written with AI assistance from momentum. data; every number checked against the NHL&apos;s official stats and fact-checked by {AUTHOR.name}. <Link href="/about#standards" className="underline">Editorial standards</Link>.
         </p>
         {a.sources.length > 0 && (

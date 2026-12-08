@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import { heatPointEvery } from '@/lib/heat';
 import { SectionHeading, SectionLink } from '@/components/ds';
 import { GameGrid, splitTonight } from './GameGrid';
 import type { GameCardData } from '@/lib/game-card';
 import { dayLabel } from './format';
 
-// "★ Game of the night: Carolina at Edmonton — McDavid at Heat 100." Facts only.
+// "★ Game of the night: Carolina at Edmonton — McDavid scoring a point every 8 min." Facts only.
 function marqueeLine(games: GameCardData[]) {
   const g = games.find(c => c.marquee);
   if (!g) return undefined;
@@ -12,7 +13,7 @@ function marqueeLine(games: GameCardData[]) {
   return (
     <>
       <span className="font-bold" style={{ color: 'var(--gold)' }}>★ Game of the night:</span> {g.away.name} at {g.home.name}
-      {star ? ` — ${star.name} at Heat ${star.heat}.` : '.'}
+      {star ? ` — ${star.name} scoring ${heatPointEvery(star.heat)}.` : '.'}
     </>
   );
 }

@@ -1,4 +1,6 @@
-import { heatBg, heatBorderColor, heatColor } from '@/lib/heat';
+import { heatBg, heatBorderColor, heatColor, heatMinText } from '@/lib/heat';
+
+// Coloured by Heat, showing minutes per point (lib/heat.ts).
 
 interface HeatBadgeProps {
   heat: number;
@@ -22,9 +24,9 @@ export default function HeatBadge({ heat, size = 'md' }: HeatBadgeProps) {
       <span style={{
         color: heatColor(heat), fontWeight: 700,
         fontFamily: 'var(--font-mono, monospace)', fontSize,
-        lineHeight: 1,
+        lineHeight: 1, whiteSpace: 'nowrap',
       }}>
-        {heat}
+        {heatMinText(heat)}
       </span>
     </div>
   );

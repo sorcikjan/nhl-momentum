@@ -2,7 +2,7 @@
 // from our player record, the NHL.com landing and the league stat tables.
 import type { ProfileV3View, Result } from '@/components/player/v3/types';
 import { deriveOutStatus, daysAgo, fetchPeers, fetchPlayer, fetchSeasonPhase } from '@/lib/data';
-import { ppmToHeat } from '@/lib/heat';
+import { heatToPpm, minText, minutesPerPoint, ppmToHeat } from '@/lib/heat';
 import { goalieTable, leagueSavePct, skaterSummary, skaterTable, skaterWindow, skaterCareerBefore, type GoalieRow, type SkaterRow } from '@/lib/league-stats';
 import { nextGame } from '@/lib/next-game';
 import { currentSeason, getPlayerLanding } from '@/lib/nhl-api';
@@ -12,6 +12,13 @@ import {
   AXIS_LABELS, characterAxes, countryEvents, goalieAxes, goalieStarts, leagueName, nationality, nhlSeasonOrdinal, rising,
   seasonColumns, seasonRank, seasonTotals, teamLadder, timeline, verdict, type Character, type Rank, type Total,
 } from '@/lib/profile-v3';
+
+// Change in minutes per point since the previous game (negative = scoring more
+// often). Null when either side had no points.
+function minutesDelta(nowPpm: number | null | undefined, prevHeat: number): number | null {
+  const now = minutesPerPoint(nowPpm), prev = prevHeat > 0 ? minutesPerPoint(heatToPpm(prevHeat)) : null;
+  return now != null && prev != null ? Math.round(now - prev) : null;
+}
 import { TEAMS } from '@/lib/team-colors';
 
 const NEED = 5;
@@ -119,7 +126,8 @@ export async function buildPlayerView(id: string): Promise<PlayerPageData | null
     }
     const series = lines.map(l => l.heat).filter((h): h is number => h != null);
     metric = {
-      label: 'HEAT', current: heat, delta: heat != null && daily.length >= 2 ? heat - daily[daily.length - 2].heat : null,
+      label: 'HEAT', current: heat, text: heat != null ? minText(snap.momentum_ppm, '') : null,
+      delta: heat != null && daily.length >= 2 ? minutesDelta(snap.momentum_ppm, daily[daily.length - 2].heat) : null,
       deltaNote: lines.length ? `after ${shortDate(lines[lines.length - 1].date)}` : null,
       series, lo: 0, hi: 100, avg: ctx?.avg ?? null, have: gp, need: NEED,
       firstLabel: lines.length ? shortDate(lines[0].date) : '',
@@ -146,7 +154,7 @@ export async function buildPlayerView(id: string): Promise<PlayerPageData | null
     const pool = goalies.filter(r => r.gp >= NEED);
     if (meG && meG.gp >= NEED && meG.shots) svRank = 1 + pool.filter(r => r.shots && r.saves / r.shots > meG.saves / meG.shots).length;
     metric = {
-      label: 'SAVE %', current: now, delta: now != null && before != null ? Math.round((now - before) * 1000) / 1000 : null,
+      label: 'SAVE %', current: now, text: null, delta: now != null && before != null ? Math.round((now - before) * 1000) / 1000 : null,
       deltaNote: rows.length ? `after ${shortDate(rows.at(-1).games.game_date)}` : null,
       series: rows.map(r => r.save_pct).filter((v: unknown): v is number => typeof v === 'number').map(Number),
       lo: 0.85, hi: 0.95, avg: leagueSavePct(goalies), have: gp, need: NEED,
@@ -184,7 +192,7 @@ export async function buildPlayerView(id: string): Promise<PlayerPageData | null
   });
 
   const energy = snap.energy_bar != null ? Number(snap.energy_bar) : null;
-  const metricValue = metric.current == null ? '–' : isGoalie ? fmtSv(metric.current) : String(metric.current);
+  const metricValue = metric.current == null ? '–' : isGoalie ? fmtSv(metric.current) : `${metric.text} min`;
   const teamShort = TEAMS[team]?.name ?? player.teams?.name ?? team;
 
   const view: ProfileV3View = {

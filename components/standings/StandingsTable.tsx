@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { TeamChip } from '@/components/ds';
-import { heatColor } from '@/lib/heat';
+import { heatColor, heatMinText } from '@/lib/heat';
 import type { StandingRow } from '@/lib/nhl-stats';
 
 const MONO = { fontFamily: 'var(--font-geist-mono), ui-monospace, monospace' } as const;
@@ -47,7 +47,7 @@ export function StandingsTable({ caption, rows, detail = false }: { caption: str
                     <span aria-hidden className="h-1 w-11 overflow-hidden rounded-sm" style={{ background: 'var(--bg-raised)' }}>
                       <span className="block h-full" style={{ width: `${t.heat}%`, background: heatColor(t.heat) }} />
                     </span>
-                    <span className="min-w-[22px] text-right font-extrabold tabular-nums" style={{ color: heatColor(t.heat) }}>{t.heat}</span>
+                    <span className="min-w-[44px] whitespace-nowrap text-right font-extrabold tabular-nums" style={{ color: heatColor(t.heat) }} title="Team Heat: its five hottest skaters, minutes on ice per point">{heatMinText(t.heat)}</span>
                   </span>
                 )}
               </td>

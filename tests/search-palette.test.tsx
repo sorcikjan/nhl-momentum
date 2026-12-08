@@ -17,7 +17,7 @@ describe('SearchList', () => {
     expect(out).toContain('TEAMS');
     expect(out).toContain('https://x/mcd.png');
     expect(out).toContain('EDM_dark.svg');
-    expect(out).toContain('>100<');
+    expect(out).toContain('>8 min<'); // Heat 100 = a point every 8 min
     expect(out).toContain('href="/players/1/connor-mcdavid"');
     expect(out).toContain('href="/teams/22/edmonton-oilers"');
   });

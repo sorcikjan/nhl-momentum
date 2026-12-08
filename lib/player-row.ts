@@ -1,7 +1,7 @@
 // One row shape for every player list on the homepage — Heat leaders, heating
 // up, cooling off, goalies, rookies — so they all read the same way:
 // mark · photo · name / team · pos · last-5 line · chip · number.
-import { ppmToHeat } from '@/lib/heat';
+import { heatMinText, minText, ppmToHeat } from '@/lib/heat';
 import { playerUrl } from '@/lib/urls';
 
 export type RowTone = 'rise' | 'cold' | 'muted';
@@ -12,8 +12,11 @@ export type PlayerRowData = {
   l5: string;
   chip: { text: string; tone: RowTone } | null;
   value: string;
-  // Heat colours the number; null = not a Heat number (goalie SV%).
+  // Heat colours the number (shown as minutes per point, "12 min"); null = not
+  // a Heat number (goalie SV%).
   valueHeat: number | null;
+  // Small line under the number ("per point").
+  valueSub?: string | null;
   // Optional second line: where he stands in the whole league (nation pages).
   league?: string | null;
 };
@@ -25,6 +28,10 @@ export function pacePct(momentumPpm: number | null | undefined, seasonPpm: numbe
   const sea = Number(seasonPpm ?? 0);
   return sea > 0 ? Math.round(((Number(momentumPpm ?? 0) - sea) / sea) * 100) : null;
 }
+
+// Heat from a number we only have as Heat (nations, recaps).
+export const PER_POINT = 'per point';
+export const heatValue = (heat: number | null) => heatMinText(heat);
 
 export const l5Line = (goals: number, assists: number) => `L5 ${goals}G ${assists}A`;
 
@@ -50,10 +57,10 @@ export function skaterRow(s: any, mark: string, kind: 'rank' | 'up' | 'cool'): P
     mark, markTone: kind === 'up' ? 'rise' : kind === 'cool' ? 'cold' : null,
     pos: posLabel(p.position_code),
     // Cooling off: where they fell from.
-    l5: kind === 'cool' ? `${line} · season ${ppmToHeat(s.season_ppm)}` : line,
+    l5: kind === 'cool' ? `${line} · season ${minText(s.season_ppm)}` : line,
     chip: pace == null ? null : { text: `${pace > 0 ? '+' : pace < 0 ? '−' : ''}${Math.abs(pace)}%`, tone: kind === 'cool' ? 'cold' : pace > 0 ? 'rise' : 'muted' },
-    value: String(heat),
-    valueHeat: heat,
+    value: minText(s.momentum_ppm),
+    valueHeat: heat, valueSub: PER_POINT,
   };
 }
 
@@ -88,8 +95,8 @@ export function rookieRow(r: any, rank: number): PlayerRowData {
     pos: posLabel(p.position_code),
     l5: l5Line(r.momentum_goals ?? 0, r.momentum_assists ?? 0),
     chip: null,
-    value: String(heat),
-    valueHeat: heat,
+    value: minText(r.momentum_ppm),
+    valueHeat: heat, valueSub: PER_POINT,
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

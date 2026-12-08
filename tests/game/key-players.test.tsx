@@ -12,7 +12,7 @@ describe('KeyPlayers (game page) — same rows as the game cards', () => {
     expect(out.match(/data-card-player/g)).toHaveLength(4);
     expect(out).toContain('https://x/1.png');
     expect(out).toContain('5 pts in last 3');
-    expect(out).toContain('>80<');
+    expect(out).toContain('>10 min<'); // Heat 80
     expect(out).toContain('href="/players/1/p"');
   });
   it('stacks on phones, side by side from sm up', () => {

@@ -3,7 +3,7 @@
 // language (lib/nation-text.ts). Pure: the data comes in from
 // fetchNationData() (lib/nation-data.ts), from the NHL API and the shared
 // rankings, so a page costs the database nothing.
-import { posLabel, type PlayerRowData } from '@/lib/player-row';
+import { heatValue, posLabel, type PlayerRowData } from '@/lib/player-row';
 import { toiToSeconds } from '@/lib/nhl-api';
 import type { Moment } from '@/lib/moments';
 import { ENGLISH } from '@/lib/cheer';
@@ -184,7 +184,7 @@ export function skaterRow(n: Nation, p: NationPlayer, href: string, f: SkaterFor
     mark: String(rank), markTone: null, pos: p.pos,
     l5: `${n.t.count(f.games, 'game')} ${f.goals}+${f.assists}`,
     chip: f.pace == null ? null : { text: `${f.pace > 0 ? '+' : f.pace < 0 ? '−' : ''}${Math.abs(f.pace)} %`, tone: f.pace > 0 ? 'rise' : f.pace < 0 ? 'cold' : 'muted' },
-    value: String(f.heat), valueHeat: f.heat, league,
+    value: heatValue(f.heat), valueHeat: f.heat, valueSub: n.t.ui.perPoint, league,
   };
 }
 

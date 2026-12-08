@@ -222,7 +222,7 @@ export async function brandImage(leaders: BrandLeader[]): Promise<ImageResponse>
             <div style={{ display: 'flex' }}>Who&apos;s hot in the</div>
             <div style={{ display: 'flex' }}>NHL right <span style={{ color: HEAT, marginLeft: 18 }}>now.</span></div>
           </div>
-          <div style={{ display: 'flex', fontSize: 28, color: DIM, marginTop: 20 }}>Every player&apos;s form in one number, 0–100.</div>
+          <div style={{ display: 'flex', fontSize: 28, color: DIM, marginTop: 20 }}>Every player&apos;s form: a point every so many minutes.</div>
         </div>
       </div>
       {!first && <div style={{ display: 'flex', alignItems: 'center', marginLeft: 40 }}><Mark size={340} /></div>}
@@ -305,7 +305,7 @@ export type HeatPostLeader = { name: string; team: string; teamName: string; pho
 export async function heatPostImage(dateLabel: string, leader: HeatPostLeader, rows: PostRow[]): Promise<ImageResponse> {
   return new ImageResponse(
     <PostFrame kicker={`HEAT INDEX · ${dateLabel}`} title={['Who\'s hot in the', <>NHL right <span style={{ color: HEAT, marginLeft: 22 }}>now.</span></>]}
-      foot="Heat = points per minute of ice time, last 5 games">
+      foot="Heat = minutes on ice per point, last 5 games">
       <div style={{ display: 'flex', alignItems: 'center', background: CARD, border: '2px solid rgba(255,90,36,0.5)', borderRadius: 30, padding: '30px 34px' }}>
         <Face src={leader.photo} team={leader.team} size={170} />
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, marginLeft: 30 }}>
@@ -326,7 +326,7 @@ export async function trendsPostImage(dateLabel: string, up: PostRow[], down: Po
   const head = (text: string, color: string) => <div style={{ display: 'flex', fontSize: 24, letterSpacing: 3, color, fontWeight: 700 }}>{text}</div>;
   return new ImageResponse(
     <PostFrame kicker={`FORM WATCH · ${dateLabel}`} title={['Heating up.', <span key="c" style={{ color: DIM }}>Cooling off.</span>]}
-      foot="Last 5 games vs their own season pace · big number = Heat">
+      foot="Last 5 games vs their own season pace · big number = minutes per point">
       {head('↑ HEATING UP', RISE)}
       <PostRows rows={up} compact />
       {down.length > 0 && <div style={{ display: 'flex', marginTop: 26 }}>{head('↓ COOLING OFF', COLD)}</div>}

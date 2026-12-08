@@ -1,5 +1,5 @@
 import { fetchRankings } from '@/lib/data';
-import { ppmToHeat } from '@/lib/heat';
+import { minText, ppmToHeat } from '@/lib/heat';
 import { fallbackImage, heatColor, listImage, OG_SIZE } from '@/lib/og';
 
 export const size = OG_SIZE;
@@ -18,7 +18,7 @@ export default async function Image() {
     return {
       photo: s.players?.headshot_url ?? null, team: s.players?.teams?.abbrev ?? '',
       label: `${s.players?.first_name ?? ''} ${s.players?.last_name ?? ''}`.trim(), sub: s.players?.teams?.abbrev ?? '',
-      value: String(heat), valueColor: heatColor(heat),
+      value: minText(s.momentum_ppm), valueColor: heatColor(heat),
     };
   }));
 }

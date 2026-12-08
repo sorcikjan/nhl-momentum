@@ -1,6 +1,7 @@
 // Morning share cards (/share): what each card shows and the post text that
 // goes with it, per channel. Pure — the data comes in from fetchShareData().
 import type { PlayerRowData } from '@/lib/player-row';
+import { minText, pointEvery } from '@/lib/heat';
 import type { HeatLeader } from '@/lib/home';
 import type { Moment } from '@/lib/moments';
 import { SITE_URL } from '@/lib/site';
@@ -26,20 +27,20 @@ export const shareLink = (path: string, source: string) =>
 
 const pace = (r: PlayerRowData) => (r.chip ? ` (${r.chip.text} vs season pace)` : '');
 const l5 = (r: PlayerRowData) => r.l5.replace(/^L5 /, '');
-const HEAT_IS = 'Heat = points per minute of ice time over the last 5 games, on a 0–100 scale.';
+const HEAT_IS = 'Heat = minutes of ice time per point over the last 5 games (fewer = hotter).';
 
 function heatPosts(d: ShareData): Post[] {
   if (!d.leader) return [];
   const L = d.leader;
   const lines = [
-    `1. ${L.first} ${L.last} (${L.team}) — Heat ${L.heat} · ${L.goals}G ${L.assists}A in his last ${L.games}`,
-    ...d.top.slice(0, 4).map((r, i) => `${i + 2}. ${r.name} (${r.team}) — Heat ${r.value} · ${l5(r)}`),
+    `1. ${L.first} ${L.last} (${L.team}) — ${pointEvery(L.ppm)} · ${L.goals}G ${L.assists}A in his last ${L.games}`,
+    ...d.top.slice(0, 4).map((r, i) => `${i + 2}. ${r.name} (${r.team}) — a point every ${r.value} · ${l5(r)}`),
   ];
-  const short = [`1. ${L.last} ${L.heat}`, ...d.top.slice(0, 2).map((r, i) => `${i + 2}. ${r.name.split(' ').slice(-1)[0]} ${r.value}`)].join(' · ');
+  const short = [`1. ${L.last} ${minText(L.ppm)}`, ...d.top.slice(0, 2).map((r, i) => `${i + 2}. ${r.name.split(' ').slice(-1)[0]} ${r.value}`)].join(' · ');
   return [
     { channel: 'Reddit · r/hockey, r/NHLAnalytics', title: `The 5 hottest skaters in the NHL right now, by points per minute of ice time over the last 5 games`,
-      body: `${lines.join('\n')}\n\n${HEAT_IS} Ice time matters: a point in 12 minutes counts more than one in 22.`,
-      comment: `Full board, with every player's Heat and trend: ${shareLink('/hot', 'reddit')}` },
+      body: `${lines.join('\n')}\n\n${HEAT_IS} Ice time matters: a point in 12 minutes on ice counts more than one in 22.`,
+      comment: `Full board, every player's minutes per point and trend: ${shareLink('/hot', 'reddit')}` },
     { channel: 'Bluesky / X', body: `Hottest in the NHL right now 🔥\n${short}\n\nWho else is on fire → ${shareLink('/hot', 'bluesky')}` },
   ];
 }
@@ -88,9 +89,9 @@ const BLUESKY_TAGS = '#NHL #hockey';
 export function blueskyPost(kind: ShareKind, d: ShareData): { text: string; alt: string } | null {
   const text = sharePosts(kind, d).find(p => p.channel.startsWith('Bluesky'))?.body;
   if (!text) return null;
-  const rows = (rs: PlayerRowData[]) => rs.map(r => `${r.name} (${r.team}) Heat ${r.value}, ${l5(r)}`).join('; ');
+  const rows = (rs: PlayerRowData[]) => rs.map(r => `${r.name} (${r.team}) a point every ${r.value}, ${l5(r)}`).join('; ');
   const alt =
-    kind === 'heat' && d.leader ? `Heat Index, ${d.dateLabel}. #1 ${d.leader.first} ${d.leader.last} (${d.leader.team}) Heat ${d.leader.heat}, ${d.leader.goals}G ${d.leader.assists}A in ${d.leader.games} games. Then ${rows(d.top.slice(0, 4))}.`
+    kind === 'heat' && d.leader ? `Heat Index, ${d.dateLabel}. #1 ${d.leader.first} ${d.leader.last} (${d.leader.team}) ${pointEvery(d.leader.ppm)}, ${d.leader.goals}G ${d.leader.assists}A in ${d.leader.games} games. Then ${rows(d.top.slice(0, 4))}.`
     : kind === 'trends' ? `Heating up, ${d.dateLabel}: ${rows(d.heatingUp.slice(0, 5))}. Cooling off: ${rows(d.coolingOff.slice(0, 3))}.`
     : `Last night in the NHL, ${d.night?.dateLabel}: ${d.night?.games.map(g => `${g.away} ${g.awayScore}, ${g.home} ${g.homeScore}`).join('; ')}.`;
   return { text: `${text}\n\n${BLUESKY_TAGS}`, alt };

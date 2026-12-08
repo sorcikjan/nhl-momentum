@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Headshot } from '@/components/ds';
-import { heatColor } from '@/lib/heat';
+import { heatColor, heatMinText } from '@/lib/heat';
 import type { LeaderBoard as Board } from '@/lib/nhl-stats';
 
 const MONO = { fontFamily: 'var(--font-geist-mono), ui-monospace, monospace' } as const;
@@ -23,7 +23,7 @@ export function LeaderBoard({ board, showHeat = true }: { board: Board; showHeat
                 <span className="truncate text-[13px] font-bold" style={{ color: 'var(--text-bright)' }}>{p.name}</span>
                 <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                   {p.team}
-                  {showHeat && (p.heat == null ? null : <> · <span className="font-bold" style={{ color: heatColor(p.heat) }}>Heat {p.heat}</span></>)}
+                  {showHeat && (p.heat == null ? null : <> · <span className="font-bold" style={{ color: heatColor(p.heat) }}>{`${heatMinText(p.heat)} a point`}</span></>)}
                 </span>
               </span>
               <span className="text-lg font-extrabold tabular-nums" style={{ color: 'var(--text-bright)' }}>{p.value}</span>

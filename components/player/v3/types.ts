@@ -17,6 +17,9 @@ export type ProfileV3View = {
   // Heat for skaters, save % for goalies: after each game this season.
   metric: {
     label: 'HEAT' | 'SAVE %'; current: number | null; delta: number | null; deltaNote: string | null;
+    // Skaters: the number as shown, minutes per point ("12"); delta is then in
+    // minutes (negative = scoring more often). Goalies: null, delta in save %.
+    text: string | null;
     series: number[]; lo: number; hi: number; avg: number | null; have: number; need: number; firstLabel: string;
   };
   last5: { top: string; opp: string; result: Result }[];

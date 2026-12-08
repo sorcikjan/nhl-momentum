@@ -9,7 +9,7 @@ import {
 } from '@/lib/data';
 import { gameUrl, teamUrl, playerUrl, recapUrl } from '@/lib/urls';
 import { decimalToNormProb, formatBookmaker } from '@/lib/odds-api';
-import { ppmToHeat, heatColor } from '@/lib/heat';
+import { minText, ppmToHeat, heatColor } from '@/lib/heat';
 import { periodScoresFromMomentum } from '@/lib/play-by-play';
 
 import ShareButton from '@/components/ui/ShareButton';
@@ -268,7 +268,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   }
 
   // ── Prediction factor type (used below, after specialTeams is fetched) ──────
-  type PredictionFactor = { label: string; away: { name?: string; value: number | null }; home: { name?: string; value: number | null } };
+  type PredictionFactor = { label: string; away: { name?: string; value: number | null; text?: string }; home: { name?: string; value: number | null; text?: string } };
 
   // ── Accuracy for the "Our Pick" card ──────────────────────────────────────
   // Active model, current season — small cached query (fetchAccuracy is far heavier).
@@ -396,8 +396,8 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     if (awayTopStar && homeTopStar) {
       predictionFactors.push({
         label: 'Top Heat',
-        away: { name: awayTopStar.playerName, value: ppmToHeat(heatPpm(awayTopStar)) },
-        home: { name: homeTopStar.playerName, value: ppmToHeat(heatPpm(homeTopStar)) },
+        away: { name: awayTopStar.playerName, value: ppmToHeat(heatPpm(awayTopStar)), text: `${minText(heatPpm(awayTopStar))} a point` },
+        home: { name: homeTopStar.playerName, value: ppmToHeat(heatPpm(homeTopStar)), text: `${minText(heatPpm(homeTopStar))} a point` },
       });
     }
 
@@ -782,7 +782,7 @@ function LineupCard({
                         </td>
                       </>
                     : <>
-                        <td className="px-3 py-1.5 text-right font-mono text-xs font-bold" style={{ color: heatColor(ppmToHeat(p.compositePpm)) }}>{ppmToHeat(p.compositePpm)}</td>
+                        <td className="px-3 py-1.5 text-right font-mono text-xs font-bold" style={{ color: heatColor(ppmToHeat(p.compositePpm)) }}>{minText(p.compositePpm, '')}</td>
                         <td className="px-3 py-1.5 text-right font-mono text-xs" style={{ color: 'var(--amber)' }}>{p.energyBar ?? 100}</td>
                       </>
                   }

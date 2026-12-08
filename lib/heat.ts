@@ -9,6 +9,36 @@ export function ppmToHeat(ppm: number | null | undefined): number {
   return Math.min(100, Math.round((ppm / PPM_MAX) * 100));
 }
 
+// ─── What readers see (agreed 2026-12-08) ────────────────────────────────────
+// Heat stays the ranking's name, its order and its colour (0–100 inside), but
+// the number shown is minutes of ice time per point over the last five games:
+// "a point every 12 min" means something without a legend; 0.083 or 70 doesn't.
+// Lower is hotter. Pass the exact ppm when you have it: Heat is capped at 100
+// (8 min) and rounded, so converting back from Heat loses the top of the scale.
+
+export const heatToPpm = (heat: number) => (heat * PPM_MAX) / 100;
+
+export function minutesPerPoint(ppm: number | null | undefined): number | null {
+  return ppm != null && ppm > 0 ? 1 / ppm : null;
+}
+
+// "12 min" (or "12" with unit ''); "—" without a point.
+export function minText(ppm: number | null | undefined, unit = ' min'): string {
+  const m = minutesPerPoint(ppm);
+  if (m == null) return '—';
+  return `${m >= 99.5 ? '99+' : Math.round(m)}${unit}`;
+}
+
+// The same from a Heat number, where the exact ppm isn't at hand.
+export const heatMinText = (heat: number | null | undefined, unit = ' min') =>
+  heat == null ? '—' : minText(heat > 0 ? heatToPpm(heat) : 0, unit);
+
+// Full phrase for sentences: "a point every 12 min" / "no points".
+export function pointEvery(ppm: number | null | undefined): string {
+  return minutesPerPoint(ppm) == null ? 'no points' : `a point every ${minText(ppm)}`;
+}
+export const heatPointEvery = (heat: number | null | undefined) => pointEvery(heat ? heatToPpm(heat) : 0);
+
 // Canonical Heat color scale — per the design brief, this is not decorative,
 // it IS the metric. Every number, bar, tile, and stripe that represents a
 // Heat value should be colored by this single function so a user can read

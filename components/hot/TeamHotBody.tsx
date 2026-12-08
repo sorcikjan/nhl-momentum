@@ -1,20 +1,23 @@
 import { SectionHeading, SectionLink, TeamChip } from '@/components/ds';
-import { heatColor } from '@/lib/heat';
+import { heatColor, heatMinText, heatToPpm, minutesPerPoint } from '@/lib/heat';
 import type { TeamHotRow, TeamHotView } from '@/lib/team-hot-view';
 import Link from 'next/link';
 
 const MONO = { fontFamily: 'var(--font-geist-mono), ui-monospace, monospace' } as const;
 
 export const TEAM_HEAT_FAQ = [
-  { q: 'What is Team Heat?', a: "The average Heat of a team's five hottest skaters: how hot its top players are right now, from 0 to 100. Heat is a player's points per minute on ice over his last five games." },
+  { q: 'What is Team Heat?', a: "How often a team's five hottest skaters score right now: their average form, as minutes on ice per point over the last five games. Fewer minutes is hotter." },
   { q: 'Why not just the standings?', a: 'Standings add up the whole season. Team Heat shows who is rolling this week: a team low in the standings can have the hottest top line in the league. The last-10 record next to it shows whether the wins follow.' },
   { q: 'What does it leave out?', a: "Goaltending and defence. Team Heat measures scoring form only: a team can win tight games with a hot goalie and a cold top line." },
 ];
 
-// One team: rank, name, record, its hottest skater, and a bar from 0 to 100
-// with a tick at the league average, so the number reads at a glance.
+// One team: rank, name, record, its hottest skater, and a bar filled by Team
+// Heat with a tick at the league average; the number is minutes per point.
+const mins = (heat: number) => minutesPerPoint(heat > 0 ? heatToPpm(heat) : 0);
 function TeamRow({ t, avg }: { t: TeamHotRow; avg: number }) {
   const color = heatColor(t.heat);
+  const a = mins(avg), m = mins(t.heat);
+  const diff = a != null && m != null ? Math.round(m - a) : null;
   const body = (
     <>
       <span className="w-6 shrink-0 text-right text-sm font-bold tabular-nums" style={{ ...MONO, color: 'var(--text-muted)' }}>{t.rank}</span>
@@ -30,9 +33,9 @@ function TeamRow({ t, avg }: { t: TeamHotRow; avg: number }) {
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end">
-        <span className="text-xl font-extrabold tabular-nums" style={{ color }}>{t.heat}</span>
-        <span className="text-[11px] font-bold tabular-nums" style={{ ...MONO, color: t.vsAvg > 0 ? 'var(--rise)' : t.vsAvg < 0 ? 'var(--cold)' : 'var(--text-muted)' }}>
-          {t.vsAvg > 0 ? '+' : t.vsAvg < 0 ? '−' : '±'}{Math.abs(t.vsAvg)} vs avg
+        <span className="whitespace-nowrap text-xl font-extrabold tabular-nums" style={{ color }}>{heatMinText(t.heat)}</span>
+        <span className="text-[11px] font-bold tabular-nums" style={{ ...MONO, color: diff == null || diff === 0 ? 'var(--text-muted)' : diff < 0 ? 'var(--rise)' : 'var(--cold)' }}>
+          {diff == null ? 'per point' : `${diff < 0 ? '−' : diff > 0 ? '+' : '±'}${Math.abs(diff)} min vs avg`}
         </span>
       </span>
     </>
@@ -55,8 +58,8 @@ export function TeamHotBody({ view, updated }: { view: TeamHotView; updated: str
           kicker={`TEAM HEAT · LAST 5 GAMES · ${updated}`}
           title="The hottest teams in the NHL right now."
           sub={leader && leagueAvg != null
-            ? `All 32 teams by Team Heat: how hot their five best skaters are right now. ${leader.name} lead at ${leader.heat}; the league average is ${leagueAvg} (the tick on each bar).`
-            : 'All 32 teams by Team Heat: how hot their five best skaters are right now.'}
+            ? `All 32 teams by Team Heat: how often their five hottest skaters score right now, in minutes on ice per point. ${leader.name} lead at ${heatMinText(leader.heat)}; the league average is ${heatMinText(leagueAvg)} (the tick on each bar).`
+            : 'All 32 teams by Team Heat: how often their five hottest skaters score right now.'}
           right={<SectionLink href="/hot">Hottest players</SectionLink>}
         />
         {!rows.length || leagueAvg == null ? (

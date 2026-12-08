@@ -1,3 +1,4 @@
+import { heatMinText } from '@/lib/heat';
 import Link from 'next/link';
 import { PlayerList, SectionHeading, SectionLink } from '@/components/ds';
 import { Flag } from '@/components/nation/Flag';
@@ -104,7 +105,7 @@ export function NationTopicBody({ n, topic, topics, data, updated }: { n: Nation
       {topic.key === 'forma' && (
         <section data-section="nation-heat">
           <SectionHeading kicker={ui.formKicker} title={ui.formTitle}
-            sub={league.medianHeat != null ? ui.median(league.medianHeat) : undefined}
+            sub={league.medianHeat != null ? ui.median(heatMinText(league.medianHeat)) : undefined}
             right={<SectionLink href="/about#heat">{ui.howHeat}</SectionLink>} />
           <PlayerList rows={data.skaters} empty={ui.empty} />
           {data.notPlayed.length > 0 && <div className="mt-3"><Note>{ui.notPlayed}: {data.notPlayed.join(', ')}.</Note></div>}

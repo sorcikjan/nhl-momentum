@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { heatMinText } from '@/lib/heat';
 import { useEffect, useState } from 'react';
 import { TeamChip } from '@/components/ds';
 import { GoalButtons, GoalStrip } from '@/components/home/BestGoals';
@@ -87,7 +88,7 @@ function FormList({ rows }: { rows: FormNote[] }) {
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={r.hot ? 'var(--heat)' : 'var(--cold, #7ba7ff)'} strokeWidth={2.5} aria-hidden>
             <path d={r.hot ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'} />
           </svg>
-          <span className="flex-1 whitespace-nowrap" style={{ color: 'var(--text-bright)' }}><b>{r.name}</b> Heat {r.heat}</span>
+          <span className="flex-1 whitespace-nowrap" style={{ color: 'var(--text-bright)' }}><b>{r.name}</b> {heatMinText(r.heat)} a point</span>
           <span className="pl-5 text-[11px] font-semibold sm:pl-0" style={{ ...MONO, color: r.hot ? 'var(--heat)' : 'var(--cold, #9dbbff)' }}>{r.note}</span>
         </Link>
       ))}

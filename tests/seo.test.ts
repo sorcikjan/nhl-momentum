@@ -29,17 +29,17 @@ const card = (over: Partial<GameCardData> = {}): GameCardData => ({
 
 describe('predictionSentence (factual text for search engines)', () => {
   it('home favourite, hottest player in the game', () => {
-    expect(predictionSentence(card())).toBe('Buffalo are 65% favourites at home against Philadelphia; watch Jack Quinn (Heat 60).');
+    expect(predictionSentence(card())).toBe('Buffalo are 65% favourites at home against Philadelphia; watch Jack Quinn (a point every 14 min).');
   });
   it('road favourite', () => {
-    expect(predictionSentence(card({ pick: { abbrev: 'PHI', pct: 58 } }))).toBe('Philadelphia are 58% favourites on the road at Buffalo; watch Jack Quinn (Heat 60).');
+    expect(predictionSentence(card({ pick: { abbrev: 'PHI', pct: 58 } }))).toBe('Philadelphia are 58% favourites on the road at Buffalo; watch Jack Quinn (a point every 14 min).');
   });
   it('final: result and whether the pick held', () => {
     expect(predictionSentence(card({ state: 'OFF', away: { ...card().away, score: 2 }, home: { ...card().home, score: 4 }, pickResult: 'hit' })))
       .toBe('Buffalo beat Philadelphia 4–2 — our pick (Buffalo, 65%) was right.');
   });
   it('no prediction yet', () => {
-    expect(predictionSentence(card({ pick: null }))).toBe('Philadelphia at Buffalo — prediction coming before puck drop; watch Jack Quinn (Heat 60).');
+    expect(predictionSentence(card({ pick: null }))).toBe('Philadelphia at Buffalo — prediction coming before puck drop; watch Jack Quinn (a point every 14 min).');
   });
 });
 

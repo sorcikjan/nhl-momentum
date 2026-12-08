@@ -147,8 +147,8 @@ export function WeekHotBody({ v, weeks }: { v: WeekView; weeks: string[] }) {
         </nav>
         <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           Skaters with at least {MIN_GAMES} games that week; goalies with at least 2 starts. Season numbers are as of the end of the week.
-          For who&apos;s hot today, see the <Link href="/hot" className="underline">Heat index</Link>: points per minute on ice over each
-          player&apos;s last five games, as one number from 0 to 100 (<Link href="/about#heat" className="underline">how it works</Link>).
+          For who&apos;s hot today, see the <Link href="/hot" className="underline">Heat index</Link>: minutes on ice per point over each
+          player&apos;s last five games (<Link href="/about#heat" className="underline">how it works</Link>).
           Source: NHL game data.
         </p>
       </section>

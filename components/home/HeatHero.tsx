@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Headshot, HeatDial, PlayerList, SectionHeading, SectionLink, TeamChip } from '@/components/ds';
 import type { HeatLeader } from '@/lib/home';
 import type { PlayerRowData } from '@/lib/player-row';
+import { minText, pointEvery } from '@/lib/heat';
 import { teamColor } from '@/lib/team-colors';
 import { MONO, timeET } from './format';
 
@@ -14,7 +15,8 @@ function Chip({ children, accent = false }: { children: React.ReactNode; accent?
 }
 
 export function LeaderCard({ p }: { p: HeatLeader }) {
-  const pace = p.pace == null ? null : `${p.pace > 0 ? '+' : p.pace < 0 ? '−' : ''}${Math.abs(p.pace)}% vs season pace`;
+  // Context for the number: his own season, in the same unit.
+  const season = p.seasonPpm ? `season: a point every ${minText(p.seasonPpm)}` : null;
   return (
     <Link
       href={p.href}
@@ -29,10 +31,10 @@ export function LeaderCard({ p }: { p: HeatLeader }) {
         <div className="font-extrabold leading-none" style={{ fontSize: 'clamp(34px, 5vw, 52px)', letterSpacing: '-0.036em', color: 'var(--text-bright)' }}>
           {p.first} <span style={{ color: 'var(--heat)' }}>{p.last}</span>
         </div>
-        <div className="mt-2 text-[13px]" style={{ color: 'var(--text)' }}>{[p.pos, p.teamName, pace].filter(Boolean).join(' · ')}</div>
+        <div className="mt-2 text-[13px]" style={{ color: 'var(--text)' }}>{[p.pos, p.teamName, season].filter(Boolean).join(' · ')}</div>
       </div>
       <div className="flex flex-wrap items-center gap-5 lg:gap-6">
-        <HeatDial heat={p.heat} size={112} />
+        <HeatDial heat={p.heat} ppm={p.ppm ?? undefined} size={112} />
         <div className="flex flex-1 flex-col gap-2.5" style={{ minWidth: 200 }}>
           <div className="text-[10px] font-bold" style={{ ...MONO, color: 'var(--text-muted)', letterSpacing: 1.4 }}>LAST {p.games} GAMES</div>
           <div className="flex flex-wrap gap-2">
@@ -65,7 +67,7 @@ export function HeatHero({ leader, leaders, heatingUp, coolingOff }: {
           size="feature"
           kicker="HEAT · LAST 5 GAMES"
           title="Who's hot in the NHL right now."
-          sub={<>Heat is one number from 0 to 100 for each player&apos;s current form, recalculated after every game. {leader.first} {leader.last} leads the league at {leader.heat}. <Link href="/welcome" className="font-semibold" style={{ color: 'var(--heat)' }}>How Heat works</Link></>}
+          sub={<>Heat ranks every player by how often he scores right now: minutes on ice per point over his last five games, recalculated after every game. {leader.first} {leader.last} leads with {pointEvery(leader.ppm)}. <Link href="/welcome" className="font-semibold" style={{ color: 'var(--heat)' }}>How Heat works</Link></>}
           right={<SectionLink href="/hot">Full Heat rankings</SectionLink>}
         />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.25fr_1fr] lg:gap-6">

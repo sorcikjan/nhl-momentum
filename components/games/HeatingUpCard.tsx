@@ -31,10 +31,9 @@ export default function HeatingUpCard({ title = 'Heating Up Tonight', players }:
             </div>
             <div className="flex flex-col items-end gap-0.5 flex-shrink-0">
               <HeatBadge heat={p.heat} size="sm" />
-              {p.delta != null && p.delta !== 0 && (
-                <span className="text-[10px] font-semibold" style={{ color: p.delta > 0 ? 'var(--rise)' : 'var(--red)' }}>
-                  {p.delta > 0 ? '↑' : '↓'} {p.delta > 0 ? '+' : ''}{p.delta}
-                </span>
+              {/* The badge shows minutes per point; a change in Heat points would mean nothing next to it. */}
+              {p.delta != null && p.delta > 0 && (
+                <span className="text-[10px] font-semibold" style={{ color: 'var(--rise)' }}>above his season pace</span>
               )}
             </div>
           </Link>

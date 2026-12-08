@@ -17,8 +17,12 @@ describe('HeatPill / HeatDial', () => {
     expect(out).not.toContain('NaN');
     expect(html(<HeatDial heat={null} />)).not.toContain('NaN');
   });
-  it('shows a real zero', () => {
-    expect(html(<HeatDial heat={0} />)).toMatch(/>0</);
+  it('no points in five games is a dash, not zero minutes', () => {
+    expect(html(<HeatDial heat={0} />)).toMatch(/>—</);
+  });
+  it('shows minutes per point, exact when given ppm', () => {
+    expect(html(<HeatDial heat={100} ppm={1 / 6} />)).toMatch(/>6</);
+    expect(html(<HeatDial heat={50} />)).toMatch(/>17</);
   });
 });
 

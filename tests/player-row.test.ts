@@ -12,13 +12,16 @@ describe('player rows', () => {
   it('skater: last-5 line, pace chip, Heat value', () => {
     const r = skaterRow(sk(), '2', 'rank');
     expect(r).toMatchObject({ name: 'Mark Stone', team: 'VGK', pos: 'RW', l5: 'L5 5G 3A', chip: { text: '+25%', tone: 'rise' }, mark: '2', markTone: null });
-    expect(r.value).toBe(String(r.valueHeat));
+    // Heat colours the row; the number is minutes per point.
+    expect(r.value).toMatch(/^\d+ min$/);
+    expect(r.valueSub).toBe('per point');
     expect(r.href).toBe('/players/8475913/mark-stone');
   });
   it('cooling off: cold chip and the season Heat they fell from', () => {
     const r = skaterRow(sk({ momentum_ppm: 0, momentum_goals: 0, momentum_assists: 0 }), '↓', 'cool');
     expect(r.chip).toEqual({ text: '−100%', tone: 'cold' });
-    expect(r.l5).toMatch(/^L5 0G 0A · season \d+$/);
+    expect(r.l5).toMatch(/^L5 0G 0A · season \d+ min$/);
+    expect(r.value).toBe('—');
     expect(r.valueHeat).toBe(0);
   });
   it('goalie: record, GAA chip, SV% as the number (not Heat)', () => {

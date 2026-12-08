@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { fetchPlayer } from '@/lib/data';
-import { ppmToHeat } from '@/lib/heat';
+import { minText, ppmToHeat } from '@/lib/heat';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -249,10 +249,10 @@ export default async function Image({
             }}
           >
             <div style={{ display: 'flex', color: heatColor, fontSize: 80, fontWeight: 900, lineHeight: 1, letterSpacing: '-0.04em' }}>
-              {String(heat)}
+              {minText(momPpm, '')}
             </div>
-            <div style={{ display: 'flex', color: heatColor, fontSize: 14, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', opacity: 0.8, paddingTop: 4 }}>
-              HEAT
+            <div style={{ display: 'flex', color: heatColor, fontSize: 14, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.8, paddingTop: 4 }}>
+              MIN PER POINT
             </div>
           </div>
 

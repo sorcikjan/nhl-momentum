@@ -8,7 +8,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = {
   title: 'About momentum. — How Heat Works and How the Stories Are Made',
-  description: 'What momentum. is, how the Heat score is calculated (points per minute of ice time over the last five games), how the nightly stories are written and where the data comes from.',
+  description: 'What momentum. is, how Heat is calculated (minutes of ice time per point over the last five games), how the nightly stories are written and where the data comes from.',
   alternates: { canonical: `${SITE_URL}/about` },
   openGraph: { images: [SHARE_IMAGE], title: 'About momentum.', description: 'How the Heat score works, how the stories are made, and where the data comes from.' },
 };
@@ -18,12 +18,12 @@ const P60 = (PPM_MAX * 60).toFixed(1);   // points per 60 minutes at Heat 100
 
 // The Heat bands, as heatColor() draws them.
 const BANDS: [number, string, string][] = [
-  [85, '85–100', 'White-hot'],
-  [70, '70–84', 'On fire'],
-  [55, '55–69', 'Hot'],
-  [40, '40–54', 'Warm'],
-  [25, '25–39', 'Neutral'],
-  [0, '0–24', 'Ice cold'],
+  [85, 'under 10 min', 'White-hot'],
+  [70, '10–12 min', 'On fire'],
+  [55, '12–15 min', 'Hot'],
+  [40, '15–21 min', 'Warm'],
+  [25, '21–33 min', 'Neutral'],
+  [0, 'over 33 min', 'Ice cold'],
 ];
 
 function Section({ id, kicker, title, children }: { id: string; kicker: string; title: string; children: React.ReactNode }) {
@@ -64,8 +64,11 @@ export default function AboutPage() {
 
       <Section id="heat" kicker="HEAT · METHODOLOGY" title="How Heat is calculated.">
         <p>
-          Heat is a player&apos;s <B>points per minute of ice time over his last five games</B>, put on a scale from 0 to 100.
-          A player producing {PPM_MAX} points per minute — {P60} points per 60 minutes on the ice — is at 100. Anything above stays at 100.
+          Heat is how often a player scores right now: <B>minutes of ice time per point over his last five games</B>. &ldquo;A point
+          every 12 min&rdquo; means his last five games added up to one point for every 12 minutes he was on the ice. Fewer minutes is
+          hotter: under 10 is an elite run, a point every 8 minutes ({P60} points per 60) is the top of the scale, and most regulars
+          need 20 to 30. Players are ranked and
+          coloured by it, hottest first.
         </p>
         <p>
           Ice time matters because the same point means more in less time: a winger with a goal and an assist in 12 minutes is hotter
@@ -84,7 +87,7 @@ export default function AboutPage() {
         <p>
           <B>Rankings</B> only include skaters with at least three games in the window, so one big night after an injury doesn&apos;t top the board.
           <B> Team Heat</B> is the average of a team&apos;s five hottest skaters. <B>Goalies</B> aren&apos;t measured in points: they are ranked by
-          save percentage over their recent starts.
+          goals saved against an average goalie over their last five starts.
         </p>
         <p>
           Next to Heat we always show the comparison that gives it meaning — the player&apos;s own season pace, his position&apos;s league

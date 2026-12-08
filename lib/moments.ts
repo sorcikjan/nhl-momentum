@@ -3,6 +3,7 @@
 // garbage goals out (empty net, own goals, blowouts). Only goals that clear
 // the bar make it — a quiet night shows fewer, not worse.
 import { externalCache } from '@/lib/cache-policy';
+import { heatPointEvery } from '@/lib/heat';
 
 export type Moment = {
   gameId: number;
@@ -83,7 +84,7 @@ function scoreGoals(g: any, heatBy: Record<number, number>): Scored[] {
     const name = `${gl.firstName?.default ?? ''} ${gl.lastName?.default ?? ''}`.trim() || gl.name?.default || '';
     const line = [
       gl.goalsToDate ? `${ord(gl.goalsToDate)} goal of the season` : null,
-      heat != null ? `Heat ${heat}` : null,
+      heat ? `${heatPointEvery(heat)} over his last 5` : null,
     ].filter(Boolean).join(' · ');
     out.push({
       gameId: g.id, href: gl.highlightClipSharingUrl,

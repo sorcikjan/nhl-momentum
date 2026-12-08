@@ -2,6 +2,7 @@
 // ("X vs Y prediction", "player stats 2026–27"); every sentence is built from
 // real data only.
 import { gameView } from '@/lib/game-state';
+import { heatPointEvery } from '@/lib/heat';
 import type { GameCardData } from '@/lib/game-card';
 
 const dayFmt = (date: string, opts: Intl.DateTimeFormatOptions) =>
@@ -31,7 +32,7 @@ export function predictionsTitle(date: string, today: string): string {
 // One factual sentence per game for the predictions page.
 export function predictionSentence(c: GameCardData): string {
   const hottest = [...c.away.players, ...c.home.players].filter(p => p.heat != null).sort((a, b) => b.heat! - a.heat!)[0];
-  const watch = hottest ? `; watch ${hottest.name} (Heat ${hottest.heat})` : '';
+  const watch = hottest ? `; watch ${hottest.name} (${heatPointEvery(hottest.heat)})` : '';
   if (gameView(c.state) === 'final' && c.away.score != null && c.home.score != null) {
     const homeWon = c.home.score > c.away.score;
     const [w, l] = homeWon ? [c.home, c.away] : [c.away, c.home];

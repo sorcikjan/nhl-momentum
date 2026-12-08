@@ -1,6 +1,6 @@
 // Games: season totals with his rank, then every game for looking things up.
 import type React from 'react';
-import { heatColor } from '@/lib/heat';
+import { heatColor, heatMinText } from '@/lib/heat';
 import { Card, ResultBox } from './Card';
 import type { ProfileV3View } from './types';
 
@@ -10,7 +10,7 @@ const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US'
 
 export function GamesTab({ v }: { v: ProfileV3View }) {
   const g = v.games;
-  const cols = `48px 1fr ${g.columns.map(c => (c === 'SAVES' ? '48px' : c === 'DEC' || c === 'HEAT' ? '42px' : c === 'SV%' ? '40px' : '28px')).join(' ')}`;
+  const cols = `48px 1fr ${g.columns.map(c => (c === 'SAVES' ? '48px' : c === 'DEC' || c === 'HEAT' ? '48px' : c === 'SV%' ? '40px' : '28px')).join(' ')}`;
   // Desktop: wider stat columns, so they don't bunch up at the right edge of a full-width card.
   const colsLg = `80px 1fr ${g.columns.map(() => '90px').join(' ')}`;
   const grid = { '--cols': cols, '--cols-lg': colsLg } as React.CSSProperties;
@@ -26,7 +26,7 @@ export function GamesTab({ v }: { v: ProfileV3View }) {
         {r.cells.map((c, k) => (
           <span key={k} className="text-right" style={{ color: r.strong[k] ? '#ff7a3a' : c === '0' ? '#333a48' : 'var(--text-bright)', fontWeight: r.strong[k] ? 900 : 400 }}>{c}</span>
         ))}
-        {!v.goalie && <span className="text-right font-extrabold" style={{ color: r.heat != null ? heatColor(r.heat) : 'var(--text-muted)' }}>{r.heat ?? '–'}</span>}
+        {!v.goalie && <span className="text-right font-extrabold" style={{ color: r.heat != null ? heatColor(r.heat) : 'var(--text-muted)' }}>{r.heat != null ? heatMinText(r.heat, '') : '–'}</span>}
       </div>
     </div>
   );

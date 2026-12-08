@@ -3,6 +3,7 @@
 // already cached — the nation pages' NHL calls, the shared rankings, the NHL
 // schedule, standings and score feed — plus one prediction row for the next game.
 import { fetchRankings, latestModelVersion } from '@/lib/data';
+import { heatMinText } from '@/lib/heat';
 import { todayET } from '@/lib/home';
 import { gameGoals, withClips, type Moment } from '@/lib/moments';
 import { fetchNationData, type NightGame, type TonightGame } from '@/lib/nation-data';
@@ -147,7 +148,7 @@ export async function fetchCheerTeam(abbrev: string): Promise<CheerTeam> {
   const heatBy: Record<string, number> = rankings?.teamHeat ?? {};
   if (heatBy[abbrev] != null) {
     const all = Object.values(heatBy);
-    changed.push({ value: String(heatBy[abbrev]), label: `team Heat · ${ord(1 + all.filter(v => v > heatBy[abbrev]).length)} of ${all.length}` });
+    changed.push({ value: heatMinText(heatBy[abbrev]), label: `per point, top 5 · ${ord(1 + all.filter(v => v > heatBy[abbrev]).length)} of ${all.length}` });
   }
   if (row) {
     const gd = row.goalDifferential as number;

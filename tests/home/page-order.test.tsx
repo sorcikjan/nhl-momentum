@@ -30,7 +30,7 @@ const base: HomeData = {
   gameStories: [], moments: [],
   leader: {
     playerId: 9, href: '/players/9/connor-mcdavid', first: 'Connor', last: 'McDavid', photo: null, team: 'EDM', teamName: 'Edmonton Oilers',
-    pos: 'C', heat: 100, pace: -2, goals: 3, assists: 11, games: 5,
+    pos: 'C', heat: 100, pace: -2, goals: 3, assists: 11, games: 5, ppm: 0.13, seasonPpm: 0.1,
     tonight: { href: '/games/1/car-at-edm-1022', opponent: 'Carolina', time: '2026-10-23T01:00:00Z' },
   },
   leaders: [row(2, 'Mark Stone', '79')],
@@ -84,7 +84,7 @@ describe('homepage', () => {
     const out = html(base);
     expect(out).toContain('★ Game of the night:');
     expect(out).toContain('Carolina at Edmonton');
-    expect(out).toContain('HEAT 60');
+    expect(out).toContain('14 min a point'); // Team Heat 60
     expect(out).not.toContain('WATCHABILITY');
   });
 
@@ -111,7 +111,7 @@ describe('homepage', () => {
     expect(out).toContain('Eastern Conference');
     expect(out).toContain('Western Conference');
     expect(out).toContain('href="/teams/13/florida-panthers"');
-    expect(out).toMatch(/Heat <!-- -->100|Heat 100/);
+    expect(out).toContain('8 min a point'); // Heat 100
     expect(out).toContain('Source: NHL.com'.toUpperCase());
   });
 

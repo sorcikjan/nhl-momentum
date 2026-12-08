@@ -10,7 +10,7 @@ export const revalidate = 86400; // backstop: pages change on /api/revalidate (l
 
 export const metadata: Metadata = {
   title: 'Hockey Intelligence, Daily',
-  description: 'Momentum gives every NHL player a Heat score from 0 to 100, updated every game. AI-powered predictions, rankings, and stories for fans who want more than box scores.',
+  description: 'Momentum ranks every NHL player by Heat: how often he scores right now, a point every so many minutes on ice over his last five games, updated every game. AI-powered predictions, rankings, and stories for fans who want more than box scores.',
   openGraph: {
     images: [SHARE_IMAGE],
     title: 'momentum. — Hockey Intelligence, Daily',
@@ -60,7 +60,7 @@ export default async function WelcomePage() {
             <span style={{ color: 'var(--heat)' }}>One number.</span>
           </h1>
           <p className="mt-4 text-base md:text-lg" style={{ color: 'var(--text)' }}>
-            Momentum gives every NHL player a <strong style={{ color: 'var(--heat)' }}>Heat score from 0 to 100</strong>, recalculated after every game. No spreadsheets, no jargon — just who&apos;s burning, who&apos;s cooling, and which games tonight are worth your time.
+            Momentum ranks every NHL player by <strong style={{ color: 'var(--heat)' }}>Heat: a point every so many minutes on ice</strong> over his last five games, recalculated after every game. No spreadsheets, no jargon — just who&apos;s burning, who&apos;s cooling, and which games tonight are worth your time.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Link
@@ -88,7 +88,7 @@ export default async function WelcomePage() {
               {heroPlayer.players?.first_name} {heroPlayer.players?.last_name}
             </h2>
             <p className="mt-2 text-sm" style={{ color: 'var(--text)' }}>
-              This week&apos;s hottest skater — a Heat score this high means their last 5 games are running well above their own season average. That&apos;s the whole idea: not who&apos;s good on paper, but who&apos;s good <em>right now</em>.
+              This week&apos;s hottest skater — scoring this often means their last 5 games are running well above their own season average. That&apos;s the whole idea: not who&apos;s good on paper, but who&apos;s good <em>right now</em>.
             </p>
           </div>
         </section>

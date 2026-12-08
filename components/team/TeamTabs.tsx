@@ -3,7 +3,7 @@
 // hold the tables people look things up in. All server-rendered.
 import Link from 'next/link';
 import { Card } from '@/components/player/v3/Card';
-import { heatColor } from '@/lib/heat';
+import { heatColor, heatMinText } from '@/lib/heat';
 import { ordinal, type GameRow, type TeamView } from '@/lib/team-view';
 import { LeagueBars, RaceChart, ResultChip } from './TeamCharts';
 
@@ -116,14 +116,14 @@ export function TeamNowTab({ v }: { v: TeamView }) {
       )}
 
       {v.hot.length > 0 && (
-        <Card kicker="HEAT" title="Who's hot" right="Heat · last 5 games">
+        <Card kicker="HEAT" title="Who's hot" right="Minutes per point · last 5 games">
           {v.hot.map(h => (
-            <Link key={h.href} href={h.href} className="grid grid-cols-[38px_1fr_70px_26px] items-center gap-2 border-t py-1.5 first:border-t-0 lg:grid-cols-[48px_1fr_220px_40px] lg:py-2.5" style={{ borderColor: 'var(--border-soft)' }}>
+            <Link key={h.href} href={h.href} className="grid grid-cols-[38px_1fr_60px_52px] items-center gap-2 border-t py-1.5 first:border-t-0 lg:grid-cols-[48px_1fr_220px_64px] lg:py-2.5" style={{ borderColor: 'var(--border-soft)' }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {h.photo ? <img src={h.photo} alt="" className="h-[38px] w-[38px] rounded-full object-cover lg:h-12 lg:w-12" style={{ background: 'var(--bg)' }} /> : <span />}
               <span className="min-w-0"><b className="block truncate text-[13px] font-extrabold lg:text-base" style={{ color: 'var(--text-bright)' }}>{h.name}</b><span className="text-[10px] lg:text-xs" style={{ color: 'var(--text-dim)' }}>{ordinal(h.place)} on the team</span></span>
               <span className="block h-1.5 overflow-hidden rounded-[3px]" style={{ background: 'var(--border)' }}><i className="block h-1.5 rounded-[3px]" style={{ width: `${h.heat}%`, background: heatColor(h.heat) }} /></span>
-              <b className="text-right text-base font-black lg:text-xl" style={{ color: heatColor(h.heat) }}>{h.heat}</b>
+              <b className="whitespace-nowrap text-right text-base font-black lg:text-xl" style={{ color: heatColor(h.heat) }}>{heatMinText(h.heat)}</b>
             </Link>
           ))}
         </Card>
@@ -222,7 +222,7 @@ export function TeamPlayersTab({ v }: { v: TeamView }) {
               <span className="text-right" style={{ color: p.g ? undefined : '#333a48' }}>{p.g}</span>
               <span className="text-right" style={{ color: p.a ? undefined : '#333a48' }}>{p.a}</span>
               <span className="text-right font-black" style={{ color: '#ff7a3a' }}>{p.p}</span>
-              <span className="text-right font-extrabold" style={{ color: p.heat != null ? heatColor(p.heat) : 'var(--text-muted)' }}>{p.heat ?? '–'}</span>
+              <span className="text-right font-extrabold" style={{ color: p.heat != null ? heatColor(p.heat) : 'var(--text-muted)' }}>{p.heat != null ? heatMinText(p.heat, '') : '–'}</span>
             </div>
           ))}
         </>}

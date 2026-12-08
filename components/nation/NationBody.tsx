@@ -1,3 +1,4 @@
+import { heatMinText } from '@/lib/heat';
 import Link from 'next/link';
 import { PlayerList, SectionHeading, SectionLink, TeamChip } from '@/components/ds';
 import { GoalButtons, GoalStrip } from '@/components/home/BestGoals';
@@ -78,8 +79,8 @@ export function NationBody({ n, data, updated }: { n: Nation; data: NationData; 
   const ui = n.t.ui;
   // The league around them, so their numbers read against the whole NHL.
   const vsLeague = [
-    league.leader ? ui.leader(league.leader.name, league.leader.heat) : null,
-    league.medianHeat != null ? ui.median(league.medianHeat) : null,
+    league.leader ? ui.leader(league.leader.name, heatMinText(league.leader.heat)) : null,
+    league.medianHeat != null ? ui.median(heatMinText(league.medianHeat)) : null,
   ].filter(Boolean);
   const skaterSub = ui.heatSub + (vsLeague.length ? ` ${ui.vsLeague} ${vsLeague.join(` ${ui.and} `)}.` : '');
   const goalieSub = ui.goalieSub + (league.goalieAvg != null ? ` ${ui.goalieAvg(pct(league.goalieAvg))}` : '');

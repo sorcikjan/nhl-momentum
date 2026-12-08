@@ -24,6 +24,8 @@ export type TeamSide = { abbrev: string; name: string };
 export type HeatLeader = {
   playerId: number; href: string; first: string; last: string; photo: string | null; team: string; teamName: string; pos: string;
   heat: number; pace: number | null; goals: number; assists: number; games: number;
+  // Points per minute, last five games and season (shown as minutes per point).
+  ppm: number; seasonPpm: number | null;
   tonight: { href: string; opponent: string; time: string | null } | null;
 };
 export type HomeData = {
@@ -81,6 +83,7 @@ export function heatLeader(top: any, topTonight?: GameCardData): HeatLeader {
     team: top.players?.teams?.abbrev ?? '', teamName: top.players?.teams?.name ?? '',
     pos: posLabel(top.players?.position_code),
     heat: ppmToHeat(top.momentum_ppm), pace: pacePct(top.momentum_ppm, top.season_ppm),
+    ppm: Number(top.momentum_ppm ?? 0), seasonPpm: top.season_ppm != null ? Number(top.season_ppm) : null,
     goals: top.momentum_goals ?? 0, assists: top.momentum_assists ?? 0, games: top.momentum_games ?? 0,
     tonight: topTonight && gameView(topTonight.state) === 'upcoming' ? {
       href: topTonight.href,

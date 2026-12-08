@@ -13,7 +13,7 @@ import { PlayerList, ScoreRow, SectionHeading, SectionLink, TeamChip } from '@/c
 import { BestGoals } from '@/components/home/BestGoals';
 import { bestGoals, withClips, type Moment } from '@/lib/moments';
 import { getScore } from '@/lib/nhl-api';
-import { ppmToHeat } from '@/lib/heat';
+import { minText, ppmToHeat } from '@/lib/heat';
 import { posLabel, type PlayerRowData } from '@/lib/player-row';
 
 export const revalidate = 86400; // backstop: pages change on /api/revalidate (lib/cache-policy.ts)
@@ -210,7 +210,7 @@ async function ArticleBody({ date, content, dek, cover, title }: { date: string;
       name: `${p.players?.first_name ?? ''} ${p.players?.last_name ?? ''}`.trim(), photo: p.players?.headshot_url ?? null,
       team: p.teams?.abbrev ?? '', mark: String(i + 1), markTone: null, pos: posLabel(p.players?.position_code),
       l5: `${p.goals ?? 0}G ${p.assists ?? 0}A tonight`, chip: null,
-      value: heat == null ? '—' : String(heat), valueHeat: heat,
+      value: p.snapshot?.momentum_ppm != null ? minText(p.snapshot.momentum_ppm) : '—', valueHeat: heat, valueSub: 'per point',
     };
   });
 

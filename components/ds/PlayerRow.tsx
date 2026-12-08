@@ -7,7 +7,7 @@ const MONO = { fontFamily: 'var(--font-geist-mono), ui-monospace, monospace' } a
 const TONE: Record<RowTone, string> = { rise: 'var(--rise)', cold: 'var(--cold)', muted: 'var(--text)' };
 
 // The one player row for every list: mark · photo · name / team · pos · last 5 ·
-// chip · number. Heat numbers take the Heat colour; others (goalie SV%) are cold blue.
+// chip · number. Heat (minutes per point) takes the Heat colour; others (goalie SV%) are cold blue.
 export function PlayerRow({ r }: { r: PlayerRowData }) {
   return (
     <Link
@@ -32,11 +32,14 @@ export function PlayerRow({ r }: { r: PlayerRowData }) {
           {r.chip.text}
         </span>
       )}
-      <span
-        className="min-w-[30px] shrink-0 text-right text-lg font-extrabold tabular-nums lg:text-xl"
-        style={{ color: r.valueHeat == null ? 'var(--cold)' : heatColor(r.valueHeat) }}
-      >
-        {r.value}
+      <span className="flex min-w-[30px] shrink-0 flex-col items-end">
+        <span
+          className="whitespace-nowrap text-lg font-extrabold leading-tight tabular-nums lg:text-xl"
+          style={{ color: r.valueHeat == null ? 'var(--cold)' : heatColor(r.valueHeat) }}
+        >
+          {r.value}
+        </span>
+        {r.valueSub && r.value !== '—' && <span className="text-[10px] leading-none" style={{ color: 'var(--text-muted)' }}>{r.valueSub}</span>}
       </span>
     </Link>
   );

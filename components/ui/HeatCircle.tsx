@@ -1,5 +1,5 @@
 'use client';
-import { heatColor } from '@/lib/heat';
+import { heatColor, heatMinText } from '@/lib/heat';
 
 interface HeatCircleProps {
   heat: number;
@@ -8,7 +8,7 @@ interface HeatCircleProps {
   label?: string;
 }
 
-export default function HeatCircle({ heat, size = 96, delta, label = 'HEAT · L5' }: HeatCircleProps) {
+export default function HeatCircle({ heat, size = 96, label = 'HEAT · L5' }: HeatCircleProps) {
   const strokeWidth = Math.max(4, size * 0.06);
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -52,16 +52,10 @@ export default function HeatCircle({ heat, size = 96, delta, label = 'HEAT · L5
           fontSize: size * 0.3, lineHeight: 1,
           transition: 'color 0.4s ease',
         }}>
-          {heat}
+          {heatMinText(heat, '')}
         </span>
-        {delta !== undefined && delta !== 0 && (
-          <span style={{
-            color: delta > 0 ? 'var(--rise)' : 'var(--red)',
-            fontSize: size * 0.11, fontWeight: 600, lineHeight: 1,
-          }}>
-            {delta > 0 ? '↑ +' : '↓ '}{delta} today
-          </span>
-        )}
+        <span style={{ color: 'var(--text-muted)', fontSize: size * 0.09, fontWeight: 600, lineHeight: 1 }}>min / point</span>
+
       </div>
     </div>
   );

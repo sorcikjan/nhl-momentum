@@ -13,11 +13,11 @@ export const revalidate = 86400; // backstop: pages change on /api/revalidate (l
 
 export const metadata: Metadata = {
   title: { absolute: 'NHL Heat Index — The Hottest Players Right Now (Last 5 Games) | momentum.' },
-  description: "Who's hot in the NHL right now: every skater's form from 0 to 100 over his last five games, who's heating up, who's going cold, and the hottest player on every team.",
+  description: "Who's hot in the NHL right now: every skater ranked by how often he scores, a point every so many minutes on ice over his last five games, who's heating up, who's going cold, and the hottest player on every team.",
   alternates: { canonical: `${SITE_URL}/hot` },
   openGraph: {
     title: 'NHL Heat Index — momentum.',
-    description: "Who's hot in the NHL right now: every skater's form from 0 to 100 over his last five games.",
+    description: "Who's hot in the NHL right now: every skater ranked by minutes on ice per point, last five games.",
   },
   twitter: { card: 'summary_large_image', title: 'NHL Heat Index — momentum.', images: [SHARE_IMAGE.url] },
 };

@@ -1,24 +1,25 @@
 import { PlayerList, SectionHeading, SectionLink, TeamChip } from '@/components/ds';
 import { LeaderCard } from '@/components/home/HeatHero';
 import ShareButton from '@/components/ui/ShareButton';
-import { heatColor } from '@/lib/heat';
+import { heatColor, heatMinText } from '@/lib/heat';
 import type { HotView } from '@/lib/hot-view';
 import { hotShareText } from '@/lib/share';
 import Link from 'next/link';
 
 const MONO = { fontFamily: 'var(--font-geist-mono), ui-monospace, monospace' } as const;
 
-// The scale, as heatColor() draws it — so a first-time visitor can read any
-// number on the site.
+// The scale, as heatColor() draws it, in minutes per point (hottest first) —
+// so a first-time visitor can read any number on the site.
 const SCALE = [
-  { from: 0, label: 'Ice cold' }, { from: 25, label: 'Neutral' }, { from: 40, label: 'Warm' },
-  { from: 55, label: 'Hot' }, { from: 70, label: 'On fire' }, { from: 85, label: 'White-hot' },
+  { from: 85, label: 'White-hot' }, { from: 70, label: 'On fire' }, { from: 55, label: 'Hot' },
+  { from: 40, label: 'Warm' }, { from: 25, label: 'Neutral' }, { from: 0, label: 'Ice cold' },
 ];
+const scaleText = (from: number) => (from > 0 ? `≤${heatMinText(from)}` : `${heatMinText(25, '')}+ min`);
 
 export const HEAT_FAQ = [
-  { q: 'What is Heat?', a: "Heat is one number from 0 to 100 for a player's current form: his points per minute on ice over his last five games, scaled so an elite multi-point stretch reaches 100. It is recalculated after every game." },
+  { q: 'What is Heat?', a: "Heat ranks players by how often they score right now: minutes on ice per point over their last five games. \"A point every 9 min\" is an elite run; most regulars need 20 to 30 minutes. Fewer minutes is hotter. It is recalculated after every game." },
   { q: 'How is Heat different from season stats?', a: 'Season totals tell you who has been good. Heat tells you who is good right now. A player can lead the league in points and be cooling off, or sit outside the top 100 and be the hottest player of the week.' },
-  { q: 'Who counts?', a: 'Skaters who played at least three of their team\'s last five games and have a meaningful sample this season. Goalies are ranked separately, by save percentage.' },
+  { q: 'Who counts?', a: 'Skaters who played at least three of their team\'s last five games and have a meaningful sample this season. Goalies are ranked separately, by goals saved against an average goalie.' },
 ];
 
 function HowToRead() {
@@ -29,7 +30,7 @@ function HowToRead() {
         {SCALE.map(s => (
           <span key={s.from} className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--text)' }}>
             <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: heatColor(s.from) }} />
-            <span className="font-bold tabular-nums" style={{ color: heatColor(s.from) }}>{s.from}+</span> {s.label}
+            <span className="font-bold tabular-nums" style={{ color: heatColor(s.from) }}>{scaleText(s.from)}</span> {s.label}
           </span>
         ))}
       </div>
@@ -50,8 +51,8 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
           as="h1" size="page"
           kicker={`NHL HEAT INDEX · LAST 5 GAMES · ${updated}`}
           title="The hottest players in the NHL right now."
-          sub="Heat rates every skater's current form from 0 to 100, from his last five games. Recalculated after every game night."
-          right={leader ? <ShareButton path="/hot" text={hotShareText([{ name: `${leader.first} ${leader.last}`, heat: leader.heat }, ...top.slice(0, 2).map(p => ({ name: p.name, heat: Number(p.value) }))])} /> : undefined}
+          sub="Heat ranks every skater by how often he scores right now: minutes on ice per point over his last five games. Fewer is hotter. Recalculated after every game night."
+          right={leader ? <ShareButton path="/hot" text={hotShareText([{ name: `${leader.first} ${leader.last}`, heat: leader.heat }, ...top.slice(0, 2).map(p => ({ name: p.name, heat: p.valueHeat ?? 0 }))])} /> : undefined}
         />
         <HowToRead />
         {!leader ? (
@@ -112,7 +113,7 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
       )}
 
       <section data-section="faq">
-        <SectionHeading kicker="ABOUT HEAT" title="Questions, answered." right={<span className="flex gap-4"><SectionLink href="/hot/week">This week's hot &amp; cold</SectionLink><SectionLink href="/hot/goalies">Hottest goalies</SectionLink></span>} />
+        <SectionHeading kicker="ABOUT HEAT" title="Questions, answered." right={<span className="flex gap-4"><SectionLink href="/hot/week">This week&apos;s hot &amp; cold</SectionLink><SectionLink href="/hot/goalies">Hottest goalies</SectionLink></span>} />
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {HEAT_FAQ.map(f => (
             <div key={f.q} className="rounded-xl border px-5 py-4" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>

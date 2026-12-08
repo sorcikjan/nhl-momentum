@@ -64,7 +64,7 @@ describe('GameCard', () => {
     expect(out).toContain('Philadelphia');
     expect(out.match(/data-card-player/g)).toHaveLength(6);
     expect(out).toContain('Michkov');
-    expect(out).toContain('>59<');
+    expect(out).toContain('>14 min<'); // Heat 59
     expect(out).toContain('https://x/1.png');
     expect(out).toContain('grid-cols-2');
   });
@@ -97,7 +97,7 @@ describe('GameCard', () => {
   it('shows each team\'s Heat under its name when known', () => {
     const g: GameCardData = { ...upcoming, away: { ...upcoming.away, teamHeat: 79 }, home: { ...upcoming.home, teamHeat: null } };
     const out = renderToStaticMarkup(<GameCard g={g} />);
-    expect(out.match(/HEAT \d+/g)).toEqual(['HEAT 79']);
+    expect(out.match(/\d+ min a point/g)).toEqual(['11 min a point']); // Team Heat 79
   });
   it('recap link without nesting links', () => {
     const fin = renderToStaticMarkup(<GameCard g={{ ...upcoming, state: 'OFF', recapHref: '/recaps/x/y' }} />);

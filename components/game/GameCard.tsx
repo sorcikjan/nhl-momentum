@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Headshot, TeamChip } from '@/components/ds';
-import { heatColor } from '@/lib/heat';
+import { heatColor, heatMinText } from '@/lib/heat';
 import { gameView } from '@/lib/game-state';
 import { shortNames, type CardPlayer, type CardSide, type GameCardData } from '@/lib/game-card';
 
@@ -35,7 +35,7 @@ function TeamHead({ s, g, other }: { s: CardSide; g: GameCardData; other: CardSi
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-[15px] lg:text-base" style={{ fontWeight: lit ? 800 : 600, color: lit ? 'var(--text-bright)' : 'var(--text-muted)' }}>{s.name}</span>
         {s.teamHeat != null && (
-          <span className="text-[10px] font-bold" style={{ ...MONO, letterSpacing: 0.8, color: heatColor(s.teamHeat) }} title="Team Heat: average of its five hottest skaters">HEAT {s.teamHeat}</span>
+          <span className="text-[10px] font-bold" style={{ ...MONO, letterSpacing: 0.8, color: heatColor(s.teamHeat) }} title="Team Heat: its five hottest skaters, minutes on ice per point">{`${heatMinText(s.teamHeat)} a point`}</span>
         )}
       </span>
       {scored && <span className="text-[28px] font-extrabold leading-none" style={{ ...MONO, color: lit ? 'var(--text-bright)' : 'var(--text-muted)' }}>{s.score}</span>}
@@ -91,7 +91,7 @@ export function PlayerRows({ team, players, link = false }: { team: string; play
               <span className="truncate text-[12px] font-medium" style={{ color: 'var(--text)' }}>{shown[i]}</span>
               {p.stat && <span className="shrink-0 text-[10px]" style={{ ...MONO, color: 'var(--text-muted)' }}>{p.stat}</span>}
             </span>
-            {p.heat != null && <span className="text-[11px] font-bold" style={{ ...MONO, color: heatColor(p.heat) }}>{p.heat}</span>}
+            {p.heat != null && <span className="text-[11px] font-bold" style={{ ...MONO, color: heatColor(p.heat) }} title="Minutes on ice per point, last 5 games">{heatMinText(p.heat)}</span>}
           </>
         );
         return (

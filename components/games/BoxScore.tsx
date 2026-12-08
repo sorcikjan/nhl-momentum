@@ -44,7 +44,7 @@ function SkaterTable({ title, rows, heat, faceoffs }: { title: string; rows: Box
           <th scope="col" className={TH} title="Penalty minutes">PIM</th>
           {faceoffs && <th scope="col" className={TH} title="Faceoffs won">FO%</th>}
           <th scope="col" className={TH} title="Time on ice">TOI</th>
-          <th scope="col" className={`${TH} pr-4`} title="Heat: form over the last five games, 0–100" style={{ color: 'var(--heat)' }}>HEAT</th>
+          <th scope="col" className={`${TH} pr-4`} title="Heat: minutes on ice per point over the last five games" style={{ color: 'var(--heat)' }}>HEAT</th>
         </tr>
       </thead>
       <tbody>

@@ -1,7 +1,7 @@
 // Now: who he is in four tiles, one objective sentence, then three cards —
 // how he's doing, his role, where he's heading — each leading to its tab,
 // and the next game with Energy (or his status when he isn't playing).
-import { heatColor } from '@/lib/heat';
+import { heatColor, heatMinText } from '@/lib/heat';
 import { Card, ResultBox } from './Card';
 import { HeatLine } from './HeatLine';
 import { SeasonColumns } from './SeasonColumns';
@@ -9,7 +9,8 @@ import { TeamLadder } from './TeamLadder';
 import { GoalieStarts } from './GoalieStarts';
 import type { ProfileV3View } from './types';
 
-const fmt = (v: ProfileV3View) => (x: number) => (v.goalie ? x.toFixed(3).replace(/^0/, '') : String(Math.round(x)));
+// Goalies: save %. Skaters: the chart runs on Heat, labelled in minutes per point.
+const fmt = (v: ProfileV3View) => (x: number) => (v.goalie ? x.toFixed(3).replace(/^0/, '') : heatMinText(x, ''));
 
 export function NowTab({ v }: { v: ProfileV3View }) {
   const m = v.metric, f = fmt(v);
@@ -35,14 +36,14 @@ export function NowTab({ v }: { v: ProfileV3View }) {
       <div>
         <Card title="How he's doing" kicker={v.goalie ? 'SAVE %' : 'HEAT'} goto={{ tab: 'games', label: 'Games' }}>
           <div className="mb-1.5 flex items-end gap-2.5">
-            <span className="text-[56px] font-black leading-[.8] tracking-[-2px]" style={{ color: rated ? (v.goalie ? 'var(--text-bright)' : heatColor(m.current!)) : '#2e3442' }}>{rated ? f(m.current!) : '–'}</span>
+            <span className="text-[56px] font-black leading-[.8] tracking-[-2px]" style={{ color: rated ? (v.goalie ? 'var(--text-bright)' : heatColor(m.current!)) : '#2e3442' }}>{rated ? (m.text ?? f(m.current!)) : '–'}</span>
             {rated && m.delta != null && m.delta !== 0 && (
-              <span className="pb-0.5 text-[13px] font-extrabold" style={{ color: m.delta > 0 ? 'var(--rise)' : 'var(--cold)' }}>
-                {m.delta > 0 ? '▲' : '▼'} {v.goalie ? f(Math.abs(m.delta)) : Math.abs(m.delta)}<small className="block text-[10px] font-semibold" style={{ color: 'var(--text-muted)' }}>{m.deltaNote}</small>
+              <span className="pb-0.5 text-[13px] font-extrabold" style={{ color: (v.goalie ? m.delta > 0 : m.delta < 0) ? 'var(--rise)' : 'var(--cold)' }}>
+                {v.goalie ? `${m.delta > 0 ? '▲' : '▼'} ${f(Math.abs(m.delta))}` : `${Math.abs(m.delta)} min ${m.delta < 0 ? 'faster' : 'slower'}`}<small className="block text-[10px] font-semibold" style={{ color: 'var(--text-muted)' }}>{m.deltaNote}</small>
               </span>
             )}
             {!rated && <span className="pb-0.5 text-[13px] font-extrabold" style={{ color: 'var(--text-dim)' }}>{m.have} of {m.need}<small className="block text-[10px] font-semibold" style={{ color: 'var(--text-muted)' }}>NHL games to rate</small></span>}
-            <span className="ml-auto text-right text-[8px] font-bold leading-snug tracking-[1px]" style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace,monospace' }}>{m.label}<br />after each game</span>
+            <span className="ml-auto text-right text-[8px] font-bold leading-snug tracking-[1px]" style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace,monospace' }}>{v.goalie ? m.label : 'MIN PER POINT'}<br />after each game</span>
           </div>
           {[{ cls: 'lg:hidden' }, { cls: 'hidden lg:block', w: 1000, h: 150 }].map(s => (
             <div key={s.cls} className={s.cls}>

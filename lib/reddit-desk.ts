@@ -70,7 +70,7 @@ function heatTop(d: ShareData): Ranked[] {
   ];
 }
 
-const DISCLOSURE = `Heat = points per minute of ice time over the last 5 games, scaled 0–100. It's a side project of mine (card below), happy to explain how it's calculated.`;
+const DISCLOSURE = `Heat = minutes of ice time per point over the last 5 games (fewer = hotter). It's a side project of mine (card below), happy to explain how it's calculated.`;
 const WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five'];
 
 // One candidate per team on the top 5, best-ranked first. The desk skips teams

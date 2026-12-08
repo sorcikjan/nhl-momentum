@@ -1,3 +1,4 @@
+import { heatMinText, heatPointEvery } from '@/lib/heat';
 // Pre-filled share text and share-intent links (X, Reddit). Text is built from
 // real data only and kept short enough for a post.
 import { gameView } from '@/lib/game-state';
@@ -19,16 +20,16 @@ export function gameShareText(c: GameCardData): string {
   }
   const hottest = [...c.away.players, ...c.home.players].filter(p => p.heat != null).sort((a, b) => b.heat! - a.heat!)[0];
   const pick = c.pick ? ` — our pick: ${c.pick.abbrev} ${c.pick.pct}%` : '';
-  const hot = hottest ? ` · hottest tonight: ${hottest.name} (Heat ${hottest.heat})` : '';
+  const hot = hottest ? ` · hottest tonight: ${hottest.name} (${heatPointEvery(hottest.heat)})` : '';
   return `${c.away.abbrev} @ ${c.home.abbrev}${pick}${hot}`;
 }
 
 export function playerShareText(name: string, heat: number | null): string {
-  return heat != null ? `${name} is at ${heat} Heat right now` : `${name} — form and stats`;
+  return heat != null && heat > 0 ? `${name}: ${heatPointEvery(heat)} right now` : `${name} — form and stats`;
 }
 
 export function hotShareText(top: { name: string; heat: number }[]): string {
-  return `Hottest in the NHL right now: ${top.map(p => `${lastName(p.name)} ${p.heat}`).join(', ')}`;
+  return `Hottest in the NHL right now: ${top.map(p => `${lastName(p.name)} (${heatMinText(p.heat)} a point)`).join(', ')}`;
 }
 
 export function predictionsShareText(games: number, dayLabel: string): string {

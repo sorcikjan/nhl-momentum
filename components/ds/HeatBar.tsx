@@ -1,4 +1,4 @@
-import { heatColor } from '@/lib/heat';
+import { heatColor, heatMinText } from '@/lib/heat';
 
 // Horizontal heat bar (design primitives.js HeatBar).
 export function HeatBar({ heat, height = 4, showLabel = false }: { heat: number; height?: number; showLabel?: boolean }) {
@@ -17,7 +17,7 @@ export function HeatBar({ heat, height = 4, showLabel = false }: { heat: number;
       </div>
       {showLabel && (
         <span className="min-w-5 text-right text-[11px] font-semibold" style={{ fontFamily: 'var(--font-geist-mono), monospace', color: c }}>
-          {heat}
+          {heatMinText(heat)}
         </span>
       )}
     </div>
