@@ -12,11 +12,11 @@ describe('/hot/defense', () => {
       row(1, 'Zach Bogosian', 'D', -0.394, 0.05), row(2, 'Dougie Hamilton', 'D', 0.49, 0.15),
     ] }} />);
     expect(html).toContain('Zach Bogosian leads: 39% fewer shot attempts against');
-    expect(html).toContain('>39%<');
-    expect(html).toContain('fewer shots against');
-    expect(html).toContain('season: 5% more');
-    expect(html).toContain('more shots against');
+    expect(html).toContain('Opponents shoot 39% less');
+    expect(html).toContain('Season: 5% more');
+    expect(html).toContain('Opponents shoot 49% more');
     expect(html).toContain('18 min a game at 5-on-5');
+    expect(html).toContain('1st of 2');
   });
 
   it('says the ranking is being built before the first run', () => {

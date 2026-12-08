@@ -30,14 +30,20 @@ describe('hotView', () => {
 describe('HotBody', () => {
   const v = hotView({ momentumLeaders: { skaters: leaders }, breakoutWatch: [sk(40, 0.1, 0.04)], coolingWatch: [sk(41, 0.02, 0.08)], hottestByTeam: [sk(1, 0.1, 0.05)] });
   const out = renderToStaticMarkup(<HotBody view={v} updated="OCT 23" />);
-  it('reads top-down: what Heat is, who leads, who moves, every team, the rest, FAQ', () => {
-    const idx = ['HOW TO READ HEAT', '#1 · HOTTEST RIGHT NOW', 'Heating up.', 'Going cold.', 'Who&#x27;s hot on every team.', 'The rest of the Heat Index.', 'Questions, answered.'].map(k => out.indexOf(k));
+  it('reads top-down: the three rankings, who leads, who moves, every team, the badge, FAQ', () => {
+    const idx = ['aria-label="Rankings"', '1st in attack', 'Heating up.', 'Going cold.', 'Who&#x27;s hot on every team.', 'HOW TO READ THE BADGE', 'Questions, answered.'].map(k => out.indexOf(k));
     expect(idx.every(i => i >= 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
   });
   it('one h1, search-facing', () => {
     expect(out.match(/<h1/g)).toHaveLength(1);
     expect(out).toContain('The hottest players in the NHL right now.');
+  });
+  it('rows say it in a sentence, with the season next to it', () => {
+    // Player2: 0.117 pts/min = a point every 9 min; season 0.06 = 17 min.
+    expect(out).toContain('A point every 9 min');
+    expect(out).toContain('Season: every 17 min · 3G 4A');
+    expect(out).toContain('aria-label="2nd in attack"');
   });
   it('the long tail is in the HTML, behind a click', () => {
     expect(out).toContain('<details');

@@ -1,20 +1,11 @@
 import { PlayerList, SectionHeading, SectionLink, TeamChip } from '@/components/ds';
-import { LeaderCard } from '@/components/home/HeatHero';
+import { BadgeLegend, RankingBoard, RankingTabs } from '@/components/ranking/RankingBoard';
+import { attackEntries } from '@/lib/ranking-board';
 import ShareButton from '@/components/ui/ShareButton';
-import { heatColor, heatMinText } from '@/lib/heat';
+import { heatColor } from '@/lib/heat';
 import type { HotView } from '@/lib/hot-view';
 import { hotShareText } from '@/lib/share';
 import Link from 'next/link';
-
-const MONO = { fontFamily: 'var(--font-geist-mono), ui-monospace, monospace' } as const;
-
-// The scale, as heatColor() draws it, in minutes per point (hottest first) —
-// so a first-time visitor can read any number on the site.
-const SCALE = [
-  { from: 85, label: 'White-hot' }, { from: 70, label: 'On fire' }, { from: 55, label: 'Hot' },
-  { from: 40, label: 'Warm' }, { from: 25, label: 'Neutral' }, { from: 0, label: 'Ice cold' },
-];
-const scaleText = (from: number) => (from > 0 ? `≤${heatMinText(from)}` : `${heatMinText(25, '')}+ min`);
 
 export const HEAT_FAQ = [
   { q: 'What is Heat?', a: "Heat ranks players by how often they score right now: minutes on ice per point over their last five games. \"A point every 9 min\" is an elite run; most regulars need 20 to 30 minutes. Fewer minutes is hotter. It is recalculated after every game." },
@@ -22,28 +13,11 @@ export const HEAT_FAQ = [
   { q: 'Who counts?', a: 'Skaters who played at least three of their team\'s last five games and have a meaningful sample this season. Goalies are ranked separately, by goals saved against an average goalie.' },
 ];
 
-function HowToRead() {
-  return (
-    <div className="flex flex-col gap-2.5 rounded-xl border px-4 py-3.5 lg:flex-row lg:items-center lg:gap-6 lg:px-5" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-      <span className="text-[10px] font-bold" style={{ ...MONO, color: 'var(--text-muted)', letterSpacing: 1.4 }}>HOW TO READ HEAT</span>
-      <div className="flex flex-1 flex-wrap gap-x-4 gap-y-1.5">
-        {SCALE.map(s => (
-          <span key={s.from} className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--text)' }}>
-            <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: heatColor(s.from) }} />
-            <span className="font-bold tabular-nums" style={{ color: heatColor(s.from) }}>{scaleText(s.from)}</span> {s.label}
-          </span>
-        ))}
-      </div>
-      <Link href="/welcome" className="text-xs font-bold" style={{ color: 'var(--heat)' }}>How Heat works →</Link>
-    </div>
-  );
-}
-
 // Heat page: the same building blocks as the homepage (SectionHeading,
 // LeaderCard, PlayerRow), top to bottom in the order a visitor asks:
 // what is this, who leads, who's moving, who's hot on my team, everyone else.
 export function HotBody({ view, updated }: { view: HotView; updated: string }) {
-  const { leader, top, more, heatingUp, coolingOff, teams } = view;
+  const { leader, top, heatingUp, coolingOff, teams } = view;
   return (
     <div className="flex flex-col gap-10 pb-20 lg:gap-14 lg:pb-0">
       <section data-section="index" className="flex flex-col gap-4">
@@ -54,15 +28,14 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
           sub="Heat ranks every skater by how often he scores right now: minutes on ice per point over his last five games. Fewer is hotter. Recalculated after every game night."
           right={leader ? <ShareButton path="/hot" text={hotShareText([{ name: `${leader.first} ${leader.last}`, heat: leader.heat }, ...top.slice(0, 2).map(p => ({ name: p.name, heat: p.valueHeat ?? 0 }))])} /> : undefined}
         />
-        <HowToRead />
-        {!leader ? (
-          <p className="rounded-xl border p-6 text-sm" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}>Not enough games yet this season.</p>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.25fr_1fr] lg:gap-6">
-            <LeaderCard p={leader} />
-            <PlayerList rows={top} />
-          </div>
-        )}
+        <div className="flex max-w-[720px] flex-col gap-4">
+          <RankingTabs active="attack" />
+          {!leader ? (
+            <p className="rounded-xl border p-6 text-sm" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}>Not enough games yet this season.</p>
+          ) : (
+            <RankingBoard kind="attack" entries={attackEntries(view)} />
+          )}
+        </div>
       </section>
 
       {(heatingUp.length > 0 || coolingOff.length > 0) && (
@@ -96,21 +69,7 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
         </section>
       )}
 
-      {more.length > 0 && (
-        <section data-section="more">
-          <SectionHeading kicker={`HEAT INDEX · 11–${more.length + 10}`} title="The rest of the Heat Index." sub="Ranked by Heat. Season totals and every filter are in the rankings." right={<SectionLink href="/rankings">All rankings</SectionLink>} />
-          <PlayerList rows={more.slice(0, 15)} />
-          {more.length > 15 && (
-            <details className="group mt-2">
-              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-center gap-2 rounded-xl border text-[13px] font-bold [&::-webkit-details-marker]:hidden" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-bright)' }}>
-                <span className="group-open:hidden">Show {more.length - 15} more</span>
-                <span className="hidden group-open:inline">Show fewer</span>
-              </summary>
-              <div className="mt-2"><PlayerList rows={more.slice(15)} /></div>
-            </details>
-          )}
-        </section>
-      )}
+      <div className="max-w-[720px]"><BadgeLegend kind="attack" /></div>
 
       <section data-section="faq">
         <SectionHeading kicker="ABOUT HEAT" title="Questions, answered." right={<span className="flex gap-4"><SectionLink href="/hot/week">This week&apos;s hot &amp; cold</SectionLink><SectionLink href="/hot/defense">Best defense</SectionLink><SectionLink href="/hot/goalies">Hottest goalies</SectionLink></span>} />

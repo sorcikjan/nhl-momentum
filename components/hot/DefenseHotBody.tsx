@@ -1,6 +1,7 @@
 import { SectionHeading, SectionLink } from '@/components/ds';
 import { relText, MIN_TOI_SEC, WINDOW, type DefenseView } from '@/lib/defense';
-import { DefenseList } from './DefenseList';
+import { BadgeLegend, RankingBoard, RankingTabs } from '@/components/ranking/RankingBoard';
+import { defenseEntries } from '@/lib/ranking-board';
 
 export const DEFENSE_FAQ = [
   { q: 'How is defense measured?', a: `Shot attempts against while a skater is on the ice at 5-on-5 (goals, shots on goal, missed and blocked shots), per minute, against his own team with him on the bench, over his last ${WINDOW} games. "22% fewer" means opponents shoot 22% less often when he is out there.` },
@@ -20,15 +21,19 @@ export function DefenseHotBody({ view, updated }: { view: DefenseView | null; up
           kicker={`DEFENSE · LAST ${WINDOW} GAMES · ${updated}`}
           title="The best defensive players in the NHL right now."
           sub={leader && l
-            ? `Every skater by how much less the opponent shoots while he is on the ice at 5-on-5, against his own team without him. ${leader.name} leads: ${l.pct}% fewer shot attempts against. On each bar, the centre line is his team without him.`
+            ? `Every skater by how much less the opponent shoots while he is on the ice at 5-on-5, against his own team without him. ${leader.name} leads: ${l.pct}% fewer shot attempts against.`
             : 'Every skater by how much less the opponent shoots while he is on the ice, against his own team without him.'}
           right={<SectionLink href="/hot">Hottest scorers</SectionLink>}
         />
+        <div className="flex max-w-[720px] flex-col gap-4">
+        <RankingTabs active="defense" />
         {!rows.length ? (
           <p className="rounded-xl border p-6 text-sm" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}>The defensive ranking is being built. Check back after the next game night.</p>
         ) : (
-          <DefenseList rows={rows} />
+          <RankingBoard kind="defense" entries={defenseEntries(rows)} pool={rows.length} />
         )}
+        <BadgeLegend kind="defense" />
+        </div>
         <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
           Skaters with {WINDOW} games and at least {MIN_TOI_SEC / 60} minutes at 5-on-5 in them, who played in the last week. Source: NHL play-by-play and shift charts.
         </p>

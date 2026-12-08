@@ -19,6 +19,8 @@ export type PlayerRowData = {
   valueSub?: string | null;
   // Optional second line: where he stands in the whole league (nation pages).
   league?: string | null;
+  // His season in the same unit as value ("21 min"), for the ranking boards.
+  seasonValue?: string | null;
 };
 
 const POS: Record<string, string> = { C: 'C', L: 'LW', R: 'RW', D: 'D', G: 'G' };
@@ -61,6 +63,7 @@ export function skaterRow(s: any, mark: string, kind: 'rank' | 'up' | 'cool'): P
     chip: pace == null ? null : { text: `${pace > 0 ? '+' : pace < 0 ? '−' : ''}${Math.abs(pace)}%`, tone: kind === 'cool' ? 'cold' : pace > 0 ? 'rise' : 'muted' },
     value: minText(s.momentum_ppm),
     valueHeat: heat, valueSub: PER_POINT,
+    seasonValue: Number(s.season_ppm ?? 0) > 0 ? minText(s.season_ppm) : null,
   };
 }
 
