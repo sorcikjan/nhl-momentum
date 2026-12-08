@@ -87,7 +87,8 @@ export default function AboutPage() {
         <p>
           <B>Rankings</B> only include skaters with at least three games in the window, so one big night after an injury doesn&apos;t top the board.
           <B> Team Heat</B> is the average of a team&apos;s five hottest skaters. <B>Goalies</B> aren&apos;t measured in points: they are ranked by
-          goals saved against an average goalie over their last five starts.
+          goals saved against an average goalie over their last five starts. <B>Defense</B> is ranked by how much less the opponent
+          shoots while a skater is on the ice at 5-on-5, against his own team without him, over the same five games.
         </p>
         <p>
           Next to Heat we always show the comparison that gives it meaning — the player&apos;s own season pace, his position&apos;s league

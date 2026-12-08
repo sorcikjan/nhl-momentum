@@ -73,7 +73,7 @@ export function GoalieHotBody({ view, updated }: { view: GoalieHotView; updated:
       </section>
 
       <section data-section="faq">
-        <SectionHeading kicker="ABOUT THIS LIST" title="Questions, answered." right={<SectionLink href="/hot/teams">Hottest teams</SectionLink>} />
+        <SectionHeading kicker="ABOUT THIS LIST" title="Questions, answered." right={<SectionLink href="/hot/defense">Best defense</SectionLink>} />
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {GOALIE_HOT_FAQ.map(f => (
             <div key={f.q} className="rounded-xl border px-5 py-4" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>

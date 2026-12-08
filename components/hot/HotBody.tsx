@@ -113,7 +113,7 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
       )}
 
       <section data-section="faq">
-        <SectionHeading kicker="ABOUT HEAT" title="Questions, answered." right={<span className="flex gap-4"><SectionLink href="/hot/week">This week&apos;s hot &amp; cold</SectionLink><SectionLink href="/hot/goalies">Hottest goalies</SectionLink></span>} />
+        <SectionHeading kicker="ABOUT HEAT" title="Questions, answered." right={<span className="flex gap-4"><SectionLink href="/hot/week">This week&apos;s hot &amp; cold</SectionLink><SectionLink href="/hot/defense">Best defense</SectionLink><SectionLink href="/hot/goalies">Hottest goalies</SectionLink></span>} />
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {HEAT_FAQ.map(f => (
             <div key={f.q} className="rounded-xl border px-5 py-4" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>

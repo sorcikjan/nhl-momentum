@@ -28,7 +28,7 @@ const handler: BackgroundHandler = async (event) => {
   // Which pages to render again afterwards (/api/revalidate): 'full' once a
   // day (the 08:00 run), otherwise the league-wide pages and recent games.
   const scope: 'full' | 'daily' | 'summary' = body.revalidate === 'full' || body.revalidate === 'daily' ? body.revalidate : 'summary';
-  const phases: string[] = body.phases ?? ['rosters', 'backfill', 'outcomes', 'outcomes-backfill', 'gamelogs', 'metrics', 'snapshots', 'odds', 'energy', 'extras', 'assignments', 'recap', 'game-stories', 'prune'];
+  const phases: string[] = body.phases ?? ['rosters', 'backfill', 'outcomes', 'outcomes-backfill', 'gamelogs', 'metrics', 'snapshots', 'odds', 'energy', 'extras', 'defense', 'assignments', 'recap', 'game-stories', 'prune'];
   const dateParam: string = body.date ?? '';
   const dateSuffix = dateParam ? `&date=${dateParam}` : '';
 
@@ -278,6 +278,26 @@ const handler: BackgroundHandler = async (event) => {
 
   // 10. Snapshot retention — keeps player_metric_snapshots bounded (it reached ~755k
   //     rows and its scans took the database down in Oct 2026).
+  // 12. Defensive ranking (lib/defense.ts): shifts + play-by-play of new games
+  // from the NHL, state and ranking in Blobs, no database. The first run
+  // backfills the season over a few runs (two calls a run, so recap and the
+  // rest of the run keep their time); after that one call a night. Last on
+  // purpose: it can't hold up anything the site needs.
+  if (phases.includes('defense')) {
+    try {
+      let added = 0, html = 0, calls = 0, remaining = 0, ranked = 0, err = '';
+      do {
+        const r = await call(`${base}/api/ingest/defense?limit=40`, h, { timeoutMs: 290_000, retries: 0 });
+        if (r.error && !r.data) { err = r.error; break; }
+        added += r.data?.added ?? 0; html += r.data?.fromHtml ?? 0;
+        remaining = r.data?.remaining ?? 0; ranked = r.data?.ranked ?? 0;
+        calls++;
+        if (!r.data?.added) break;
+      } while (remaining > 0 && calls < 2);
+      log.push(`defense: ${added} games added (${html} from HTML reports), ${remaining} left, ${ranked} ranked${err ? ` err: ${err}` : ''}`);
+    } catch (e) { log.push(`defense: exception ${e}`); }
+  }
+
   if (phases.includes('prune')) {
     const r = await call(`${base}/api/ingest/prune`, h, { timeoutMs: 150_000, retries: 0 });
     log.push(`prune: ${r.data ? `${r.data.deleted} old snapshots deleted` : `err: ${r.error}`}`);
