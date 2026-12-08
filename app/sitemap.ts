@@ -9,6 +9,7 @@ import { NATIONS } from '@/lib/nations';
 import { topicPaths } from '@/lib/nation-topics';
 import { currentSeason } from '@/lib/nhl-api';
 import { AUTHOR, listArticles } from '@/lib/articles';
+import { allWeeks, weekEnd } from '@/lib/hot-week';
 
 const base = SITE_URL;
 
@@ -131,5 +132,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     images: [`${base}/articles/${a.slug}/image`],
   }));
 
-  return [...statics, ...articleEntries, ...teamEntries, ...playerEntries, ...gameEntries, ...recapEntries];
+  // Weekly Hot & Cold pages: a finished week never changes.
+  const weekEntries: MetadataRoute.Sitemap = allWeeks().map(w => ({
+    url: `${base}/hot/week/${w}`,
+    lastModified: `${weekEnd(w)}T10:00:00.000Z`,
+    changeFrequency: 'yearly',
+    priority: 0.7,
+    images: [`${base}/hot/week/${w}/image`],
+  }));
+
+  return [...statics, ...articleEntries, ...weekEntries, ...teamEntries, ...playerEntries, ...gameEntries, ...recapEntries];
 }
