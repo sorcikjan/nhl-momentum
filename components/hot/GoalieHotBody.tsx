@@ -1,23 +1,31 @@
 import { SectionHeading, SectionLink, TeamChip } from '@/components/ds';
-import { RECENT_STARTS, svPctText, type GoalieHotRow, type GoalieHotView } from '@/lib/goalie-hot-view';
+import { RECENT_STARTS, goalsSavedText, svPctText, type GoalieHotRow, type GoalieHotView } from '@/lib/goalie-hot-view';
 import Link from 'next/link';
 
 const MONO = { fontFamily: 'var(--font-geist-mono), ui-monospace, monospace' } as const;
 
 export const GOALIE_HOT_FAQ = [
-  { q: 'How are goalies ranked?', a: `By save percentage over each goalie's last ${RECENT_STARTS} starts: saves divided by shots against, all five games together. Relief appearances don't count, and a goalie needs at least three starts in the last 30 days to be listed.` },
-  { q: 'Why save percentage and not wins?', a: 'Wins depend on the team in front of the goalie. Save percentage is the share of shots he stopped, the closest single number to how well he is playing himself.' },
-  { q: 'What does "vs season" mean?', a: "His last five starts minus his own season save percentage. +.020 means he is stopping two more shots in every hundred than he has all season: he is on a run, not just good." },
+  { q: 'How are goalies ranked?', a: `By goals saved over each goalie's last ${RECENT_STARTS} starts: how many more goals he kept out than a league-average goalie would have, facing the same shots. Relief appearances don't count, and a goalie needs at least three starts in the last 30 days to be listed.` },
+  { q: 'Why goals saved and not save percentage?', a: 'Save percentage treats a 20-shot night like a 40-shot night. Goals saved counts the work: stopping .950 on 40 shots a night saves twice as many goals as on 20. Save percentage is still shown under each name.' },
+  { q: 'What does "season" mean?', a: "The same number for his whole season, scaled to five starts. +6.8 now against +1.2 for the season means a goalie on a run, well above his normal; +4 against +4 is simply a very good goalie." },
 ];
 
-// Save % bar from .850 to .950: the league lives in that band, so the
-// differences that matter are visible. Tick = league average.
-const LOW = 0.85, HIGH = 0.95;
-const pos = (v: number) => Math.min(100, Math.max(0, ((v - LOW) / (HIGH - LOW)) * 100));
-const signed = (k: number) => `${k > 0 ? '+' : k < 0 ? '−' : '±'}.${String(Math.abs(k)).padStart(3, '0')}`;
-const tone = (k: number | null) => k == null || k === 0 ? 'var(--text-muted)' : k > 0 ? 'var(--rise)' : 'var(--cold)';
+// Goals-saved bar centred on zero (an average goalie), −8 to +8: right of the
+// centre line he is saving goals, left of it he is letting extra ones in.
+const SPAN = 8;
+const tone = (v: number | null) => v == null || Math.abs(v) < 0.05 ? 'var(--text-muted)' : v > 0 ? 'var(--rise)' : 'var(--cold)';
 
-function GoalieRow({ g, league }: { g: GoalieHotRow; league: number }) {
+function GoalsBar({ v }: { v: number }) {
+  const w = (Math.min(Math.abs(v), SPAN) / SPAN) * 50;
+  return (
+    <span className="relative block h-1.5 w-full max-w-[260px] rounded-full lg:max-w-[520px]" style={{ background: 'var(--border)' }}>
+      <span className="absolute inset-y-0 rounded-full" style={{ left: v >= 0 ? '50%' : `${50 - w}%`, width: `${w}%`, background: tone(v) }} />
+      <span aria-hidden className="absolute -top-1 h-3.5 w-px" style={{ left: '50%', background: 'var(--text-muted)' }} />
+    </span>
+  );
+}
+
+function GoalieRow({ g }: { g: GoalieHotRow }) {
   return (
     <Link href={g.href} className="flex min-h-[64px] items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors hover:bg-[var(--bg-hover)] lg:px-4"
       style={{ background: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}>
@@ -25,19 +33,16 @@ function GoalieRow({ g, league }: { g: GoalieHotRow; league: number }) {
       <TeamChip abbrev={g.team} size={30} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate text-[14px] font-bold" style={{ color: 'var(--text-bright)' }}>{g.name}</span>
-        <span className="relative block h-1.5 w-full max-w-[260px] rounded-full lg:max-w-[520px]" style={{ background: 'var(--border)' }}>
-          <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${pos(g.svPct)}%`, background: tone(g.vsLeague) }} />
-          <span aria-hidden className="absolute -top-1 h-3.5 w-px" style={{ left: `${pos(league)}%`, background: 'var(--text-muted)' }} />
-        </span>
+        <GoalsBar v={g.goalsSaved} />
         <span className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
-          {[`${g.starts} starts ${g.record}`, g.gaa != null && `${g.gaa.toFixed(2)} GAA`, g.seasonSvPct != null && `season ${svPctText(g.seasonSvPct)}`].filter(Boolean).join(' · ')}
+          {[`${svPctText(g.svPct)} save %`, `${g.starts} starts ${g.record}`, g.gaa != null && `${g.gaa.toFixed(2)} GAA`].filter(Boolean).join(' · ')}
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end">
-        <span className="text-xl font-extrabold tabular-nums" style={{ color: 'var(--text-bright)' }}>{svPctText(g.svPct)}</span>
-        {g.vsSeason != null && (
-          <span className="text-[11px] font-bold tabular-nums" style={{ ...MONO, color: tone(g.vsSeason) }}>{signed(g.vsSeason)} vs season</span>
-        )}
+        <span className="text-xl font-extrabold tabular-nums" style={{ color: tone(g.goalsSaved) }}>{goalsSavedText(g.goalsSaved)}</span>
+        <span className="text-[11px] tabular-nums" style={{ ...MONO, color: 'var(--text-muted)' }}>
+          {g.seasonGoalsSaved != null ? `season ${goalsSavedText(g.seasonGoalsSaved)}` : 'goals saved'}
+        </span>
       </span>
     </Link>
   );
@@ -51,18 +56,18 @@ export function GoalieHotBody({ view, updated }: { view: GoalieHotView; updated:
       <section data-section="goalies" className="flex flex-col gap-4">
         <SectionHeading
           as="h1" size="page"
-          kicker={`GOALIES · LAST ${RECENT_STARTS} STARTS · ${updated}`}
+          kicker={`GOALIE RANKING · LAST ${RECENT_STARTS} STARTS · ${updated}`}
           title="The hottest goalies in the NHL right now."
           sub={leader && leagueSvPct != null
-            ? `Every goalie by save % over his last ${RECENT_STARTS} starts. ${leader.name} leads at ${svPctText(leader.svPct)}; the league average this season is ${svPctText(leagueSvPct)} (the tick on each bar).`
-            : `Every goalie by save % over his last ${RECENT_STARTS} starts.`}
+            ? `Every goalie by goals saved over his last ${RECENT_STARTS} starts: goals kept out beyond what an average goalie (${svPctText(leagueSvPct)}) stops on the same shots. ${leader.name} leads with ${goalsSavedText(leader.goalsSaved)}. On each bar, the centre line is an average goalie.`
+            : `Every goalie by goals saved over his last ${RECENT_STARTS} starts.`}
           right={<SectionLink href="/hot">Hottest players</SectionLink>}
         />
         {!rows.length || leagueSvPct == null ? (
           <p className="rounded-xl border p-6 text-sm" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}>Not enough starts yet this season.</p>
         ) : (
           <div className="flex flex-col gap-2">
-            {rows.map(g => <GoalieRow key={g.playerId} g={g} league={leagueSvPct} />)}
+            {rows.map(g => <GoalieRow key={g.playerId} g={g} />)}
           </div>
         )}
       </section>

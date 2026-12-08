@@ -8,10 +8,10 @@ import { SITE_URL } from '@/lib/site';
 export const revalidate = 86400; // backstop: pages change on /api/revalidate (lib/cache-policy.ts)
 
 export const metadata: Metadata = {
-  title: { absolute: 'Hottest NHL Goalies Right Now — Save % Last 5 Starts | momentum.' },
-  description: "Which NHL goalie is hot right now? Every starting goalie ranked by save percentage over his last five starts, against his own season and the league average.",
+  title: { absolute: 'Hottest NHL Goalies Right Now — Goals Saved & Save %, Last 5 Starts | momentum.' },
+  description: "Which NHL goalie is hot right now? Every starting goalie ranked by goals saved over his last five starts: goals kept out beyond an average goalie, with save % and his season.",
   alternates: { canonical: `${SITE_URL}/hot/goalies` },
-  openGraph: { images: [SHARE_IMAGE], title: 'Hottest NHL Goalies Right Now — momentum.', description: 'NHL goalies ranked by save % over their last five starts.' },
+  openGraph: { images: [SHARE_IMAGE], title: 'Hottest NHL Goalies Right Now — momentum.', description: 'NHL goalies ranked by goals saved over their last five starts.' },
   twitter: { card: 'summary_large_image', title: 'Hottest NHL Goalies Right Now — momentum.', images: [SHARE_IMAGE.url] },
 };
 

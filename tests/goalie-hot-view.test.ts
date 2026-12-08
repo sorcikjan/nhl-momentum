@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goalieHotView, svPctText, type GoalieStatRow } from '@/lib/goalie-hot-view';
+import { goalieHotView, goalsSavedText, svPctText, type GoalieStatRow } from '@/lib/goalie-hot-view';
 
 const game = (playerId: number, date: string, sa: number, ga: number, o: Partial<GoalieStatRow> = {}): GoalieStatRow => ({
   playerId, goalieFullName: o.goalieFullName ?? `Goalie ${playerId}`, lastName: o.lastName ?? `${playerId}`,
@@ -12,7 +12,7 @@ const season = (playerId: number, saves: number, sa: number): GoalieStatRow => (
 });
 
 describe('goalieHotView', () => {
-  it('ranks by save % over the last five starts, against season and league', () => {
+  it('ranks by goals saved over the last five starts, against season and league', () => {
     const v = goalieHotView(
       [season(1, 900, 1000), season(2, 880, 1000)],
       [
@@ -30,6 +30,25 @@ describe('goalieHotView', () => {
     expect(top.vsLeague).toBe(77);
     expect(top.record).toBe('5–0–0');
     expect(top.gaa).toBeCloseTo(1);
+    // 145 saves on 150 shots, an average goalie (.890) makes 133.5.
+    expect(top.goalsSaved).toBeCloseTo(11.5);
+    // Season: 900 saves on 1,000 shots = +10 in 15 games, +3.3 per five.
+    expect(top.seasonGoalsSaved).toBeCloseTo(3.33, 1);
+  });
+
+  it('a busy goalie saves more goals than a quiet one at the same save %', () => {
+    const v = goalieHotView([season(1, 900, 1000), season(2, 880, 1000)], [
+      ...['2026-11-01', '2026-11-03', '2026-11-05'].map(d => game(1, d, 20, 1)),
+      ...['2026-11-02', '2026-11-04', '2026-11-06'].map(d => game(2, d, 40, 2)),
+    ]);
+    expect(v.rows[0].svPct).toBeCloseTo(v.rows[1].svPct);
+    expect(v.rows.map(r => r.playerId)).toEqual([2, 1]);
+  });
+
+  it('writes goals saved with a sign', () => {
+    expect(goalsSavedText(6.84)).toBe('+6.8');
+    expect(goalsSavedText(-1.25)).toBe('−1.3');
+    expect(goalsSavedText(0.01)).toBe('±0.0');
   });
 
   it('leaves out goalies with too few starts and relief appearances', () => {

@@ -1,6 +1,7 @@
 // The hottest NHL goalies (/hot/goalies): every goalie with enough recent
-// starts, by save % over his last five starts, next to his own season and the
-// league average, so the hot number sits beside the ones it beats.
+// starts, by goals saved against an average goalie over his last five starts
+// (the goalie ranking agreed 2026-12-08), next to the same number for his whole
+// season, so a hot run reads against his normal. Save % stays as support.
 // Built from the NHL stats API only (two reports, see fetchGoalieHot): no
 // database reads.
 // Bing showed people searching "hottest goalie right now" (Nov 2026).
@@ -25,12 +26,20 @@ export type GoalieHotRow = {
   vsSeason: number | null;
   // Last-5 save % minus the league average, in thousandths.
   vsLeague: number;
+  // Goals he kept out against a league-average goalie facing the same shots:
+  // last five starts, and his season scaled to five starts.
+  goalsSaved: number; seasonGoalsSaved: number | null;
 };
 export type GoalieHotView = { rows: GoalieHotRow[]; leagueSvPct: number | null };
 
 export const RECENT_STARTS = 5;
 // Fewer recent starts than this and the number is one hot night: left out.
 export const MIN_STARTS = 3;
+
+// Saves above what a league-average goalie would make on the same shots.
+export const goalsSaved = (saves: number, shots: number, league: number) => saves - shots * league;
+// +6.8 / −1.2, one decimal, a real minus sign.
+export const goalsSavedText = (v: number) => `${v > 0.05 ? '+' : v < -0.05 ? '−' : '±'}${Math.abs(v).toFixed(1)}`;
 
 const thousandths = (a: number, b: number) => Math.round((a - b) * 1000);
 
@@ -58,6 +67,7 @@ export function goalieHotView(season: GoalieStatRow[], games: GoalieStatRow[]): 
     const svPct = (sa - ga) / sa;
     const s = seasonBy.get(playerId);
     const seasonSvPct = s && s.shotsAgainst > 0 ? s.saves / s.shotsAgainst : null;
+    const seasonGames = s?.gamesStarted || s?.gamesPlayed || 0;
     const latest = starts[0];
     const first = latest.goalieFullName.endsWith(latest.lastName)
       ? latest.goalieFullName.slice(0, -latest.lastName.length).trim()
@@ -72,10 +82,12 @@ export function goalieHotView(season: GoalieStatRow[], games: GoalieStatRow[]): 
       seasonSvPct, seasonGames: s?.gamesPlayed ?? starts.length,
       vsSeason: seasonSvPct == null ? null : thousandths(svPct, seasonSvPct),
       vsLeague: thousandths(svPct, leagueSvPct),
+      goalsSaved: goalsSaved(sa - ga, sa, leagueSvPct),
+      seasonGoalsSaved: s && seasonGames > 0 ? (goalsSaved(s.saves, s.shotsAgainst, leagueSvPct) / seasonGames) * RECENT_STARTS : null,
     }];
   });
 
-  rows.sort((a, b) => b.svPct - a.svPct || b.starts - a.starts || a.name.localeCompare(b.name));
+  rows.sort((a, b) => b.goalsSaved - a.goalsSaved || b.svPct - a.svPct || b.starts - a.starts || a.name.localeCompare(b.name));
   rows.forEach((r, i) => { r.rank = i + 1; });
   return { rows, leagueSvPct };
 }
