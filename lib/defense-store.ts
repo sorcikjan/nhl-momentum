@@ -23,6 +23,11 @@ export async function saveView(view: DefenseView): Promise<void> {
 // For the page: null = nothing saved yet (before the first pipeline run);
 // 'unreachable' = the store failed or was slow (or local dev without Blobs).
 export async function readDefense(timeoutMs = 4_000): Promise<DefenseSaved | null | 'unreachable'> {
+  // Local dev has no Blobs: DEFENSE_DEV_FILE=<path to a DefenseSaved JSON> shows real data.
+  if (process.env.NODE_ENV !== 'production' && process.env.DEFENSE_DEV_FILE) {
+    const { readFile } = await import('node:fs/promises');
+    return JSON.parse(await readFile(process.env.DEFENSE_DEV_FILE, 'utf8')) as DefenseSaved;
+  }
   try {
     return await Promise.race([
       (strong().get(VIEW_KEY, { type: 'json' }) as Promise<DefenseSaved | null>).then(v => v ?? null),
