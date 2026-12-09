@@ -8,7 +8,7 @@ import { loadState, saveState, saveView } from '@/lib/defense-store';
 
 // The defensive ranking's pipeline step (lib/defense.ts). Adds every finished
 // regular-season game not yet in the state — newest first, up to `limit` per
-// call — then saves the state and the ranking to Blobs. No database.
+// call — then saves the state and the ranking (ops_state, lib/defense-store.ts).
 //   GET ?limit=40          add up to 40 games, save
 //   GET ?limit=0           rebuild the ranking from the saved state only
 // Returns { added, remaining }: the worker calls again while games remain

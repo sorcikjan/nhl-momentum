@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HotDefensePage() {
-  // Blobs only (written by the pipeline, lib/defense.ts): no database.
+  // One ops_state row written by the pipeline (lib/defense-store.ts).
   const read = await readDefense();
   // A failed or slow store read shows the "being built" note instead of a 500
   // (9 Dec 2026: the page threw on every render and was never cached). The
