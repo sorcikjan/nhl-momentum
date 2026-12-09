@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireIngestAuth } from '@/lib/ingest-auth';
 import { currentSeason } from '@/lib/nhl-api';
@@ -96,6 +97,9 @@ export async function GET(req: NextRequest) {
   } catch (e) {
     return NextResponse.json({ error: `not saved: ${e instanceof Error ? e.message : e}`, added, ms: Date.now() - t0 }, { status: 503 });
   }
+  // Just this one page (no database behind it), so a "being built" render
+  // cached while the store was slow is replaced right away.
+  if (view.rows.length) revalidatePath('/hot/defense');
   return NextResponse.json({
     added, fromHtml: html, remaining, games: Object.keys(st.games).length, ranked: view.rows.length, asOf: view.asOf,
     errors: errors.slice(0, 10), ms: Date.now() - t0,

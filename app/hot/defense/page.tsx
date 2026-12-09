@@ -18,13 +18,9 @@ export const metadata: Metadata = {
 export default async function HotDefensePage() {
   // Blobs only (written by the pipeline, lib/defense.ts): no database.
   const read = await readDefense();
-  // A failed store read in production throws, so the cache keeps the last good
-  // page instead of an empty one for a day. Nothing saved yet (before the first
-  // pipeline run) shows the "being built" note; the pipeline's revalidate
-  // replaces it.
-  if (read === 'unreachable' && process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build') {
-    throw new Error('hot/defense: Blobs unreachable');
-  }
+  // A failed or slow store read shows the "being built" note instead of a 500
+  // (9 Dec 2026: the page threw on every render and was never cached). The
+  // ingest revalidates this page after every save, so the note doesn't stay.
   const saved = read === 'unreachable' ? null : read;
   const updated = (saved ? new Date(saved.savedAt) : new Date()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }).toUpperCase();
   const list = (saved?.view.rows ?? []).slice(0, 50).map(r => ({ name: r.name, url: `${SITE_URL}${r.href}` }));

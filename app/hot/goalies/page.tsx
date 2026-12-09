@@ -17,7 +17,10 @@ export const metadata: Metadata = {
 
 export default async function HotGoaliesPage() {
   // NHL API only: no database guard needed.
-  const view = await fetchGoalieHot();
+  // One retry: right after a deploy no cached page exists to fall back on, so a
+  // single slow or rate-limited NHL answer would otherwise be a 500.
+  let view = await fetchGoalieHot();
+  if (!view.rows.length) view = await fetchGoalieHot();
   // An empty list means the NHL API failed: throwing keeps the last good page
   // in the cache instead of saving an empty one for a day.
   if (!view.rows.length && process.env.NEXT_PHASE !== 'phase-production-build') throw new Error('hot/goalies: NHL stats API returned no goalies');
