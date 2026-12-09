@@ -40,9 +40,9 @@ describe('HotBody', () => {
     expect(out).toContain('The hottest players in the NHL right now.');
   });
   it('rows say it in a sentence, with the season next to it', () => {
-    // Player2: 0.117 pts/min = a point every 9 min; season 0.06 = 17 min.
-    expect(out).toContain('A point every 9 min');
-    expect(out).toContain('Season: every 17 min · 3G 4A');
+    // Player2: 0.117 pts/min = a point every 8.5 min; season 0.06 = 16.7 min.
+    expect(out).toContain('A point every 8.5 min');
+    expect(out).toContain('Season: every 16.7 min · 3G 4A');
     expect(out).toContain('aria-label="2nd in attack"');
   });
   it('the long tail is in the HTML, behind a click', () => {

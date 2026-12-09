@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Headshot, TeamChip } from '@/components/ds';
-import { heatColor, heatMinText } from '@/lib/heat';
+import { HeatRank } from '@/components/ranking/RankBadge';
 import { gameView } from '@/lib/game-state';
 import { shortNames, type CardPlayer, type CardSide, type GameCardData } from '@/lib/game-card';
 
@@ -88,7 +88,7 @@ export function PlayerRows({ team, players, link = false }: { team: string; play
               <span className="truncate text-[12px] font-medium" style={{ color: 'var(--text)' }}>{shown[i]}</span>
               {p.stat && <span className="shrink-0 text-[10px]" style={{ ...MONO, color: 'var(--text-muted)' }}>{p.stat}</span>}
             </span>
-            {p.heat != null && <span className="text-[11px] font-bold" style={{ ...MONO, color: heatColor(p.heat) }} title="Minutes on ice per point, last 5 games">{heatMinText(p.heat)}</span>}
+            <HeatRank rank={p.rank} heat={p.heat} size={22} />
           </>
         );
         return (

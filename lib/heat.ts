@@ -22,22 +22,24 @@ export function minutesPerPoint(ppm: number | null | undefined): number | null {
   return ppm != null && ppm > 0 ? 1 / ppm : null;
 }
 
-// "12 min" (or "12" with unit ''); "—" without a point.
-export function minText(ppm: number | null | undefined, unit = ' min'): string {
+// "8.4 min" (or "8.4" with unit ''); "—" without a point. One decimal (agreed
+// 2026-12-09): the top of the league sits between 8 and 11 minutes.
+export function minText(ppm: number | null | undefined, unit = ' min', digits = 1): string {
   const m = minutesPerPoint(ppm);
   if (m == null) return '—';
-  return `${m >= 99.5 ? '99+' : Math.round(m)}${unit}`;
+  return `${m >= 99.5 ? '99+' : m.toFixed(digits)}${unit}`;
 }
 
-// The same from a Heat number, where the exact ppm isn't at hand.
+// The same from a Heat number, where the exact ppm isn't at hand: whole
+// minutes, because Heat is rounded and a decimal would be made up.
 export const heatMinText = (heat: number | null | undefined, unit = ' min') =>
-  heat == null ? '—' : minText(heat > 0 ? heatToPpm(heat) : 0, unit);
+  heat == null ? '—' : minText(heat > 0 ? heatToPpm(heat) : 0, unit, 0);
 
 // Full phrase for sentences: "a point every 12 min" / "no points".
-export function pointEvery(ppm: number | null | undefined): string {
-  return minutesPerPoint(ppm) == null ? 'no points' : `a point every ${minText(ppm)}`;
+export function pointEvery(ppm: number | null | undefined, digits = 1): string {
+  return minutesPerPoint(ppm) == null ? 'no points' : `a point every ${minText(ppm, ' min', digits)}`;
 }
-export const heatPointEvery = (heat: number | null | undefined) => pointEvery(heat ? heatToPpm(heat) : 0);
+export const heatPointEvery = (heat: number | null | undefined) => pointEvery(heat ? heatToPpm(heat) : 0, 0);
 
 // Canonical Heat color scale — per the design brief, this is not decorative,
 // it IS the metric. Every number, bar, tile, and stripe that represents a

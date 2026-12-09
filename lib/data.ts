@@ -242,8 +242,12 @@ async function buildRankings() {
   let momentumLeaderSkaters: typeof heatOrder = [];
   // Each team's hottest skater ("who's hot on my team").
   let hottestByTeam: typeof heatOrder = [];
+  // player id → place in Heat, top 100 (the rank badges stop at 100).
+  let heatRankByPlayer: Record<number, number> = {};
   const rankHeat = (order: typeof heatOrder) => {
     momentumLeaderSkaters = order.slice(0, 50);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    heatRankByPlayer = Object.fromEntries(order.slice(0, 100).map((r: any, i) => [r.player_id as number, i + 1]));
     hottestByTeam = [...new Map(order.filter((r: any) => r.players?.teams?.abbrev)
       .map((r: any) => [r.players.teams.abbrev as string, r] as const).reverse()).values()]
       .sort((a: any, b: any) => (b.momentum_ppm ?? 0) - (a.momentum_ppm ?? 0));
@@ -376,6 +380,7 @@ async function buildRankings() {
       .map((r: any) => [r.players.teams.abbrev, { id: r.players.teams.id as number, name: r.players.teams.name as string }])) as Record<string, { id: number; name: string }>,
     breakoutWatch,
     coolingWatch,
+    heatRankByPlayer,
     // Every active skater's Heat, for numbers shown next to official stats.
     heatByPlayer: Object.fromEntries(latest
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1129,9 +1134,9 @@ export async function fetchGameShareCard(id: number): Promise<GameCardData | nul
   return {
     id, href: '', state: g.game_state ?? 'FUT', startTimeUTC: g.start_time_utc ?? null,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    away: { abbrev: away, name: (g.away_team as any)?.name ?? away, score: g.away_score, pct: homePct == null ? null : 100 - homePct, players: cardPlayers(keys.get(`${id}-false`), photos, st, rankings?.heatByPlayer) },
+    away: { abbrev: away, name: (g.away_team as any)?.name ?? away, score: g.away_score, pct: homePct == null ? null : 100 - homePct, players: cardPlayers(keys.get(`${id}-false`), photos, st, rankings?.heatByPlayer, rankings?.heatRankByPlayer) },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    home: { abbrev: home, name: (g.home_team as any)?.name ?? home, score: g.home_score, pct: homePct, players: cardPlayers(keys.get(`${id}-true`), photos, st, rankings?.heatByPlayer) },
+    home: { abbrev: home, name: (g.home_team as any)?.name ?? home, score: g.home_score, pct: homePct, players: cardPlayers(keys.get(`${id}-true`), photos, st, rankings?.heatByPlayer, rankings?.heatRankByPlayer) },
     pick: homePct == null ? null : homePct >= 50 ? { abbrev: home, pct: homePct } : { abbrev: away, pct: 100 - homePct },
     pickResult: !final || outcome == null ? null : outcome ? 'hit' : 'miss',
   };

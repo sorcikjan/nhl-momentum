@@ -8,9 +8,9 @@ describe('Heat shown as minutes per point', () => {
     expect(minutesPerPoint(null)).toBeNull();
   });
 
-  it('writes whole minutes, a dash without points, 99+ for the very slow', () => {
-    expect(minText(1 / 12.4)).toBe('12 min');
-    expect(minText(1 / 12.4, '')).toBe('12');
+  it('writes minutes to one decimal, a dash without points, 99+ for the very slow', () => {
+    expect(minText(1 / 12.4)).toBe('12.4 min');
+    expect(minText(1 / 12.4, '')).toBe('12.4');
     expect(minText(0)).toBe('—');
     expect(minText(1 / 140)).toBe('99+ min');
   });
@@ -28,7 +28,7 @@ describe('Heat shown as minutes per point', () => {
   });
 
   it('reads as a phrase', () => {
-    expect(pointEvery(1 / 18)).toBe('a point every 18 min');
+    expect(pointEvery(1 / 18)).toBe('a point every 18.0 min');
     expect(pointEvery(0)).toBe('no points');
     expect(heatPointEvery(50)).toBe('a point every 17 min');
   });

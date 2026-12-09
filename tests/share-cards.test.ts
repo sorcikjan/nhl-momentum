@@ -18,7 +18,7 @@ const d: ShareData = {
 describe('share posts', () => {
   it('Heat top 5 for Reddit: the list in the post, the link only in the comment', () => {
     const [reddit, social] = sharePosts('heat', d);
-    expect(reddit.body).toContain('1. David Pastrnak (BOS) — a point every 8 min · 5G 4A in his last 5');
+    expect(reddit.body).toContain('1. David Pastrnak (BOS) — a point every 8.3 min · 5G 4A in his last 5');
     expect(reddit.body).toContain('5. Leon Draisaitl (BOS) — a point every 10 min · 3G 4A');
     expect(reddit.body).not.toContain('http');
     expect(reddit.comment).toContain(shareLink('/hot', 'reddit'));
@@ -48,7 +48,7 @@ describe('bluesky post', () => {
     expect(p.text).toContain('Hottest in the NHL right now');
     expect(p.text).toContain('utm_source=bluesky');
     expect(p.text.endsWith('#NHL #hockey')).toBe(true);
-    expect(p.alt).toContain('#1 David Pastrnak (BOS) a point every 8 min, 5G 4A in 5 games');
+    expect(p.alt).toContain('#1 David Pastrnak (BOS) a point every 8.3 min, 5G 4A in 5 games');
     expect(p.alt).toContain('Jack Eichel (BOS) a point every 9 min, 3G 4A');
     expect([...p.text].length).toBeLessThanOrEqual(300);
   });

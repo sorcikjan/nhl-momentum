@@ -1,3 +1,4 @@
+import { heatMinText } from '@/lib/heat';
 import { RANK_KINDS, badgeTier, ordinal, type RankKind } from '@/lib/ranking-board';
 
 // The ranking's icon: flame = attack, shield = defense, mask = goalies.
@@ -31,6 +32,18 @@ export function RankBadge({ kind, rank, size = 52 }: { kind: RankKind; rank: num
       }}
     >
       {rank}
+    </span>
+  );
+}
+
+// A skater's place in Heat next to his name (game cards, key players): the
+// small ring of the Heat ranking; past 100th, only his minutes per point, quiet.
+export function HeatRank({ rank, heat, size = 24 }: { rank?: number | null; heat: number | null; size?: number }) {
+  if (rank) return <span title={`${ordinal(rank)} in Heat (last 5 games)`} className="inline-flex shrink-0"><RankBadge kind="attack" rank={rank} size={size} /></span>;
+  if (heat == null) return null;
+  return (
+    <span className="shrink-0 text-[11px]" style={{ fontFamily: 'var(--font-geist-mono), ui-monospace, monospace', color: 'var(--text-muted)' }} title="Minutes on ice per point, last 5 games">
+      {heatMinText(heat)}
     </span>
   );
 }

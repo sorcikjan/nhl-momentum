@@ -11,8 +11,8 @@ describe('cardPlayers', () => {
   it('fills photos and keeps the Heat order', () => {
     const r = cardPlayers([kp(1, 'Matvei Michkov', 59, 'PHI'), kp(2, 'Trevor Zegras', 45, 'PHI')], new Map([[1, 'm.png']]), null);
     expect(r).toEqual([
-      { playerId: 1, name: 'Matvei Michkov', href: '/players/1/x', photo: 'm.png', heat: 59, stat: null },
-      { playerId: 2, name: 'Trevor Zegras', href: '/players/2/x', photo: null, heat: 45, stat: null },
+      { playerId: 1, name: 'Matvei Michkov', href: '/players/1/x', photo: 'm.png', heat: 59, rank: null, stat: null },
+      { playerId: 2, name: 'Trevor Zegras', href: '/players/2/x', photo: null, heat: 45, rank: null, stat: null },
     ]);
   });
   it('shows three, even when given a deeper pool', () => {
@@ -44,7 +44,7 @@ const side = (abbrev: string, name: string, extra: Partial<GameCardData['home']>
   abbrev, name, score: null, pct: null,
   players: [
     { playerId: abbrev.length * 10 + 1, name: 'Matvei Michkov', href: '/p/1', photo: 'https://x/1.png', heat: 59, stat: null },
-    { playerId: abbrev.length * 10 + 2, name: 'Trevor Zegras', href: '/p/2', photo: null, heat: 45, stat: null },
+    { playerId: abbrev.length * 10 + 2, name: 'Trevor Zegras', href: '/p/2', photo: null, heat: 45, rank: null, stat: null },
     { playerId: abbrev.length * 10 + 3, name: 'Travis Konecny', href: '/p/3', photo: null, heat: 30, stat: null },
   ],
   ...extra,

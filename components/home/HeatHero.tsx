@@ -1,8 +1,10 @@
 import Link from 'next/link';
-import { Headshot, HeatDial, PlayerList, SectionHeading, SectionLink, TeamChip } from '@/components/ds';
+import { Headshot, PlayerList, SectionHeading, SectionLink, TeamChip } from '@/components/ds';
 import type { HeatLeader } from '@/lib/home';
 import type { PlayerRowData } from '@/lib/player-row';
 import { minText, pointEvery } from '@/lib/heat';
+import { RANK_KINDS } from '@/lib/ranking-board';
+import { RankBadge, RankIcon } from '@/components/ranking/RankBadge';
 import { teamColor } from '@/lib/team-colors';
 import { MONO, timeET } from './format';
 
@@ -15,8 +17,8 @@ function Chip({ children, accent = false }: { children: React.ReactNode; accent?
 }
 
 export function LeaderCard({ p }: { p: HeatLeader }) {
-  // Context for the number: his own season, in the same unit.
-  const season = p.seasonPpm ? `season: a point every ${minText(p.seasonPpm)}` : null;
+  // The value with its context: his own season, in the same unit.
+  const season = p.seasonPpm ? ` · season ${minText(p.seasonPpm)}` : '';
   return (
     <Link
       href={p.href}
@@ -31,10 +33,16 @@ export function LeaderCard({ p }: { p: HeatLeader }) {
         <div className="font-extrabold leading-none" style={{ fontSize: 'clamp(34px, 5vw, 52px)', letterSpacing: '-0.036em', color: 'var(--text-bright)' }}>
           {p.first} <span style={{ color: 'var(--heat)' }}>{p.last}</span>
         </div>
-        <div className="mt-2 text-[13px]" style={{ color: 'var(--text)' }}>{[p.pos, p.teamName, season].filter(Boolean).join(' · ')}</div>
+        <div className="mt-2 text-[13px]" style={{ color: 'var(--text)' }}>{[p.pos, p.teamName].filter(Boolean).join(' · ')}</div>
       </div>
       <div className="flex flex-wrap items-center gap-5 lg:gap-6">
-        <HeatDial heat={p.heat} ppm={p.ppm ?? undefined} size={112} />
+        {/* His place, not his value (agreed 2026-12-09): the /hot leader's badge. */}
+        <span className="relative shrink-0" style={{ width: 104, height: 96 }}>
+          <RankBadge kind="attack" rank={1} size={96} />
+          <span className="absolute flex items-center justify-center rounded-full" style={{ right: -2, bottom: -2, width: 34, height: 34, background: RANK_KINDS.attack.color, border: '3px solid var(--bg-card)' }}>
+            <RankIcon kind="attack" size={17} color="#0a0b0f" stroke={2.4} />
+          </span>
+        </span>
         <div className="flex flex-1 flex-col gap-2.5" style={{ minWidth: 200 }}>
           <div className="text-[10px] font-bold" style={{ ...MONO, color: 'var(--text-muted)', letterSpacing: 1.4 }}>LAST {p.games} GAMES</div>
           <div className="flex flex-wrap gap-2">
@@ -42,6 +50,9 @@ export function LeaderCard({ p }: { p: HeatLeader }) {
             <Chip>{p.assists} A</Chip>
             <Chip accent>{p.goals + p.assists} PTS</Chip>
           </div>
+          <span className="text-[13px]" style={{ color: 'var(--text)' }}>
+            <b style={{ color: 'var(--text-bright)' }}>{pointEvery(p.ppm)}</b>{season}
+          </span>
           {p.tonight && (
             <span className="text-[13px] font-bold" style={{ color: 'var(--heat)' }}>
               Tonight vs {p.tonight.opponent}{p.tonight.time ? `, ${timeET(p.tonight.time)}` : ''} →

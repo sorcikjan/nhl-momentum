@@ -3,7 +3,9 @@
 // game has been played.
 import type { KeyPlayer } from '@/lib/key-players';
 
-export type CardPlayer = { playerId: number; name: string; href: string; photo: string | null; heat: number | null; stat: string | null };
+export type CardPlayer = { playerId: number; name: string; href: string; photo: string | null; heat: number | null; stat: string | null;
+  // Place in Heat (top 100), when the rankings are at hand: shown instead of the value.
+  rank?: number | null };
 // `teamHeat`: the team's Heat (lib/team-heat), when the rankings have it.
 export type CardSide = { abbrev: string; name: string; score: number | null; pct: number | null; players: CardPlayer[]; teamHeat?: number | null };
 export type GameCardData = {
@@ -61,6 +63,7 @@ export function cardPlayers(
   photos: Map<number, string>,
   stats: Map<number, { goals: number; assists: number }> | null,
   heatNow?: Record<number, number>,
+  rankNow?: Record<number, number>,
 ): CardPlayer[] {
   return (keys ?? [])
     .filter(k => !stats || stats.has(k.playerId))
@@ -68,6 +71,6 @@ export function cardPlayers(
     .map(k => {
       const s = stats?.get(k.playerId);
       const line = s ? [s.goals ? `${s.goals}G` : '', s.assists ? `${s.assists}A` : ''].filter(Boolean).join(' ') || '–' : null;
-      return { playerId: k.playerId, name: k.name, href: k.href, photo: k.photo ?? photos.get(k.playerId) ?? null, heat: heatNow?.[k.playerId] ?? k.heat, stat: line };
+      return { playerId: k.playerId, name: k.name, href: k.href, photo: k.photo ?? photos.get(k.playerId) ?? null, heat: heatNow?.[k.playerId] ?? k.heat, rank: rankNow?.[k.playerId] ?? null, stat: line };
     });
 }

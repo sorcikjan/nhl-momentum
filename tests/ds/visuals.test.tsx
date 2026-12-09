@@ -21,7 +21,7 @@ describe('HeatPill / HeatDial', () => {
     expect(html(<HeatDial heat={0} />)).toMatch(/>—</);
   });
   it('shows minutes per point, exact when given ppm', () => {
-    expect(html(<HeatDial heat={100} ppm={1 / 6} />)).toMatch(/>6</);
+    expect(html(<HeatDial heat={100} ppm={1 / 6} />)).toMatch(/>6.0</);
     expect(html(<HeatDial heat={50} />)).toMatch(/>17</);
   });
 });
