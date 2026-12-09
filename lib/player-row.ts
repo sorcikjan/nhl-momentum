@@ -3,6 +3,7 @@
 // mark · photo · name / team · pos · last-5 line · chip · number.
 import { heatMinText, minText, ppmToHeat } from '@/lib/heat';
 import { playerUrl } from '@/lib/urls';
+import { goalsSavedText, type GoalieHotRow } from '@/lib/goalie-hot-view';
 
 export type RowTone = 'rise' | 'cold' | 'muted';
 export type PlayerRowData = {
@@ -21,6 +22,8 @@ export type PlayerRowData = {
   league?: string | null;
   // His season in the same unit as value ("21 min"), for the ranking boards.
   seasonValue?: string | null;
+  // Points in the last five games (skaters).
+  points?: number;
 };
 
 const POS: Record<string, string> = { C: 'C', L: 'LW', R: 'RW', D: 'D', G: 'G' };
@@ -64,6 +67,7 @@ export function skaterRow(s: any, mark: string, kind: 'rank' | 'up' | 'cool'): P
     value: minText(s.momentum_ppm),
     valueHeat: heat, valueSub: PER_POINT,
     seasonValue: Number(s.season_ppm ?? 0) > 0 ? minText(s.season_ppm) : null,
+    points: (s.momentum_goals ?? 0) + (s.momentum_assists ?? 0),
   };
 }
 
@@ -81,6 +85,19 @@ export function goalieRow(g: any, rank: number): PlayerRowData {
     chip: g.avgGAA != null ? { text: `${Number(g.avgGAA).toFixed(2)} GAA`, tone: 'muted' } : null,
     value: Number(g.avgSavePct ?? 0).toFixed(3).replace(/^0/, ''),
     valueHeat: null,
+  };
+}
+
+// /hot/goalies row (fetchGoalieHot): ranked by goals saved against an average
+// goalie, the same order as the goalie ranking page.
+export function goalieHotRow(g: GoalieHotRow): PlayerRowData {
+  return {
+    playerId: g.playerId, href: g.href, name: g.name,
+    photo: `https://assets.nhle.com/mugs/nhl/latest/${g.playerId}.png`,
+    team: g.team, mark: String(g.rank), markTone: null, pos: 'G',
+    l5: `L${g.starts} ${g.record}`,
+    chip: null,
+    value: goalsSavedText(g.goalsSaved), valueHeat: null, valueSub: 'goals saved',
   };
 }
 

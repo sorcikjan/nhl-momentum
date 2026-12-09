@@ -1,13 +1,14 @@
 // Homepage data (regular season) — shapes the existing fetchers into what the
 // design's sections show (docs/design/redesign-2026/homepage-final.js).
 import { readWhatChanged } from './what-changed-store';
+import { fetchGoalieHot } from './goalie-hot-data';
 import type { Story } from './what-changed';
 import {
-  fetchGameStoriesByDate, fetchGamesRange, fetchGoalieRankings, fetchNewcomerWatch, fetchRankings,
+  fetchGameStoriesByDate, fetchGamesRange, fetchNewcomerWatch, fetchRankings,
   fetchPlayerPhotos, fetchPregameKeyPlayers, fetchRecentCompletedGames, fetchRecentRecaps, fetchStatLines,
 } from '@/lib/data';
 import { cardPlayers, markGameOfTheNight, withTeamHeat, type GameCardData } from '@/lib/game-card';
-import { goalieRow, pacePct, posLabel, rookieRow, skaterRow, type PlayerRowData } from '@/lib/player-row';
+import { goalieHotRow, pacePct, posLabel, rookieRow, skaterRow, type PlayerRowData } from '@/lib/player-row';
 import { calcWatchability } from '@/lib/watchability';
 import { gameView } from '@/lib/game-state';
 import { ppmToHeat } from '@/lib/heat';
@@ -110,7 +111,7 @@ export async function fetchHomeData(today: string): Promise<HomeData> {
     safe(fetchGamesRange([today]), emptyRange),
     safe(fetchRecentCompletedGames(4, 20), { games: [], predMap: new Map() }),
     safe(fetchRankings(), null),
-    safe(fetchGoalieRankings(), []),
+    safe(fetchGoalieHot().then(v => v.rows), []),
     safe(fetchNewcomerWatch(), []),
     safe(fetchRecentRecaps(1), []),
     readWhatChanged(),
@@ -208,7 +209,7 @@ export async function fetchHomeData(today: string): Promise<HomeData> {
   return {
     today, tonight, nextGameDate, resultsDate, results, night, gameStories, moments,
     leader, leaders, heatingUp, coolingOff,
-    goalies: goalies.slice(0, 10).map((g, i) => goalieRow(g, i + 1)),
+    goalies: goalies.slice(0, 10).map(goalieHotRow),
     rookies: rookies.slice(0, 10).map((r, i) => rookieRow(r, i + 1)),
     standings, statLeaders: [...skaterBoards, ...goalieBoards],
     changed,

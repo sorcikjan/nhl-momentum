@@ -94,10 +94,10 @@ describe('GameCard', () => {
     expect(out).toContain('★ GAME OF THE NIGHT');
     expect(renderToStaticMarkup(<GameCard g={{ ...upcoming, watchability: 74 }} />)).not.toContain('GAME OF THE NIGHT');
   });
-  it('shows each team\'s Heat under its name when known', () => {
+  it('shows no team-level minutes per point (a team has no such number)', () => {
     const g: GameCardData = { ...upcoming, away: { ...upcoming.away, teamHeat: 79 }, home: { ...upcoming.home, teamHeat: null } };
     const out = renderToStaticMarkup(<GameCard g={g} />);
-    expect(out.match(/\d+ min a point/g)).toEqual(['11 min a point']); // Team Heat 79
+    expect(out).not.toMatch(/min a point/);
   });
   it('recap link without nesting links', () => {
     const fin = renderToStaticMarkup(<GameCard g={{ ...upcoming, state: 'OFF', recapHref: '/recaps/x/y' }} />);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goalieRow, pacePct, record, rookieRow, skaterRow } from '@/lib/player-row';
+import { goalieHotRow, goalieRow, pacePct, record, rookieRow, skaterRow } from '@/lib/player-row';
 import { teamHeatByTeam } from '@/lib/team-heat';
 
 const sk = (over: Record<string, unknown> = {}) => ({
@@ -43,5 +43,9 @@ describe('teamHeatByTeam', () => {
   it('averages the five hottest skaters per team', () => {
     const rows = [100, 100, 71, 67, 60, 10].map(heat => ({ team: 'FLA', heat })).concat([{ team: 'PIT', heat: 34 }, { team: '', heat: 99 }]);
     expect(teamHeatByTeam(rows)).toEqual({ FLA: 80, PIT: 34 });
+  });
+  it('goalie hot row: goals saved, the /hot/goalies order', () => {
+    const r = goalieHotRow({ rank: 2, playerId: 9, name: 'Jake Oettinger', team: 'DAL', href: '/players/9/jake-oettinger', starts: 5, svPct: 0.94, gaa: 1.8, record: '4–1–0', seasonSvPct: 0.91, seasonGames: 20, vsSeason: 30, vsLeague: 35, goalsSaved: 6.8, seasonGoalsSaved: 1 });
+    expect([r.mark, r.value, r.valueSub, r.l5, r.chip]).toEqual(['2', '+6.8', 'goals saved', 'L5 4–1–0', null]);
   });
 });

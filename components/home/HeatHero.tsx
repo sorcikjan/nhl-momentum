@@ -53,6 +53,18 @@ export function LeaderCard({ p }: { p: HeatLeader }) {
   );
 }
 
+// One number per row (9 Dec 2026: rows showed "+141%" next to "8 min" and
+// nobody could tell which mattered). Rising and falling rows compare him with
+// his own season in the same unit; no points in five games says just that,
+// instead of "—" and "−100%". The row data stays as is: share cards use it.
+const one = (r: PlayerRowData): PlayerRowData => ({ ...r, chip: null });
+const vsSeason = (r: PlayerRowData): PlayerRowData => ({
+  ...r, chip: null, l5: r.l5.split(' · ')[0],
+  ...(r.points === 0
+    ? { value: '0 pts', valueSub: `season ${r.seasonValue ?? '—'}`, valueHeat: null }
+    : { valueSub: r.seasonValue ? `season ${r.seasonValue}` : r.valueSub }),
+});
+
 // The USP: who's hot, what they did, and who is rising or falling. Every list
 // is the same PlayerRow.
 export function HeatHero({ leader, leaders, heatingUp, coolingOff }: {
@@ -72,17 +84,17 @@ export function HeatHero({ leader, leaders, heatingUp, coolingOff }: {
         />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.25fr_1fr] lg:gap-6">
           <LeaderCard p={leader} />
-          <PlayerList rows={leaders} />
+          <PlayerList rows={leaders.map(one)} />
         </div>
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div>
-          <SectionHeading as="h3" kicker="BREAKING OUT · L5 VS SEASON PACE" title="Heating up." sub="Furthest above their own season pace." right={<SectionLink href="/hot">See all</SectionLink>} />
-          <PlayerList rows={heatingUp} />
+          <SectionHeading as="h3" kicker="BREAKING OUT · L5 VS SEASON PACE" title="Heating up." sub="Scoring far more often than their own season." right={<SectionLink href="/hot">See all</SectionLink>} />
+          <PlayerList rows={heatingUp.map(vsSeason)} />
         </div>
         <div>
-          <SectionHeading as="h3" kicker="COOLING OFF · L5 VS SEASON PACE" title="Going cold." sub="Furthest below their own season pace." right={<SectionLink href="/hot">See all</SectionLink>} />
-          <PlayerList rows={coolingOff} />
+          <SectionHeading as="h3" kicker="COOLING OFF · L5 VS SEASON PACE" title="Going cold." sub="Scoring far less often than their own season." right={<SectionLink href="/hot">See all</SectionLink>} />
+          <PlayerList rows={coolingOff.map(vsSeason)} />
         </div>
       </div>
     </section>

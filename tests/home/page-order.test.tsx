@@ -35,7 +35,7 @@ const base: HomeData = {
   },
   leaders: [row(2, 'Mark Stone', '79')],
   heatingUp: [row(3, 'Matvei Michkov', '66', { mark: '↑', markTone: 'rise', chip: { text: '+80%', tone: 'rise' } })],
-  coolingOff: [row(4, 'Jaden Schwartz', '0', { mark: '↓', markTone: 'cold', l5: 'L5 0G 0A · season 36' })],
+  coolingOff: [row(4, 'Jaden Schwartz', '0', { mark: '↓', markTone: 'cold', l5: 'L5 0G 0A · season 36', points: 0, seasonValue: '36 min' })],
   goalies: [row(5, 'Jake Oettinger', '.946', { valueHeat: null, pos: 'G', l5: 'L5 3–1–1', chip: { text: '1.20 GAA', tone: 'muted' } })],
   rookies: [row(6, 'Stephen Halliday', '48')],
   standings: [
@@ -80,11 +80,10 @@ describe('homepage', () => {
     expect(out).not.toContain('pick accuracy');
   });
 
-  it('names the game of the night and puts the team Heat on the cards', () => {
+  it('names the game of the night', () => {
     const out = html(base);
     expect(out).toContain('★ Game of the night:');
     expect(out).toContain('Carolina at Edmonton');
-    expect(out).toContain('14 min a point'); // Team Heat 60
     expect(out).not.toContain('WATCHABILITY');
   });
 
@@ -92,7 +91,9 @@ describe('homepage', () => {
     const out = html(base);
     for (const n of ['Mark Stone', 'Matvei Michkov', 'Jaden Schwartz', 'Jake Oettinger', 'Stephen Halliday']) expect(out).toContain(n);
     expect(out.match(/L5 /g)!.length).toBeGreaterThanOrEqual(5);
-    expect(out).toContain('L5 0G 0A · season 36');
+    expect(out).toContain('L5 0G 0A');
+    expect(out).toContain('0 pts');
+    expect(out).toContain('season 36 min');
     expect(out).toContain('.946');
   });
 

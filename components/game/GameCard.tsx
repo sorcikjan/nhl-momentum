@@ -34,9 +34,6 @@ function TeamHead({ s, g, other }: { s: CardSide; g: GameCardData; other: CardSi
       <TeamChip abbrev={s.abbrev} size={34} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-[15px] lg:text-base" style={{ fontWeight: lit ? 800 : 600, color: lit ? 'var(--text-bright)' : 'var(--text-muted)' }}>{s.name}</span>
-        {s.teamHeat != null && (
-          <span className="text-[10px] font-bold" style={{ ...MONO, letterSpacing: 0.8, color: heatColor(s.teamHeat) }} title="Team Heat: its five hottest skaters, minutes on ice per point">{`${heatMinText(s.teamHeat)} a point`}</span>
-        )}
       </span>
       {scored && <span className="text-[28px] font-extrabold leading-none" style={{ ...MONO, color: lit ? 'var(--text-bright)' : 'var(--text-muted)' }}>{s.score}</span>}
     </div>
