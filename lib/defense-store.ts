@@ -10,14 +10,26 @@ export type DefenseSaved = { savedAt: string; view: DefenseView };
 
 const strong = () => getStore({ name: DEFENSE_STORE, consistency: 'strong' });
 
+// Blobs can hang for minutes (8 Dec 2026: every call timed out and the ingest
+// route never answered). Every call here gives up instead.
+function within<T>(op: Promise<T>, ms: number, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    op,
+    new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`Blobs ${what} took over ${ms / 1000} s`)), ms); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+// Throws when the store can't be read: the caller must not start from an empty
+// state and overwrite the season.
 export async function loadState(season: string): Promise<DefenseState | null> {
-  return (await strong().get(stateKey(season), { type: 'json' })) as DefenseState | null;
+  return (await within(strong().get(stateKey(season), { type: 'json' }), 20_000, 'read')) as DefenseState | null;
 }
 export async function saveState(st: DefenseState): Promise<void> {
-  await strong().setJSON(stateKey(st.season), st);
+  await within(strong().setJSON(stateKey(st.season), st), 30_000, 'write');
 }
 export async function saveView(view: DefenseView): Promise<void> {
-  await strong().setJSON(VIEW_KEY, { savedAt: new Date().toISOString(), view } satisfies DefenseSaved);
+  await within(strong().setJSON(VIEW_KEY, { savedAt: new Date().toISOString(), view } satisfies DefenseSaved), 30_000, 'write');
 }
 
 // For the page: null = nothing saved yet (before the first pipeline run);

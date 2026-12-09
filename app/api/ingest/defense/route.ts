@@ -51,7 +51,14 @@ export async function GET(req: NextRequest) {
   const season = currentSeason();
   const limit = Math.max(0, Math.min(80, Number(req.nextUrl.searchParams.get('limit') ?? 40)));
 
-  const st = (await loadState(season)) ?? emptyState(season);
+  let saved: Awaited<ReturnType<typeof loadState>>;
+  try {
+    saved = await loadState(season);
+  } catch (e) {
+    // Never start over from an empty state because the store was slow.
+    return NextResponse.json({ error: `state unreadable: ${e instanceof Error ? e.message : e}`, ms: Date.now() - t0 }, { status: 503 });
+  }
+  const st = saved ?? emptyState(season);
   let added = 0, remaining = 0, html = 0;
   const errors: string[] = [];
 
@@ -80,11 +87,15 @@ export async function GET(req: NextRequest) {
       }
     }
     remaining = todo.length - added;
-    if (added) await saveState(st);
   }
 
   const view = defenseView(st);
-  if (view.rows.length) await saveView(view);
+  try {
+    if (added) await saveState(st);
+    if (view.rows.length) await saveView(view);
+  } catch (e) {
+    return NextResponse.json({ error: `not saved: ${e instanceof Error ? e.message : e}`, added, ms: Date.now() - t0 }, { status: 503 });
+  }
   return NextResponse.json({
     added, fromHtml: html, remaining, games: Object.keys(st.games).length, ranked: view.rows.length, asOf: view.asOf,
     errors: errors.slice(0, 10), ms: Date.now() - t0,
