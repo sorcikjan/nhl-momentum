@@ -1,6 +1,8 @@
 import Link from 'next/link';
-import { Headshot, TeamChip } from '@/components/ds';
-import { HeatRank } from '@/components/ranking/RankBadge';
+import { TeamChip } from '@/components/ds';
+import { RankRing } from '@/components/ranking/RankRing';
+import { heatMinText } from '@/lib/heat';
+import { shownRanks } from '@/lib/ranks';
 import { gameView } from '@/lib/game-state';
 import { shortNames, type CardPlayer, type CardSide, type GameCardData } from '@/lib/game-card';
 
@@ -72,30 +74,33 @@ function Prediction({ g }: { g: GameCardData }) {
   );
 }
 
-// Key-player rows: photo, last name, what they did (or why to watch), Heat.
+// Key-player rows: photo in the rings of his rankings, last name, what he did
+// (or why to watch). Outside every top 100: no ring, his minutes per point, quiet.
 // Shared by the game cards and the game page. `link` makes each row a player
 // link (not inside a card, which is itself one link).
 export function PlayerRows({ team, players, link = false }: { team: string; players: CardPlayer[]; link?: boolean }) {
   if (!players.length) return <p className="py-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>Lineup pending</p>;
   const shown = shortNames(players.map(p => p.name));
   return (
-    <ul className="flex flex-col gap-1">
+    <ul className="flex flex-col gap-2">
       {players.map((p, i) => {
         const row = (
           <>
-            <Headshot src={p.photo} name={p.name} team={team} size={20} />
+            <RankRing src={p.photo} name={p.name} team={team} size={30} ranks={p.ranks} />
             <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
               <span className="truncate text-[12px] font-medium" style={{ color: 'var(--text)' }}>{shown[i]}</span>
               {p.stat && <span className="shrink-0 text-[10px]" style={{ ...MONO, color: 'var(--text-muted)' }}>{p.stat}</span>}
             </span>
-            <HeatRank rank={p.rank} heat={p.heat} size={22} />
+            {!shownRanks(p.ranks).length && p.heat != null && (
+              <span className="shrink-0 text-[11px]" style={{ ...MONO, color: 'var(--text-muted)' }} title="Minutes on ice per point, last 5 games">{heatMinText(p.heat)}</span>
+            )}
           </>
         );
         return (
           <li key={p.playerId} data-card-player title={p.name}>
             {link
-              ? <Link href={p.href} className="flex min-w-0 items-center gap-2 rounded-md hover:bg-[var(--bg-hover)]">{row}</Link>
-              : <span className="flex min-w-0 items-center gap-2">{row}</span>}
+              ? <Link href={p.href} className="flex min-w-0 items-center gap-2.5 rounded-md hover:bg-[var(--bg-hover)]">{row}</Link>
+              : <span className="flex min-w-0 items-center gap-2.5">{row}</span>}
           </li>
         );
       })}

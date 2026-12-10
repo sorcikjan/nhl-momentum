@@ -41,6 +41,7 @@ import GoalieMatchupCard from '@/components/games/GoalieMatchupCard';
 import { KeyPlayers } from '@/components/game/KeyPlayers';
 import { pregameKeyPlayers, type SnapSkater } from '@/lib/key-players';
 import { cardPlayers } from '@/lib/game-card';
+import { fetchDefenseRanks, ranksOf } from '@/lib/rank-maps';
 import SpecialTeamsCard from '@/components/games/SpecialTeamsCard';
 import HeadToHeadCard from '@/components/games/HeadToHeadCard';
 import LineupContextCard from '@/components/games/LineupContextCard';
@@ -308,11 +309,14 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   // Finished games pick from a deeper pool (skipping late scratches); upcoming show the top 3.
   const pool = isFinal ? 8 : 3;
   const keyCandidates = (sk: SnapSkater[]) => pregameKeyPlayers(sk, new Map(), '', pool).map(p => p.playerId);
-  const [keyForm, rankings] = await Promise.all([
+  const [keyForm, rankings, defenseRanks] = await Promise.all([
     fetchKeyPlayerForm([...keyCandidates(awaySkaters), ...keyCandidates(homeSkaters)]).catch(() => new Map()),
     fetchRankings().catch(() => null),
+    fetchDefenseRanks(),
   ]);
   const heatNow = rankings?.heatByPlayer;
+  // The rings around each key player's photo: places in attack and defense.
+  const rankMaps = { attack: rankings?.heatRankByPlayer, defense: defenseRanks };
   const awayKeys = pregameKeyPlayers(awaySkaters, keyForm, awayAbbrev, pool);
   const homeKeys = pregameKeyPlayers(homeSkaters, keyForm, homeAbbrev, pool);
   const gameStats = new Map<number, { goals: number; assists: number }>();
@@ -322,8 +326,8 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   }
   const statsOrNull = isFinal && gameStats.size ? gameStats : null;
   const toRows = (keys: typeof awayKeys) => isFinal
-    ? cardPlayers(keys, new Map(), statsOrNull, heatNow)
-    : keys.map(k => ({ playerId: k.playerId, name: k.name, href: k.href, photo: k.photo, heat: heatNow?.[k.playerId] ?? k.heat, stat: k.line }));
+    ? cardPlayers(keys, new Map(), statsOrNull, heatNow, rankMaps)
+    : keys.map(k => ({ playerId: k.playerId, name: k.name, href: k.href, photo: k.photo, heat: heatNow?.[k.playerId] ?? k.heat, ranks: ranksOf(k.playerId, rankMaps), stat: k.line }));
   const keyPlayersNode = (awayKeys.length || homeKeys.length)
     ? <KeyPlayers away={{ abbrev: awayAbbrev, name: awayName, players: toRows(awayKeys) }} home={{ abbrev: homeAbbrev, name: homeName, players: toRows(homeKeys) }} />
     : null;

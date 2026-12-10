@@ -7,6 +7,7 @@ import {
   fetchGameStoriesByDate, fetchGamesRange, fetchNewcomerWatch, fetchRankings,
   fetchPlayerPhotos, fetchPregameKeyPlayers, fetchRecentCompletedGames, fetchRecentRecaps, fetchStatLines,
 } from '@/lib/data';
+import { fetchDefenseRanks, ranksOf, type RankMaps, type Ranks } from '@/lib/rank-maps';
 import { cardPlayers, markGameOfTheNight, withTeamHeat, type GameCardData } from '@/lib/game-card';
 import { goalieHotRow, pacePct, posLabel, rookieRow, skaterRow, type PlayerRowData } from '@/lib/player-row';
 import { calcWatchability } from '@/lib/watchability';
@@ -28,6 +29,8 @@ export type HeatLeader = {
   // Points per minute, last five games and season (shown as minutes per point).
   ppm: number; seasonPpm: number | null;
   tonight: { href: string; opponent: string; time: string | null } | null;
+  // His places in the rankings: the rings around his photo.
+  ranks?: Ranks;
 };
 export type HomeData = {
   today: string;
@@ -107,7 +110,7 @@ export function todayET(now = new Date()): string {
 
 export async function fetchHomeData(today: string): Promise<HomeData> {
   const emptyRange = { games: [], predictions: [], odds: [], topHeatByGameTeam: new Map(), keyPlayersByGameTeam: new Map<string, KeyPlayer[]>() };
-  const [range, recent, rankings, goalies, rookies, recaps, changed] = await Promise.all([
+  const [range, recent, rankings, goalies, rookies, recaps, changed, defenseRanks] = await Promise.all([
     safe(fetchGamesRange([today]), emptyRange),
     safe(fetchRecentCompletedGames(4, 20), { games: [], predMap: new Map() }),
     safe(fetchRankings(), null),
@@ -115,7 +118,10 @@ export async function fetchHomeData(today: string): Promise<HomeData> {
     safe(fetchNewcomerWatch(), []),
     safe(fetchRecentRecaps(1), []),
     readWhatChanged(),
+    fetchDefenseRanks(),
   ]);
+  // Places in each ranking: the rings around every photo (cards and rows).
+  const rankMaps: RankMaps = { attack: rankings?.heatRankByPlayer, defense: defenseRanks };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const games = range.games as any[];
@@ -166,8 +172,8 @@ export async function fetchHomeData(today: string): Promise<HomeData> {
   for (const c of cards) {
     // A started game without box-score rows yet shows Heat only (not "DNP" for everyone).
     const stats = statsBy.get(c.id)?.size ? statsBy.get(c.id)! : null;
-    c.away.players = cardPlayers(keyOf(c.id, false), photos, stats, rankings?.heatByPlayer, rankings?.heatRankByPlayer);
-    c.home.players = cardPlayers(keyOf(c.id, true), photos, stats, rankings?.heatByPlayer, rankings?.heatRankByPlayer);
+    c.away.players = cardPlayers(keyOf(c.id, false), photos, stats, rankings?.heatByPlayer, rankMaps);
+    c.home.players = cardPlayers(keyOf(c.id, true), photos, stats, rankings?.heatByPlayer, rankMaps);
   }
 
   // Stories: the latest night with a recap, its games as story cards.
@@ -190,15 +196,16 @@ export async function fetchHomeData(today: string): Promise<HomeData> {
   const skaters = (rankings?.momentumLeaders?.skaters ?? []) as any[];
   const top = skaters[0];
   const topTonight = top ? tonight.find(c => c.away.abbrev === top.players?.teams?.abbrev || c.home.abbrev === top.players?.teams?.abbrev) : undefined;
-  const leader = top ? heatLeader(top, topTonight) : null;
-  const leaders = skaters.slice(1, 9).map((r, i) => skaterRow(r, String(i + 2), 'rank'));
+  const withRanks = (r: PlayerRowData): PlayerRowData => ({ ...r, ranks: ranksOf(r.playerId, rankMaps) });
+  const leader = top ? { ...heatLeader(top, topTonight), ranks: ranksOf(top.player_id, rankMaps) } : null;
+  const leaders = skaters.slice(1, 9).map((r, i) => withRanks(skaterRow(r, String(i + 2), 'rank')));
   // Not the players already on the Heat list right above — new names only.
   const shown = new Set(skaters.slice(0, 9).map(r => r.player_id));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const heatingUp = ((rankings?.breakoutWatch ?? []) as any[])
-    .filter(r => !shown.has(r.player_id) && (pacePct(r.momentum_ppm, r.season_ppm) ?? 0) > 0).slice(0, 5).map(r => skaterRow(r, '↑', 'up'));
+    .filter(r => !shown.has(r.player_id) && (pacePct(r.momentum_ppm, r.season_ppm) ?? 0) > 0).slice(0, 5).map(r => withRanks(skaterRow(r, '↑', 'up')));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const coolingOff = ((rankings?.coolingWatch ?? []) as any[]).slice(0, 5).map(r => skaterRow(r, '↓', 'cool'));
+  const coolingOff = ((rankings?.coolingWatch ?? []) as any[]).slice(0, 5).map(r => withRanks(skaterRow(r, '↓', 'cool')));
   // Official standings and leaders (NHL.com), each with our Heat beside it.
   const [standings, skaterBoards, goalieBoards] = await Promise.all([
     safe(fetchStandings(rankings?.teamHeat, rankings?.teams), []),

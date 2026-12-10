@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { DEFENSE_FAQ, DefenseHotBody } from '@/components/hot/DefenseHotBody';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { readDefense } from '@/lib/defense-store';
+import { fetchRankings } from '@/lib/data';
 import { SHARE_IMAGE, itemListLd } from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
 
@@ -17,7 +18,8 @@ export const metadata: Metadata = {
 
 export default async function HotDefensePage() {
   // One ops_state row written by the pipeline (lib/defense-store.ts).
-  const read = await readDefense();
+  // Heat places too: the orange ring next to the blue one on each photo.
+  const [read, rankings] = await Promise.all([readDefense(), fetchRankings().catch(() => null)]);
   // A failed or slow store read shows the "being built" note instead of a 500
   // (9 Dec 2026: the page threw on every render and was never cached). The
   // ingest revalidates this page after every save, so the note doesn't stay.
@@ -28,7 +30,7 @@ export default async function HotDefensePage() {
     <>
       {list.length > 0 && <JsonLd data={itemListLd(list)} />}
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: DEFENSE_FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }} />
-      <DefenseHotBody view={saved?.view ?? null} updated={updated} />
+      <DefenseHotBody view={saved?.view ?? null} updated={updated} attackRanks={rankings?.heatRankByPlayer} />
     </>
   );
 }

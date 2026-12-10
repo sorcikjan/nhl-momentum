@@ -1,7 +1,7 @@
 import { SectionHeading, SectionLink } from '@/components/ds';
 import { relText, MIN_TOI_SEC, WINDOW, type DefenseView } from '@/lib/defense';
 import { BadgeLegend, RankingBoard, RankingTabs } from '@/components/ranking/RankingBoard';
-import { defenseEntries } from '@/lib/ranking-board';
+import { defenseEntries, mugshot } from '@/lib/ranking-board';
 
 export const DEFENSE_FAQ = [
   { q: 'How is defense measured?', a: `Shot attempts against while a skater is on the ice at 5-on-5 (goals, shots on goal, missed and blocked shots), per minute, against his own team with him on the bench, over his last ${WINDOW} games. "22% fewer" means opponents shoot 22% less often when he is out there.` },
@@ -9,7 +9,7 @@ export const DEFENSE_FAQ = [
   { q: 'Why are some forwards near the top?', a: 'The best defense is having the puck. A line that keeps it in the other end gives up few shots, so puck-dominant forwards rank high too. It measures what happens on the ice, not who blocks shots.' },
 ];
 
-export function DefenseHotBody({ view, updated }: { view: DefenseView | null; updated: string }) {
+export function DefenseHotBody({ view, updated, attackRanks }: { view: DefenseView | null; updated: string; attackRanks?: Record<number, number> }) {
   const rows = view?.rows ?? [];
   const leader = rows[0];
   const l = leader ? relText(leader.rel) : null;
@@ -30,9 +30,9 @@ export function DefenseHotBody({ view, updated }: { view: DefenseView | null; up
         {!rows.length ? (
           <p className="rounded-xl border p-6 text-sm" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}>The defensive ranking is being built. Check back after the next game night.</p>
         ) : (
-          <RankingBoard kind="defense" entries={defenseEntries(rows)} pool={rows.length} />
+          <RankingBoard kind="defense" entries={defenseEntries(rows, attackRanks)} pool={rows.length} />
         )}
-        <BadgeLegend kind="defense" />
+        <BadgeLegend kind="defense" photo={rows[0] ? mugshot(rows[0].playerId) : null} />
         </div>
         <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
           Skaters with {WINDOW} games and at least {MIN_TOI_SEC / 60} minutes at 5-on-5 in them, who played in the last week. Source: NHL play-by-play and shift charts.

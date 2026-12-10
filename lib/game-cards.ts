@@ -1,6 +1,7 @@
 // Server-side assembly of GameCards for one or more game days — shared by the
 // schedule (/games) and the dated predictions pages (/predictions/[date]).
 import { fetchGamesRange, fetchPlayerPhotos, fetchRankings, fetchRecap, fetchStatLines } from '@/lib/data';
+import { fetchDefenseRanks } from '@/lib/rank-maps';
 import { cardPlayers, markGameOfTheNight, withTeamHeat, type GameCardData } from '@/lib/game-card';
 import { gameView } from '@/lib/game-state';
 import { ppmToHeat } from '@/lib/heat';
@@ -20,11 +21,13 @@ export async function fetchDayCards(dates: string[]): Promise<GameDay[]> {
   const all = games as any[];
   const startedIds = all.filter(g => gameView(g.gameState) !== 'upcoming').map(g => g.id as number);
   const keyIds = [...new Set([...keyPlayersByGameTeam.values()].flat().map(p => p.playerId))];
-  const [statsBy, photos, rankings] = await Promise.all([
+  const [statsBy, photos, rankings, defenseRanks] = await Promise.all([
     fetchStatLines(startedIds).catch(() => new Map<number, Map<number, { goals: number; assists: number }>>()),
     keyIds.length ? fetchPlayerPhotos(keyIds).catch(() => new Map<number, string>()) : Promise.resolve(new Map<number, string>()),
     fetchRankings().catch(() => null),
+    fetchDefenseRanks(),
   ]);
+  const rankMaps = { attack: rankings?.heatRankByPlayer, defense: defenseRanks };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const predBy = new Map<number, any>((predictions ?? []).map((p: { game_id: number }) => [p.game_id, p]));
@@ -54,9 +57,9 @@ export async function fetchDayCards(dates: string[]): Promise<GameDay[]> {
         state: g.gameState,
         startTimeUTC: g.startTimeUTC ?? null,
         away: { abbrev: g.awayTeam.abbrev, name: teamColor(g.awayTeam.abbrev).name, score: g.awayTeam.score ?? null, pct: homePct == null ? null : 100 - homePct,
-          players: cardPlayers(keyPlayersByGameTeam.get(`${g.id}-false`), photos, stats, rankings?.heatByPlayer, rankings?.heatRankByPlayer) },
+          players: cardPlayers(keyPlayersByGameTeam.get(`${g.id}-false`), photos, stats, rankings?.heatByPlayer, rankMaps) },
         home: { abbrev: g.homeTeam.abbrev, name: teamColor(g.homeTeam.abbrev).name, score: g.homeTeam.score ?? null, pct: homePct,
-          players: cardPlayers(keyPlayersByGameTeam.get(`${g.id}-true`), photos, stats, rankings?.heatByPlayer, rankings?.heatRankByPlayer) },
+          players: cardPlayers(keyPlayersByGameTeam.get(`${g.id}-true`), photos, stats, rankings?.heatByPlayer, rankMaps) },
         pick: homePct == null ? null : homePct >= 50
           ? { abbrev: g.homeTeam.abbrev, pct: homePct }
           : { abbrev: g.awayTeam.abbrev, pct: 100 - homePct },

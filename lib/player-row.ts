@@ -4,6 +4,7 @@
 import { heatMinText, minText, ppmToHeat } from '@/lib/heat';
 import { playerUrl } from '@/lib/urls';
 import { goalsSavedText, type GoalieHotRow } from '@/lib/goalie-hot-view';
+import type { Ranks } from '@/lib/ranks';
 
 export type RowTone = 'rise' | 'cold' | 'muted';
 export type PlayerRowData = {
@@ -24,6 +25,9 @@ export type PlayerRowData = {
   seasonValue?: string | null;
   // Points in the last five games (skaters).
   points?: number;
+  // Places in the rankings: the rings around the photo (a numeric mark that
+  // repeats the place is then left out).
+  ranks?: Ranks;
 };
 
 const POS: Record<string, string> = { C: 'C', L: 'LW', R: 'RW', D: 'D', G: 'G' };
@@ -98,6 +102,7 @@ export function goalieHotRow(g: GoalieHotRow): PlayerRowData {
     l5: `L${g.starts} ${g.record}`,
     chip: null,
     value: goalsSavedText(g.goalsSaved), valueHeat: null, valueSub: 'goals saved',
+    ranks: { goalies: g.rank },
   };
 }
 

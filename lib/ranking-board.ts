@@ -7,6 +7,7 @@ import { goalsSavedText, svPctText, type GoalieHotRow } from './goalie-hot-view'
 import { minText } from './heat';
 import type { HotView } from './hot-view';
 import type { PlayerRowData } from './player-row';
+import type { Ranks } from './ranks';
 
 export type RankKind = 'attack' | 'defense' | 'goalies';
 
@@ -25,6 +26,8 @@ export type RankEntry = {
   rank: number; playerId: number; name: string; team: string; pos: string; href: string; photo: string | null;
   line: string;   // "A point every 8 min"
   sub: string;    // "Season: every 21 min · 3G 8A in 5 games"
+  // His places in the other rankings (a second ring on his photo), when known.
+  ranks?: Ranks;
 };
 
 export const mugshot = (id: number) => `https://assets.nhle.com/mugs/nhl/latest/${id}.png`;
@@ -50,12 +53,14 @@ export function attackEntries(view: HotView): RankEntry[] {
       rank: 1, playerId: l.playerId, name: `${l.first} ${l.last}`, team: l.team, pos: l.pos, href: l.href, photo: l.photo ?? mugshot(l.playerId),
       line: attackLine(minText(l.ppm)),
       sub: join(l.seasonPpm ? `Season: every ${minText(l.seasonPpm)}` : null, `${l.goals}G ${l.assists}A in 5 games`),
+      ranks: l.ranks,
     });
   }
   const row = (r: PlayerRowData, i: number): RankEntry => ({
     rank: i + 2, playerId: r.playerId, name: r.name, team: r.team, pos: r.pos, href: r.href, photo: r.photo ?? mugshot(r.playerId),
     line: attackLine(r.value),
     sub: join(r.seasonValue ? `Season: every ${r.seasonValue}` : null, l5Text(r.l5)),
+    ranks: r.ranks,
   });
   return [...out, ...[...view.top, ...view.more].map(row)];
 }
@@ -69,8 +74,10 @@ function shoot(rel: number, season = false): string {
   return season ? `${t.pct}% ${t.word === 'fewer' ? 'less' : 'more'}` : `Opponents shoot ${t.pct}% ${t.word === 'fewer' ? 'less' : 'more'}`;
 }
 
-export function defenseEntries(rows: DefenseRow[]): RankEntry[] {
+// `attack`: Heat places, for the second ring.
+export function defenseEntries(rows: DefenseRow[], attack?: Record<number, number>): RankEntry[] {
   return rows.map(r => ({
+    ranks: attack?.[r.playerId] ? { attack: attack[r.playerId] } : undefined,
     rank: r.rank, playerId: r.playerId, name: r.name, team: r.team, pos: POS[r.pos] ?? r.pos, href: r.href, photo: mugshot(r.playerId),
     line: shoot(r.rel),
     sub: join(r.seasonRel != null && `Season: ${shoot(r.seasonRel, true)}`, `${Math.round(r.toiPerGame)} min a game at 5-on-5`),

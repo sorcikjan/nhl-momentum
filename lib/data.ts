@@ -1134,9 +1134,9 @@ export async function fetchGameShareCard(id: number): Promise<GameCardData | nul
   return {
     id, href: '', state: g.game_state ?? 'FUT', startTimeUTC: g.start_time_utc ?? null,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    away: { abbrev: away, name: (g.away_team as any)?.name ?? away, score: g.away_score, pct: homePct == null ? null : 100 - homePct, players: cardPlayers(keys.get(`${id}-false`), photos, st, rankings?.heatByPlayer, rankings?.heatRankByPlayer) },
+    away: { abbrev: away, name: (g.away_team as any)?.name ?? away, score: g.away_score, pct: homePct == null ? null : 100 - homePct, players: cardPlayers(keys.get(`${id}-false`), photos, st, rankings?.heatByPlayer, { attack: rankings?.heatRankByPlayer }) },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    home: { abbrev: home, name: (g.home_team as any)?.name ?? home, score: g.home_score, pct: homePct, players: cardPlayers(keys.get(`${id}-true`), photos, st, rankings?.heatByPlayer, rankings?.heatRankByPlayer) },
+    home: { abbrev: home, name: (g.home_team as any)?.name ?? home, score: g.home_score, pct: homePct, players: cardPlayers(keys.get(`${id}-true`), photos, st, rankings?.heatByPlayer, { attack: rankings?.heatRankByPlayer }) },
     pick: homePct == null ? null : homePct >= 50 ? { abbrev: home, pct: homePct } : { abbrev: away, pct: 100 - homePct },
     pickResult: !final || outcome == null ? null : outcome ? 'hit' : 'miss',
   };

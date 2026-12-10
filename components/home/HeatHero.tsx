@@ -1,10 +1,9 @@
 import Link from 'next/link';
-import { Headshot, PlayerList, SectionHeading, SectionLink, TeamChip } from '@/components/ds';
+import { PlayerList, SectionHeading, SectionLink, TeamChip } from '@/components/ds';
 import type { HeatLeader } from '@/lib/home';
 import type { PlayerRowData } from '@/lib/player-row';
 import { minText, pointEvery } from '@/lib/heat';
-import { RANK_KINDS } from '@/lib/ranking-board';
-import { RankBadge, RankIcon } from '@/components/ranking/RankBadge';
+import { RankRing } from '@/components/ranking/RankRing';
 import { teamColor } from '@/lib/team-colors';
 import { MONO, timeET } from './format';
 
@@ -28,7 +27,11 @@ export function LeaderCard({ p }: { p: HeatLeader }) {
       <span className="absolute right-4 top-4 rounded-full border px-2.5 py-1 text-[10px] font-bold lg:right-6 lg:top-6" style={{ ...MONO, color: 'var(--heat)', background: 'var(--bg)', borderColor: 'rgba(255, 90, 36, 0.4)', letterSpacing: 1.4 }}>
         #1 · HOTTEST RIGHT NOW
       </span>
-      <span className="flex items-center gap-3"><Headshot src={p.photo} name={`${p.first} ${p.last}`} team={p.team} size={72} /><TeamChip abbrev={p.team} size={36} /></span>
+      {/* His place, not his value (agreed 2026-12-09), on the ring around his photo (2026-12-10). */}
+      <span className="flex items-center gap-4">
+        <RankRing src={p.photo} name={`${p.first} ${p.last}`} team={p.team} size={96} ranks={p.ranks ?? { attack: 1 }} />
+        <TeamChip abbrev={p.team} size={36} />
+      </span>
       <div>
         <div className="font-extrabold leading-none" style={{ fontSize: 'clamp(34px, 5vw, 52px)', letterSpacing: '-0.036em', color: 'var(--text-bright)' }}>
           {p.first} <span style={{ color: 'var(--heat)' }}>{p.last}</span>
@@ -36,13 +39,6 @@ export function LeaderCard({ p }: { p: HeatLeader }) {
         <div className="mt-2 text-[13px]" style={{ color: 'var(--text)' }}>{[p.pos, p.teamName].filter(Boolean).join(' · ')}</div>
       </div>
       <div className="flex flex-wrap items-center gap-5 lg:gap-6">
-        {/* His place, not his value (agreed 2026-12-09): the /hot leader's badge. */}
-        <span className="relative shrink-0" style={{ width: 104, height: 96 }}>
-          <RankBadge kind="attack" rank={1} size={96} />
-          <span className="absolute flex items-center justify-center rounded-full" style={{ right: -2, bottom: -2, width: 34, height: 34, background: RANK_KINDS.attack.color, border: '3px solid var(--bg-card)' }}>
-            <RankIcon kind="attack" size={17} color="#0a0b0f" stroke={2.4} />
-          </span>
-        </span>
         <div className="flex flex-1 flex-col gap-2.5" style={{ minWidth: 200 }}>
           <div className="text-[10px] font-bold" style={{ ...MONO, color: 'var(--text-muted)', letterSpacing: 1.4 }}>LAST {p.games} GAMES</div>
           <div className="flex flex-wrap gap-2">

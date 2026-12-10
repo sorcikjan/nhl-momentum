@@ -1,7 +1,7 @@
 import { SectionHeading, SectionLink } from '@/components/ds';
 import { BadgeLegend, RankingBoard, RankingTabs } from '@/components/ranking/RankingBoard';
 import { RECENT_STARTS, goalsSavedText, svPctText, type GoalieHotView } from '@/lib/goalie-hot-view';
-import { goalieEntries } from '@/lib/ranking-board';
+import { goalieEntries, mugshot } from '@/lib/ranking-board';
 
 export const GOALIE_HOT_FAQ = [
   { q: 'How are goalies ranked?', a: `By goals saved over each goalie's last ${RECENT_STARTS} starts: how many more goals he kept out than a league-average goalie would have, facing the same shots. Relief appearances don't count, and a goalie needs at least three starts in the last 30 days to be listed.` },
@@ -31,7 +31,7 @@ export function GoalieHotBody({ view, updated }: { view: GoalieHotView; updated:
           ) : (
             <RankingBoard kind="goalies" entries={goalieEntries(rows)} pool={rows.length} />
           )}
-          <BadgeLegend kind="goalies" />
+          <BadgeLegend kind="goalies" photo={rows[0] ? mugshot(rows[0].playerId) : null} />
         </div>
       </section>
 

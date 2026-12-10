@@ -5,6 +5,7 @@ import { SHARE_IMAGE, itemListLd } from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
 import { fetchRankings } from '@/lib/data';
 import { hotView } from '@/lib/hot-view';
+import { fetchDefenseRanks } from '@/lib/rank-maps';
 import { assertDatabaseUp } from '@/lib/supabase';
 
 // Free-tier database: data changes only when the pipeline runs, and pipeline
@@ -26,8 +27,8 @@ export const metadata: Metadata = {
 export default async function HotPage() {
   // Throws only if the database is down and nothing was saved to render from.
   await assertDatabaseUp();
-  const rankings = await fetchRankings().catch(() => null);
-  const view = hotView(rankings);
+  const [rankings, defenseRanks] = await Promise.all([fetchRankings().catch(() => null), fetchDefenseRanks()]);
+  const view = hotView(rankings, defenseRanks);
   const updated = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }).toUpperCase();
   const list = view.leader ? [{ name: `${view.leader.first} ${view.leader.last}`, url: `${SITE_URL}${view.leader.href}` }, ...[...view.top, ...view.more].map(r => ({ name: r.name, url: `${SITE_URL}${r.href}` }))] : [];
   return (

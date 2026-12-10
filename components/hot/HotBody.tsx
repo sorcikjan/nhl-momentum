@@ -69,7 +69,7 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
         </section>
       )}
 
-      <div className="max-w-[720px]"><BadgeLegend kind="attack" /></div>
+      <div className="max-w-[720px]"><BadgeLegend kind="attack" photo={leader?.photo} /></div>
 
       <section data-section="faq">
         <SectionHeading kicker="ABOUT HEAT" title="Questions, answered." right={<span className="flex gap-4"><SectionLink href="/hot/week">This week&apos;s hot &amp; cold</SectionLink><SectionLink href="/hot/defense">Best defense</SectionLink><SectionLink href="/hot/goalies">Hottest goalies</SectionLink></span>} />
