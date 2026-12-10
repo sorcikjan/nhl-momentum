@@ -22,8 +22,8 @@ export type ShareData = {
 export type Post = { channel: string; title?: string; body: string; comment?: string };
 
 // Every link carries where it was posted, so GA4 shows which channel brings people.
-export const shareLink = (path: string, source: string) =>
-  `${SITE_URL}${path}?utm_source=${source}&utm_medium=social&utm_campaign=morning`;
+export const shareLink = (path: string, source: string, campaign = 'morning') =>
+  `${SITE_URL}${path}?utm_source=${source}&utm_medium=social&utm_campaign=${campaign}`;
 
 const pace = (r: PlayerRowData) => (r.chip ? ` (${r.chip.text} vs season pace)` : '');
 const l5 = (r: PlayerRowData) => r.l5.replace(/^L5 /, '');
@@ -82,7 +82,10 @@ export const SHARE_TITLES: Record<ShareKind, string> = {
 
 // Hashtags put the post into Bluesky's hockey feeds; with no followers yet,
 // that's the only way anyone sees it.
-const BLUESKY_TAGS = '#NHL #hockey';
+// #HockeySky is what the hockey community on Bluesky tags itself with.
+const BLUESKY_TAGS = '#NHL #hockey #HockeySky';
+// Bluesky's limit, in graphemes (close enough to code points for our text).
+const BLUESKY_MAX = 300;
 
 // The daily Bluesky post: the card's text plus a description of the card for
 // screen readers (Bluesky shows alt text, and the card is mostly numbers).
@@ -95,4 +98,14 @@ export function blueskyPost(kind: ShareKind, d: ShareData): { text: string; alt:
     : kind === 'trends' ? `Heating up, ${d.dateLabel}: ${rows(d.heatingUp.slice(0, 5))}. Cooling off: ${rows(d.coolingOff.slice(0, 3))}.`
     : `Last night in the NHL, ${d.night?.dateLabel}: ${d.night?.games.map(g => `${g.away} ${g.awayScore}, ${g.home} ${g.homeScore}`).join('; ')}.`;
   return { text: `${text}\n\n${BLUESKY_TAGS}`, alt };
+}
+
+// A new article on Bluesky, in place of that morning's card: its title, its
+// one-line pitch when that still fits, the link. The image is the article's
+// own hero graphic, described by its alt text.
+export function articleBlueskyPost(a: { slug: string; headline: string; og_title?: string; meta_description?: string; image_alt?: string }): { text: string; alt: string } {
+  const title = a.og_title || a.headline;
+  const tail = `\n\nRead the story → ${shareLink(`/articles/${a.slug}`, 'bluesky', 'article')}\n\n${BLUESKY_TAGS}`;
+  const full = a.meta_description ? `${title}\n\n${a.meta_description}${tail}` : `${title}${tail}`;
+  return { text: [...full].length <= BLUESKY_MAX ? full : `${title}${tail}`, alt: a.image_alt || title };
 }

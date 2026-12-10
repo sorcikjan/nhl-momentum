@@ -3,7 +3,9 @@ import { requireIngestAuth } from '@/lib/ingest-auth';
 import { getStore } from '@netlify/blobs';
 import { kindsFor, lastPostAt, postWithImage } from '@/lib/bluesky';
 import { todayET } from '@/lib/home';
-import { blueskyPost, SHARE_KINDS, type ShareKind } from '@/lib/share-cards';
+import { articleBlueskyPost, blueskyPost, SHARE_KINDS, type ShareKind } from '@/lib/share-cards';
+import { getArticle, listArticles } from '@/lib/articles';
+import { SITE_URL } from '@/lib/site';
 import { fetchShareData } from '@/lib/share-data';
 import { CARD_SIZE, shareCardImage } from '@/lib/share-image';
 
@@ -12,6 +14,7 @@ export const dynamic = 'force-dynamic';
 // POST /api/social/bluesky — the morning card on Bluesky (called by bluesky-morning cron).
 //   ?dry=1           build the post and report it, don't post
 //   ?kind=heat       post this card instead of today's rotation
+//   ?kind=article    post the newest article (by default only one published in the last 24 h)
 //   ?force=1         post even if the account already posted in the last 12 h
 export async function POST(req: NextRequest) {
   const authError = requireIngestAuth(req);
@@ -36,8 +39,16 @@ export async function POST(req: NextRequest) {
     if (!(await claimToday())) return NextResponse.json({ skipped: 'another call is posting today' });
   }
 
+  // A new article takes the day's slot: published since the last morning post.
+  const askedKind = q.get('kind');
+  if (!askedKind || askedKind === 'article') {
+    const res = await postArticle({ dry, any: askedKind === 'article', handle, appPassword });
+    if (res) return res;
+    if (askedKind === 'article') return NextResponse.json({ skipped: 'no article to post' });
+  }
+
   const d = await fetchShareData();
-  const asked = q.get('kind') as ShareKind | null;
+  const asked = askedKind as ShareKind | null;
   const kinds = asked && SHARE_KINDS.includes(asked) ? [asked] : kindsFor(new Date());
   // "Last night" only when the games really were last night (not after an off-day).
   const yesterday = new Date(Date.parse(`${todayET()}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
@@ -73,5 +84,33 @@ async function claimToday(): Promise<boolean> {
     return res.modified;
   } catch {
     return true;
+  }
+}
+
+const DAY = 24 * 3_600_000;
+
+// The newest published article, if it came out in the last 24 h (or any, when
+// asked for). Its hero graphic is the image. null = nothing to post, fall
+// through to the card; a failure to post is reported, not retried.
+async function postArticle(o: { dry: boolean; any: boolean; handle?: string; appPassword?: string }): Promise<NextResponse | null> {
+  const newest = (await listArticles().catch(() => []))[0];
+  if (!newest?.publishedAt || (!o.any && Date.now() - Date.parse(newest.publishedAt) > DAY)) return null;
+  const a = await getArticle(newest.slug);
+  if (!a) return null;
+  const post = articleBlueskyPost(a);
+  const img = await fetch(`${SITE_URL}/articles/${a.slug}/image`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+  const image = img?.ok ? new Uint8Array(await img.arrayBuffer()) : null;
+  if (!image || image.length > 950_000) {
+    console.error(`[bluesky] article ${a.slug}: no usable image (${image?.length ?? 'fetch failed'})`);
+    return null;
+  }
+  if (o.dry) return NextResponse.json({ dry: true, kind: 'article', slug: a.slug, text: post.text, alt: post.alt, bytes: image.length });
+  try {
+    const uri = await postWithImage({ handle: o.handle!, appPassword: o.appPassword!, ...post, image, width: 1600, height: 900 });
+    console.log(`[bluesky] posted article ${a.slug}: ${uri}`);
+    return NextResponse.json({ posted: 'article', slug: a.slug, uri });
+  } catch (err) {
+    console.error('[bluesky] article post failed:', err);
+    return NextResponse.json({ error: String(err) }, { status: 502 });
   }
 }

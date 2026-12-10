@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blueskyPost, sharePosts, shareLink, type ShareData } from '@/lib/share-cards';
+import { articleBlueskyPost, blueskyPost, sharePosts, shareLink, type ShareData } from '@/lib/share-cards';
 import type { PlayerRowData } from '@/lib/player-row';
 
 const row = (name: string, value: string, chip: string | null = '+40%'): PlayerRowData => ({
@@ -47,7 +47,7 @@ describe('bluesky post', () => {
     const p = blueskyPost('heat', d)!;
     expect(p.text).toContain('Hottest in the NHL right now');
     expect(p.text).toContain('utm_source=bluesky');
-    expect(p.text.endsWith('#NHL #hockey')).toBe(true);
+    expect(p.text.endsWith('#NHL #hockey #HockeySky')).toBe(true);
     expect(p.alt).toContain('#1 David Pastrnak (BOS) a point every 8.3 min, 5G 4A in 5 games');
     expect(p.alt).toContain('Jack Eichel (BOS) a point every 9 min, 3G 4A');
     expect([...p.text].length).toBeLessThanOrEqual(300);
@@ -57,5 +57,28 @@ describe('bluesky post', () => {
   });
   it('nothing to post without data', () => {
     expect(blueskyPost('heat', { ...d, leader: null })).toBeNull();
+  });
+});
+
+describe('article on bluesky', () => {
+  const a = {
+    slug: 'quinn-hughes-point-streak-wild-record', headline: 'H',
+    og_title: 'Quinn Hughes: a point in 12 straight',
+    meta_description: 'What the streak is made of.',
+    image_alt: 'Quinn Hughes: 12-game point streak',
+  };
+  it('title, pitch, tracked link, tags — under the limit', () => {
+    const p = articleBlueskyPost(a);
+    expect(p.text.startsWith(a.og_title)).toBe(true);
+    expect(p.text).toContain(a.meta_description);
+    expect(p.text).toContain('/articles/quinn-hughes-point-streak-wild-record?utm_source=bluesky&utm_medium=social&utm_campaign=article');
+    expect(p.text.endsWith('#NHL #hockey #HockeySky')).toBe(true);
+    expect([...p.text].length).toBeLessThanOrEqual(300);
+    expect(p.alt).toBe(a.image_alt);
+  });
+  it('drops the pitch rather than go over 300', () => {
+    const p = articleBlueskyPost({ ...a, meta_description: 'x'.repeat(200) });
+    expect(p.text).not.toContain('xxxx');
+    expect([...p.text].length).toBeLessThanOrEqual(300);
   });
 });
