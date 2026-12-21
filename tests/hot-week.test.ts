@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
+import { sumTeamGames,
   allWeeks, buildWeek, coldNote, hotNote, isMonday, isPublishedWeek, latestWeek, lede, seasonOf, weekEnd, weekLabel,
   type GoalieRow, type SkaterRow, type TeamRow,
 } from '@/lib/hot-week';
@@ -129,5 +129,17 @@ describe('lede', () => {
     const c = (name: string, points: number) => ({ name, points }) as never;
     expect(lede(undefined, [c('Kirill Kaprizov', 2), c('Kyle Connor', 1), c('Tage Thompson', 1)]))
       .toBe('Kirill Kaprizov, Kyle Connor and Tage Thompson managed 4 points between them.');
+  });
+});
+
+describe('sumTeamGames', () => {
+  it('adds a team\'s game rows and computes points %', () => {
+    const g = (teamId: number, w: number, l: number, otl: number, gf: number, ga: number) =>
+      ({ teamId, teamFullName: `T${teamId}`, gamesPlayed: 1, wins: w, losses: l, otLosses: otl, goalsFor: gf, goalsAgainst: ga, points: w * 2 + otl });
+    const rows = sumTeamGames([g(1, 1, 0, 0, 4, 2), g(1, 0, 0, 1, 2, 3), g(2, 0, 1, 0, 1, 5)]);
+    expect(rows).toEqual([
+      { teamId: 1, teamFullName: 'T1', gamesPlayed: 2, wins: 1, losses: 0, otLosses: 1, goalsFor: 6, goalsAgainst: 5, pointPct: 0.75 },
+      { teamId: 2, teamFullName: 'T2', gamesPlayed: 1, wins: 0, losses: 1, otLosses: 0, goalsFor: 1, goalsAgainst: 5, pointPct: 0 },
+    ]);
   });
 });

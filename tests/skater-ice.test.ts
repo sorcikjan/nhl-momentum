@@ -23,6 +23,7 @@ describe('reportUrl', () => {
     const u = decodeURIComponent(reportUrl('timeonice', '2026-11-24', '2026-12-01', 200));
     expect(u).toContain('/skater/timeonice?');
     expect(u).toContain(`start=200&limit=${PAGE}`);
-    expect(u).toContain('gameTypeId=2 and gameDate>="2026-11-24" and gameDate<="2026-12-01"');
+    // canonical shape the NHL stats API requires since Dec 2026 (lib/nhl-stats-api.ts)
+    expect(u).toContain('gameDate<="2026-12-01 23:59:59" and gameDate>="2026-11-24" and gameTypeId=2');
   });
 });

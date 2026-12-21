@@ -5,6 +5,8 @@
 // The NHL stats API has them per game in two reports, `timeonice` and `realtime`,
 // queried by date range and paged 100 rows at a time.
 
+import { canonicalStatsUrl } from '@/lib/nhl-stats-api';
+
 const BASE = 'https://api.nhle.com/stats/rest/en/skater';
 export const PAGE = 100;
 
@@ -12,7 +14,7 @@ export type IceRow = { game_id: number; player_id: number; pp_toi_seconds: numbe
 
 export function reportUrl(report: 'timeonice' | 'realtime', since: string, until: string, start: number): string {
   const exp = `gameTypeId=2 and gameDate>="${since}" and gameDate<="${until}"`;
-  return `${BASE}/${report}?isAggregate=false&isGame=true&start=${start}&limit=${PAGE}&cayenneExp=${encodeURIComponent(exp)}`;
+  return canonicalStatsUrl(`${BASE}/${report}?isAggregate=false&isGame=true&start=${start}&limit=${PAGE}&cayenneExp=${encodeURIComponent(exp)}`);
 }
 
 type Toi = { gameId: number; playerId: number; ppTimeOnIce?: number | null; shTimeOnIce?: number | null };

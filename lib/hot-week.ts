@@ -8,6 +8,7 @@
 // Data comes from the NHL stats API, never our database: a finished week never
 // changes, so each page is built once and cached.
 import { slugify } from './urls';
+import { canonicalStatsUrl, statsRows } from './nhl-stats-api';
 
 export const FIRST_WEEK = '2026-10-05'; // first full week of 2026-27
 const DAY = 86_400_000;
@@ -189,16 +190,44 @@ const WEEK_CACHE = 7 * 86_400; // a finished week never changes
 
 async function restAll<T>(kind: 'skater' | 'goalie' | 'team', cayenne: string, sortKey: string): Promise<T[]> {
   const out: T[] = [];
-  const sort = encodeURIComponent(JSON.stringify([{ property: sortKey, direction: 'DESC' }, { property: kind === 'team' ? 'teamId' : 'playerId', direction: 'ASC' }]));
-  for (let start = 0; start < 1500; start += 100) {
-    const url = `${REST}/${kind}/summary?isAggregate=false&isGame=false&sort=${sort}&start=${start}&limit=100&cayenneExp=${encodeURIComponent(cayenne)}`;
-    const res = await fetch(url, { next: { revalidate: WEEK_CACHE }, signal: AbortSignal.timeout(10_000) });
+  // Date ranges are summed over games: since Dec 2026 the API refuses them as
+  // season rows (lib/nhl-stats-api.ts, canonicalStatsUrl). Summed team rows
+  // come per franchise without teamId, so teams are read game by game and
+  // added up here (sumTeamGames).
+  const perGame = kind === 'team';
+  const sort = encodeURIComponent(JSON.stringify(perGame
+    ? [{ property: 'gameId', direction: 'ASC' }, { property: 'teamId', direction: 'ASC' }]
+    : [{ property: sortKey, direction: 'DESC' }, { property: 'playerId', direction: 'ASC' }]));
+  for (let start = 0; start < 3000; start += 100) {
+    const url = `${REST}/${kind}/summary?isAggregate=${perGame ? 'false' : 'true'}&isGame=true&sort=${sort}&start=${start}&limit=100&cayenneExp=${encodeURIComponent(cayenne)}`;
+    const res = await fetch(canonicalStatsUrl(url), { next: { revalidate: WEEK_CACHE }, signal: AbortSignal.timeout(10_000) });
     if (!res.ok) throw new Error(`NHL stats ${res.status}: ${kind}`);
     const data = ((await res.json()) as { data?: T[] }).data ?? [];
     out.push(...data);
     if (data.length < 100) break;
   }
-  return out;
+  return perGame ? (sumTeamGames(out as unknown as TeamGameRow[]) as unknown as T[]) : out;
+}
+
+// playerId → the season's team abbreviations ("TOR,MTL" after a trade).
+async function seasonTeams(kind: 'skater' | 'goalie', season: string): Promise<Map<number, string>> {
+  const rows = await statsRows<{ playerId: number; teamAbbrevs?: string }>(
+    `${REST}/${kind}/summary?cayenneExp=${encodeURIComponent(`seasonId=${season} and gameTypeId=2`)}`, { revalidate: WEEK_CACHE });
+  return new Map(rows.map(r => [r.playerId, r.teamAbbrevs ?? '']));
+}
+
+export type TeamGameRow = Omit<TeamRow, 'pointPct'> & { points: number };
+
+// One row per team from its game rows; points % as the NHL counts it.
+export function sumTeamGames(games: TeamGameRow[]): TeamRow[] {
+  const m = new Map<number, TeamRow & { points: number }>();
+  for (const g of games) {
+    const t = m.get(g.teamId) ?? { teamId: g.teamId, teamFullName: g.teamFullName, gamesPlayed: 0, wins: 0, losses: 0, otLosses: 0, goalsFor: 0, goalsAgainst: 0, points: 0, pointPct: 0 };
+    t.gamesPlayed += g.gamesPlayed; t.wins += g.wins; t.losses += g.losses; t.otLosses += g.otLosses;
+    t.goalsFor += g.goalsFor; t.goalsAgainst += g.goalsAgainst; t.points += g.points;
+    m.set(g.teamId, t);
+  }
+  return [...m.values()].map(({ points, ...t }) => ({ ...t, pointPct: t.gamesPlayed ? points / (2 * t.gamesPlayed) : 0 }));
 }
 
 // A player traded mid-week has one row per team: add them up.
@@ -218,16 +247,24 @@ export async function fetchWeek(monday: string): Promise<WeekView> {
   const season = seasonOf(monday);
   const inWeek = `gameTypeId=2 and gameDate>="${monday}" and gameDate<="${sunday} 23:59:59"`;
   // Season numbers as they stood at the end of that week, so old pages never drift.
-  const toSunday = `gameTypeId=2 and seasonId=${season} and gameDate<="${sunday} 23:59:59"`;
-  const [ws, ss, wg, sg, wt, standings] = await Promise.all([
+  // The API no longer takes a season and dates together: the season is the
+  // regular-season games since 1 September of its first year.
+  const toSunday = `gameTypeId=2 and gameDate>="${season.slice(0, 4)}-09-01" and gameDate<="${sunday} 23:59:59"`;
+  const [ws0, ss0, wg0, sg0, wt, skaterTeams, goalieTeams, standings] = await Promise.all([
     restAll<SkaterRow>('skater', inWeek, 'points'),
     restAll<SkaterRow>('skater', toSunday, 'points'),
     restAll<GoalieRow>('goalie', inWeek, 'gamesStarted'),
     restAll<GoalieRow>('goalie', toSunday, 'gamesStarted'),
     restAll<TeamRow>('team', inWeek, 'points'),
+    // Summed date-range rows carry no team: the season table supplies it.
+    seasonTeams('skater', season),
+    seasonTeams('goalie', season),
     fetch(`https://api-web.nhle.com/v1/standings/${sunday}`, { next: { revalidate: WEEK_CACHE }, signal: AbortSignal.timeout(10_000) })
       .then(r => (r.ok ? r.json() : { standings: [] })).catch(() => ({ standings: [] })),
   ]);
+  const withTeam = <R extends { playerId: number; teamAbbrevs: string }>(rows: R[], m: Map<number, string>) =>
+    rows.map(r => (r.teamAbbrevs ? r : { ...r, teamAbbrevs: m.get(r.playerId) ?? '' }));
+  const [ws, ss, wg, sg] = [withTeam(ws0, skaterTeams), withTeam(ss0, skaterTeams), withTeam(wg0, goalieTeams), withTeam(sg0, goalieTeams)];
   const teams: Record<string, TeamInfo> = {};
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   for (const t of (standings as { standings: any[] }).standings ?? []) {
