@@ -157,3 +157,39 @@ export function faqLd(faq: { q: string; a: string }[]) {
     mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   };
 }
+
+// ─── Sitemap focus ────────────────────────────────────────────────────────────
+// Googlebot cut us to ~10 requests a day after the slow week of 9–16 Nov 2026,
+// and 999 sitemap URLs sat in "Discovered – currently not indexed". The sitemap
+// now offers only pages that can win a search: the scoring leaders, the busiest
+// goalies, games around today and the latest recaps. Other pages stay live and
+// linked; they are just not pushed at the crawler.
+export const SITEMAP_TOP_SKATERS = 200;
+export const SITEMAP_TOP_GOALIES = 40;
+export const SITEMAP_GAME_DAYS = 3;   // games from 3 days back to 3 days ahead
+export const SITEMAP_RECAPS = 7;
+
+export type SitemapPlayer = { id: number; firstName: string; lastName: string; teamAbbrev?: string };
+
+// Skaters then goalies, first occurrence wins, capped per group.
+export function pickSitemapPlayers(skaters: SitemapPlayer[], goalies: SitemapPlayer[]): SitemapPlayer[] {
+  const seen = new Set<number>();
+  const out: SitemapPlayer[] = [];
+  const take = (list: SitemapPlayer[], max: number) => {
+    let n = 0;
+    for (const p of list) {
+      if (n >= max) break;
+      if (!p.firstName || !p.lastName || seen.has(p.id)) continue;
+      seen.add(p.id); out.push(p); n++;
+    }
+  };
+  take(skaters, SITEMAP_TOP_SKATERS);
+  take(goalies, SITEMAP_TOP_GOALIES);
+  return out;
+}
+
+// [first, last] game dates (YYYY-MM-DD, inclusive) offered in the sitemap.
+export function sitemapGameWindow(today: string): [string, string] {
+  const at = (d: number) => new Date(Date.parse(`${today}T12:00:00Z`) + d * 86_400_000).toISOString().slice(0, 10);
+  return [at(-SITEMAP_GAME_DAYS), at(SITEMAP_GAME_DAYS)];
+}

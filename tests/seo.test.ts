@@ -78,7 +78,7 @@ describe('parsePredictionDate', () => {
   });
 });
 
-import { predictionSitemapDates } from '@/lib/seo';
+import { predictionSitemapDates, pickSitemapPlayers, sitemapGameWindow, SITEMAP_TOP_SKATERS, SITEMAP_TOP_GOALIES } from '@/lib/seo';
 describe('predictionSitemapDates', () => {
   it('lists the last 7 and next 7 days around today', () => {
     const d = predictionSitemapDates('2026-10-22');
@@ -86,5 +86,25 @@ describe('predictionSitemapDates', () => {
     expect(d[0]).toBe('2026-10-15');
     expect(d[7]).toBe('2026-10-22');
     expect(d[14]).toBe('2026-10-29');
+  });
+});
+
+describe('sitemap focus', () => {
+  const p = (id: number, firstName = 'A', lastName = 'B') => ({ id, firstName, lastName });
+
+  it('takes skaters, then goalies, without duplicates or nameless rows', () => {
+    const out = pickSitemapPlayers([p(1), p(2), p(3, '', 'X')], [p(2), p(4)]);
+    expect(out.map(x => x.id)).toEqual([1, 2, 4]);
+  });
+
+  it('caps each group', () => {
+    const many = Array.from({ length: SITEMAP_TOP_SKATERS + 50 }, (_, i) => p(i + 1));
+    const goalies = Array.from({ length: SITEMAP_TOP_GOALIES + 10 }, (_, i) => p(10_000 + i));
+    expect(pickSitemapPlayers(many, goalies)).toHaveLength(SITEMAP_TOP_SKATERS + SITEMAP_TOP_GOALIES);
+  });
+
+  it('offers games from three days back to three days ahead', () => {
+    expect(sitemapGameWindow('2026-12-21')).toEqual(['2026-12-18', '2026-12-24']);
+    expect(sitemapGameWindow('2027-01-01')).toEqual(['2026-12-29', '2027-01-04']);
   });
 });

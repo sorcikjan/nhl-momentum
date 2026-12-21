@@ -16,6 +16,16 @@ async function get<T>(path: string, revalidate = 300, live = false): Promise<T> 
   return res.json();
 }
 
+// ─── Leaders ──────────────────────────────────────────────────────────────────
+
+type LeaderRow = { id: number; firstName: { default: string }; lastName: { default: string }; teamAbbrev?: string; value: number };
+
+// Season leaders in one category, best first (sitemap focus, daily cache).
+export async function getSeasonLeaders(kind: 'skater' | 'goalie', category: string, limit: number, season = currentSeason()) {
+  const data = await get<Record<string, LeaderRow[]>>(`/${kind}-stats-leaders/${season}/2?categories=${category}&limit=${limit}`, 86_400);
+  return (data[category] ?? []).map(r => ({ id: r.id, firstName: r.firstName.default, lastName: r.lastName.default, teamAbbrev: r.teamAbbrev }));
+}
+
 // ─── Schedules ────────────────────────────────────────────────────────────────
 
 export async function getSchedule(date: string) {
