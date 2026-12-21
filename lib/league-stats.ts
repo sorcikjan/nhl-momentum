@@ -113,15 +113,12 @@ export function skaterWindow(from: string, to: string): Promise<SkaterRow[]> {
 }
 
 // One skater's NHL regular seasons before `season`, summed into one row: his
-// career normal for the radar. Faceoffs are left out (defensemen have no row
-// there); any other report missing means no career rather than zeros.
+// career normal for the radar. Read from the table the pipeline builds once a
+// season (lib/career-base.ts): since Dec 2026 the NHL stats API no longer
+// answers a query for one player.
 export async function skaterCareerBefore(id: number, season: string): Promise<SkaterRow | null> {
-  const q = `isAggregate=true&cayenneExp=${encodeURIComponent(`playerId=${id} and gameTypeId=2 and seasonId<${season}`)}`;
-  const names = ['summary', 'realtime', 'timeonice', 'penalties', 'percentages'];
-  const reports = await Promise.all(names.map(n => report('skater', n, q, 604_800).catch(() => [])));
-  if (!reports.every(r => r.length)) return null;
-  const [summary, realtime, toi, penalties, percentages] = reports;
-  return mergeSkaters(summary, realtime, toi, penalties, percentages, []).find(r => r.id === id) ?? null;
+  const { readCareer } = await import('./career-base');
+  return readCareer(season, id);
 }
 
 export function goalieTable(season: string): Promise<GoalieRow[]> {

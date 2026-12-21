@@ -28,7 +28,7 @@ const handler: BackgroundHandler = async (event) => {
   // Which pages to render again afterwards (/api/revalidate): 'full' once a
   // day (the 08:00 run), otherwise the league-wide pages and recent games.
   const scope: 'full' | 'daily' | 'summary' = body.revalidate === 'full' || body.revalidate === 'daily' ? body.revalidate : 'summary';
-  const phases: string[] = body.phases ?? ['rosters', 'backfill', 'outcomes', 'outcomes-backfill', 'gamelogs', 'metrics', 'snapshots', 'odds', 'energy', 'extras', 'defense', 'assignments', 'recap', 'game-stories', 'prune'];
+  const phases: string[] = body.phases ?? ['rosters', 'backfill', 'outcomes', 'outcomes-backfill', 'gamelogs', 'metrics', 'snapshots', 'odds', 'energy', 'extras', 'defense', 'career', 'assignments', 'recap', 'game-stories', 'prune'];
   const dateParam: string = body.date ?? '';
   const dateSuffix = dateParam ? `&date=${dateParam}` : '';
 
@@ -296,6 +296,15 @@ const handler: BackgroundHandler = async (event) => {
       } while (remaining > 0 && calls < 2);
       log.push(`defense: ${added} games added (${html} from HTML reports), ${remaining} left, ${ranked} ranked${err ? ` err: ${err}` : ''}`);
     } catch (e) { log.push(`defense: exception ${e}`); }
+  }
+
+  // 13. Career table for the profile radar (lib/career-base.ts): once a season,
+  // a single cheap check every other night.
+  if (phases.includes('career')) {
+    try {
+      const r = await call(`${base}/api/ingest/career-base`, h, { timeoutMs: 290_000, retries: 0 });
+      log.push(`career: ${r.data?.skipped ? 'already built' : r.data?.saved != null ? `${r.data.saved} players saved` : `err: ${r.error ?? r.data?.error}`}`);
+    } catch (e) { log.push(`career: exception ${e}`); }
   }
 
   if (phases.includes('prune')) {
