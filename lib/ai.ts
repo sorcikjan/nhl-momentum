@@ -489,7 +489,28 @@ export function recapFactProblem(out: DailyRecapOutput, games: RecapGame[]): str
       if (!nicks.has(m[1])) return `wrong team name "${city} ${m[1]}" (should be ${[...nicks].map(n => `${city} ${n}`).join(' or ')})`;
     }
   }
-  return playerClaimProblem(text, games.flatMap(g => g.tallies ?? []));
+  return scoreClaimProblem(text, games) ?? playerClaimProblem(text, games.flatMap(g => g.tallies ?? []));
+}
+
+// Final scores claimed in the text ("a 5-1 win", "won 4-3 in overtime") must
+// be one of the night's finals. Running scores ("tied it 2-2", "a 3-1 lead")
+// are left alone: only a score followed by a result word counts. The story of
+// 2026-12-20 COL-SEA called a 5-4 overtime win "a 5-1 win" and nothing caught it.
+const RESULT_AFTER = /^\s*(?:(?:overtime|OT|shootout|road|home)\s+)?(win|victory|triumph|loss|defeat|decision|final)\b/i;
+const RESULT_BEFORE = /\b(won|beat|beats|defeated|edged|topped|downed|lost|fell)\s+(?:[A-Z][\w.'-]*\s+){0,3}$/;
+export function scoreClaimProblem(text: string, games: RecapGame[]): string | null {
+  const finals = new Set(games.map(g => `${Math.max(g.homeScore, g.awayScore)}-${Math.min(g.homeScore, g.awayScore)}`));
+  for (const m of text.matchAll(/(?<![\d:–-])(\d{1,2})\s?[-–]\s?(\d{1,2})(?![\d:–-])/g)) {
+    const at = m.index ?? 0;
+    const after = text.slice(at + m[0].length, at + m[0].length + 30);
+    const before = text.slice(Math.max(0, at - 60), at);
+    if (/^\s*-?on\b/i.test(after)) continue; // "5-on-3"
+    if (!RESULT_AFTER.test(after) && !RESULT_BEFORE.test(before)) continue;
+    const a = Number(m[1]), b = Number(m[2]);
+    const claim = `${Math.max(a, b)}-${Math.min(a, b)}`;
+    if (!finals.has(claim)) return `says the final score was ${m[0]}, but ${games.length === 1 ? `it was ${[...finals][0]}` : `no game ended ${claim}`}`;
+  }
+  return null;
 }
 
 const NUM: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };

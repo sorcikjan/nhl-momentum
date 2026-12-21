@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { playerClaimProblem, recapFactProblem, type RecapGame } from '@/lib/ai';
+import { playerClaimProblem, recapFactProblem, scoreClaimProblem, type RecapGame } from '@/lib/ai';
 
 const tallies = [
   { name: 'M. Celebrini', goals: 2, assists: 1 },
@@ -80,5 +80,25 @@ describe('recapFactProblem — team names', () => {
   it('still catches an invented name', () => {
     expect(check('The Buffalo Bills fell to Florida.')).toMatch(/Buffalo Bills/);
     expect(check('The New York Knicks won.')).toMatch(/New York Knicks/);
+  });
+});
+
+describe('scoreClaimProblem', () => {
+  const colSea: RecapGame = { awayTeam: 'SEA', homeTeam: 'COL', awayScore: 4, homeScore: 5, finish: 'OT', predictedCorrectly: null, homeWinProbability: null };
+  it('rejects a wrong final score (COL-SEA 2026-12-20)', () => {
+    expect(scoreClaimProblem('Nazem Kadri scored in overtime to give the Colorado Avalanche a 5-1 win over the Seattle Kraken.', [colSea])).toMatch(/5-1.*5-4/);
+  });
+  it('accepts the right final, either order, with OT', () => {
+    expect(scoreClaimProblem('a 5-4 overtime win', [colSea])).toBeNull();
+    expect(scoreClaimProblem('Seattle lost 4–5 in overtime', [colSea])).toBeNull();
+    expect(scoreClaimProblem('Colorado beat Seattle 5-4.', [colSea])).toBeNull();
+  });
+  it('leaves running scores, records and man advantages alone', () => {
+    expect(scoreClaimProblem('Makar tied it 2-2 and gave Colorado a 3-1 lead on a 5-on-3; they are 22-9-5.', [colSea])).toBeNull();
+  });
+  it('checks against every game of the night', () => {
+    const other: RecapGame = { awayTeam: 'OTT', homeTeam: 'CHI', awayScore: 5, homeScore: 2, predictedCorrectly: null, homeWinProbability: null };
+    expect(scoreClaimProblem('Ottawa won 5-2 and Colorado won 5-4.', [colSea, other])).toBeNull();
+    expect(scoreClaimProblem('a 6-2 win for Ottawa', [colSea, other])).toMatch(/no game ended 6-2/);
   });
 });
