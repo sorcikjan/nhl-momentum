@@ -13,7 +13,7 @@ export function GoalieHotBody({ view, updated }: { view: GoalieHotView; updated:
   const { rows, leagueSvPct } = view;
   const leader = rows[0];
   return (
-    <div className="flex flex-col gap-10 pb-20 lg:gap-14 lg:pb-0">
+    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-10 pb-20 lg:gap-14 lg:pb-0">
       <section data-section="goalies" className="flex flex-col gap-4">
         <SectionHeading
           as="h1" size="page"
@@ -24,7 +24,7 @@ export function GoalieHotBody({ view, updated }: { view: GoalieHotView; updated:
             : `Every goalie by goals saved over his last ${RECENT_STARTS} starts.`}
           right={<SectionLink href="/hot">Hottest players</SectionLink>}
         />
-        <div className="flex max-w-[720px] flex-col gap-4">
+        <div className="flex flex-col gap-4">
           <RankingTabs active="goalies" />
           {!rows.length || leagueSvPct == null ? (
             <p className="rounded-xl border p-6 text-sm" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}>Not enough starts yet this season.</p>
@@ -37,7 +37,7 @@ export function GoalieHotBody({ view, updated }: { view: GoalieHotView; updated:
 
       <section data-section="faq">
         <SectionHeading kicker="ABOUT THIS LIST" title="Questions, answered." right={<SectionLink href="/hot/defense">Best defense</SectionLink>} />
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3">
           {GOALIE_HOT_FAQ.map(f => (
             <div key={f.q} className="rounded-xl border px-5 py-4" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
               <h2 className="mb-1.5 text-[15px] font-extrabold" style={{ color: 'var(--text-bright)' }}>{f.q}</h2>

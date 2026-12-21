@@ -19,7 +19,7 @@ export const HEAT_FAQ = [
 export function HotBody({ view, updated }: { view: HotView; updated: string }) {
   const { leader, top, heatingUp, coolingOff, teams } = view;
   return (
-    <div className="flex flex-col gap-10 pb-20 lg:gap-14 lg:pb-0">
+    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-10 pb-20 lg:gap-14 lg:pb-0">
       <section data-section="index" className="flex flex-col gap-4">
         <SectionHeading
           as="h1" size="page"
@@ -28,7 +28,7 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
           sub="Heat ranks every skater by how often he scores right now: minutes on ice per point over his last five games. Fewer is hotter. Recalculated after every game night."
           right={leader ? <ShareButton path="/hot" text={hotShareText([{ name: `${leader.first} ${leader.last}`, heat: leader.heat }, ...top.slice(0, 2).map(p => ({ name: p.name, heat: p.valueHeat ?? 0 }))])} /> : undefined}
         />
-        <div className="flex max-w-[720px] flex-col gap-4">
+        <div className="flex flex-col gap-4">
           <RankingTabs active="attack" />
           {!leader ? (
             <p className="rounded-xl border p-6 text-sm" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}>Not enough games yet this season.</p>
@@ -39,7 +39,7 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
       </section>
 
       {(heatingUp.length > 0 || coolingOff.length > 0) && (
-        <section data-section="movers" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section data-section="movers" className="flex flex-col gap-10">
           <div>
             <SectionHeading as="h2" kicker="BREAKING OUT · L5 VS SEASON PACE" title="Heating up." sub="Furthest above their own season pace." />
             <PlayerList rows={heatingUp} />
@@ -54,7 +54,7 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
       {teams.length > 0 && (
         <section data-section="teams">
           <SectionHeading kicker="ALL 32 TEAMS" title="Who's hot on every team." sub="Each team's hottest skater right now." right={<SectionLink href="/hot/teams">Hottest teams</SectionLink>} />
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {teams.map(t => (
               <Link key={t.team} href={t.row.href} className="flex min-h-[52px] items-center gap-2.5 rounded-xl border px-3 py-2 transition-colors hover:bg-[var(--bg-hover)]" style={{ background: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}>
                 <TeamChip abbrev={t.team} size={26} />
@@ -69,11 +69,11 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
         </section>
       )}
 
-      <div className="max-w-[720px]"><BadgeLegend kind="attack" photo={leader?.photo} /></div>
+      <BadgeLegend kind="attack" photo={leader?.photo} />
 
       <section data-section="faq">
         <SectionHeading kicker="ABOUT HEAT" title="Questions, answered." right={<span className="flex gap-4"><SectionLink href="/hot/week">This week&apos;s hot &amp; cold</SectionLink><SectionLink href="/hot/defense">Best defense</SectionLink><SectionLink href="/hot/goalies">Hottest goalies</SectionLink></span>} />
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3">
           {HEAT_FAQ.map(f => (
             <div key={f.q} className="rounded-xl border px-5 py-4" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
               <h3 className="mb-1.5 text-[15px] font-extrabold" style={{ color: 'var(--text-bright)' }}>{f.q}</h3>
