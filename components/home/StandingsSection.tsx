@@ -1,4 +1,4 @@
-import { SectionHeading, SectionLink } from '@/components/ds';
+import { CardTabs, SectionHeading, SectionLink } from '@/components/ds';
 import { LeaderBoard } from '@/components/standings/LeaderBoard';
 import { StandingsTable, byGroup } from '@/components/standings/StandingsTable';
 import type { LeaderBoard as Board, StandingRow } from '@/lib/nhl-stats';
@@ -15,9 +15,10 @@ export function StandingsSection({ rows }: { rows: StandingRow[] }) {
         size="feature"
         right={<SectionLink href="/standings">Full standings</SectionLink>}
       />
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-        {byGroup(rows, 'conference').map(c => <StandingsTable key={c.name} caption={`${c.name} Conference`} rows={c.rows} />)}
-      </div>
+      {/* One conference at a time (compact homepage, 2026-12-21). */}
+      <CardTabs label="Conference" tabs={byGroup(rows, 'conference').map(c => ({
+        key: c.name.toLowerCase(), label: c.name, panel: <StandingsTable caption={`${c.name} Conference`} rows={c.rows} />,
+      }))} />
       <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Records and points: NHL.com, updated after every game. Heat: momentum., from the last five games.</p>
     </section>
   );
@@ -35,9 +36,9 @@ export function LeadersSection({ boards }: { boards: Board[] }) {
         size="feature"
         right={<SectionLink href="/stats">All stats</SectionLink>}
       />
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        {boards.map(b => <LeaderBoard key={b.key} board={b} showHeat={b.key !== 'savePctg'} />)}
-      </div>
+      <CardTabs label="Stat" tabs={boards.map(b => ({
+        key: `lead-${b.key}`, label: b.title, panel: <LeaderBoard board={b} showHeat={b.key !== 'savePctg'} />,
+      }))} />
     </section>
   );
 }

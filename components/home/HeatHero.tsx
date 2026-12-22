@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { PlayerList, SectionHeading, SectionLink, TeamChip } from '@/components/ds';
+import { CardTabs, MoreLink, PlayerCard, PlayerList, SectionHeading, SectionLink, TeamChip } from '@/components/ds';
 import type { HeatLeader } from '@/lib/home';
 import type { PlayerRowData } from '@/lib/player-row';
 import { minText, pointEvery } from '@/lib/heat';
@@ -89,21 +89,16 @@ export function HeatHero({ leader, leaders, heatingUp, coolingOff }: {
           sub={<>Heat ranks every player by how often he scores right now: minutes on ice per point over his last five games, recalculated after every game. {leader.first} {leader.last} leads with {pointEvery(leader.ppm)}. <Link href="/welcome" className="font-semibold" style={{ color: 'var(--heat)' }}>How Heat works</Link></>}
           right={<SectionLink href="/hot">Full Heat rankings</SectionLink>}
         />
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.25fr_1fr] lg:gap-6">
+        <div className="flex flex-col gap-3">
           <LeaderCard p={leader} />
-          <PlayerList rows={leaders.map(one)} />
+          {/* Compact homepage (2026-12-21): the next four, the rest one tap away. */}
+          <PlayerCard rows={leaders.slice(0, 4).map(one)} more={{ href: '/hot', label: 'Full Heat rankings' }} />
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div>
-          <SectionHeading as="h3" kicker="BREAKING OUT · L5 VS SEASON PACE" title="Heating up." sub="Scoring far more often than their own season." right={<SectionLink href="/hot">See all</SectionLink>} />
-          <PlayerList rows={heatingUp.map(vsSeason)} />
-        </div>
-        <div>
-          <SectionHeading as="h3" kicker="COOLING OFF · L5 VS SEASON PACE" title="Going cold." sub="Scoring far less often than their own season." right={<SectionLink href="/hot">See all</SectionLink>} />
-          <PlayerList rows={coolingOff.map(vsSeason)} />
-        </div>
-      </div>
+      <CardTabs label="Who is moving" tabs={[
+        { key: 'up', label: 'Heating up', panel: <><PlayerList dense rows={heatingUp.slice(0, 5).map(vsSeason)} /><MoreLink href="/hot" label="See all" /></> },
+        { key: 'cold', label: 'Going cold', panel: <><PlayerList dense rows={coolingOff.slice(0, 5).map(vsSeason)} /><MoreLink href="/hot" label="See all" /></> },
+      ]} />
     </section>
   );
 }

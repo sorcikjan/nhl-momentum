@@ -35,14 +35,15 @@ export function resultInterest(g: GameCardData): number {
 }
 
 // Finished games: the most interesting first (stable, so ties keep their order).
-export function splitResults(games: GameCardData[], visible = 3) {
+// Two in view (compact homepage, 2026-12-21), the rest one tap away.
+export function splitResults(games: GameCardData[], visible = 2) {
   const ranked = [...games].sort((x, y) => resultInterest(y) - resultInterest(x));
   return { top: ranked.slice(0, visible), rest: ranked.slice(visible) };
 }
 
 // Tonight: the game of the night and the most watchable in view; the rest stay
 // in schedule order.
-export function splitTonight(games: GameCardData[], visible = 3) {
+export function splitTonight(games: GameCardData[], visible = 2) {
   const top = [...games].sort((x, y) => Number(!!y.marquee) - Number(!!x.marquee) || (y.watchability ?? 0) - (x.watchability ?? 0)).slice(0, visible);
   const ids = new Set(top.map(g => g.id));
   return { top, rest: games.filter(g => !ids.has(g.id)) };

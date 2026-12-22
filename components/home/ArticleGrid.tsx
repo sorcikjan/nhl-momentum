@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { img } from '@/lib/img';
-import { Headshot, SectionHeading, SectionLink } from '@/components/ds';
+import { SectionHeading, SectionLink } from '@/components/ds';
 import type { GameStoryCard, NightStory } from '@/lib/stories';
 import type { Moment } from '@/lib/moments';
 import { BestGoals } from './BestGoals';
@@ -48,61 +48,37 @@ function NightCard({ n, stacked = false, className = '' }: { n: NightStory; stac
   );
 }
 
-// One game: its cover with the score, its story's headline and dek, its star.
-function GameCard({ g }: { g: GameStoryCard }) {
+// One game as a headline line: small cover, kicker, headline (compact
+// homepage, 2026-12-21: three big cards were two phone screens).
+function GameLine({ g }: { g: GameStoryCard }) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-[14px] border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-      <Link href={g.href} className="relative block aspect-video" style={{ background: 'var(--bg-raised)' }} aria-label={g.title}>
+    <Link href={g.href} className="flex min-h-[64px] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[var(--bg-hover)]">
+      <span className="relative block h-[54px] w-[96px] shrink-0 overflow-hidden rounded-lg" style={{ background: 'var(--bg-raised)' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img(g.image, 420)} alt={g.score} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-      </Link>
-      <Link href={g.href} className="flex flex-1 flex-col gap-2 px-[18px] pb-[18px] pt-4">
+        <img src={img(g.image, 200)} alt={g.score} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-[10px] font-bold" style={{ ...MONO, color: 'var(--heat)', letterSpacing: 1.2 }}>{g.kicker}</span>
-        <h3 className="text-[19px] font-extrabold leading-snug" style={{ color: 'var(--text-bright)', letterSpacing: '-0.02em', textWrap: 'pretty' }}>{g.title}</h3>
-        <p className="text-sm leading-relaxed" style={{ color: 'var(--text)' }}>{g.dek}</p>
-        {g.star && (
-          <span className="mt-auto flex items-center gap-2.5 border-t pt-2.5" style={{ borderColor: 'var(--border-soft)' }}>
-            <Headshot src={g.star.photo} name={g.star.name} team={g.star.team} size={30} />
-            <span className="min-w-0 flex-1 truncate text-[13px]" style={{ color: 'var(--text)' }}>
-              <span style={{ color: '#ffc94d' }}>★</span> <span className="font-bold" style={{ color: 'var(--text-bright)' }}>{g.star.name}</span> · {g.star.line}
-            </span>
-            <span className="text-[11px] font-bold" style={{ ...MONO, color: 'var(--heat)' }}>READ →</span>
-          </span>
-        )}
-      </Link>
-    </article>
+        <span className="text-[15px] font-bold leading-snug" style={{ color: 'var(--text-bright)', textWrap: 'pretty' }}>{g.title}</span>
+      </span>
+    </Link>
   );
 }
 
-// Last night in stories: the night recap, its best goals (clips), then the best games, each linking to
-// its game page (where its full story lives). Three game cards get their own
-// row under the night; one or two share the night's row, so a short night
-// doesn't leave a lone card under a wide box.
+// Last night in stories: the night recap, its best goals (clips), then the
+// best games as headline lines, each linking to its game page.
 export function ArticleGrid({ night, games, moments = [] }: { night: NightStory | null; games: GameStoryCard[]; moments?: Moment[] }) {
   if (!night) return null;
-  const heading = <SectionHeading kicker={`STORIES · ${night.scores.length} GAME${night.scores.length === 1 ? '' : 'S'}`} title="The night in stories." sub="What happened, told through the numbers." size="feature" right={<SectionLink href="/recaps">All stories</SectionLink>} />;
-  if (games.length === 1 || games.length === 2) {
-    return (
-      <section data-section="stories" className="flex flex-col gap-3.5">
-        {heading}
-        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
-          <NightCard n={night} stacked={games.length === 2} className={games.length === 1 ? 'lg:col-span-2' : ''} />
-          {games.map(g => <GameCard key={g.id} g={g} />)}
-        </div>
-        <BestGoals moments={moments} />
-      </section>
-    );
-  }
   return (
     <section data-section="stories" className="flex flex-col gap-3.5">
-      {heading}
+      <SectionHeading kicker={`STORIES · ${night.scores.length} GAME${night.scores.length === 1 ? '' : 'S'}`} title="The night in stories." sub="What happened, told through the numbers." size="feature" right={<SectionLink href="/recaps">All stories</SectionLink>} />
       <NightCard n={night} />
-      <BestGoals moments={moments} />
       {games.length > 0 && (
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {games.map(g => <GameCard key={g.id} g={g} />)}
+        <div className="flex flex-col divide-y overflow-hidden rounded-2xl border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+          {games.map(g => <div key={g.id} style={{ borderColor: 'var(--border-soft)' }}><GameLine g={g} /></div>)}
         </div>
       )}
+      <BestGoals moments={moments} />
     </section>
   );
 }
