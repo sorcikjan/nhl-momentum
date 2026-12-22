@@ -175,8 +175,10 @@ export function outOfLineup(roster: any[], played: Set<number>[], gpById: Map<nu
   for (const p of roster) {
     let missed = 0; while (missed < played.length && !played[missed].has(p.id)) missed++;
     if (missed === 0) continue;
-    const gp = gpById.get(p.id) ?? 0;
-    const none = gp === 0;
+    // Without the season table (NHL club-stats failed) we can't tell who has
+    // no games, so say only what the box scores show (bug 22 Dec 2026:
+    // Demidov and Kreider "no games this season" on the Canadiens page).
+    const none = gpById.size > 0 && (gpById.get(p.id) ?? 0) === 0;
     rows.push({
       name: fullName(p), href: urlOf(p), missed: none ? 99 : missed, long: none || missed >= played.length,
       note: none ? 'no games this season' : missed >= played.length ? `missed ${played.length}+ games` : `missed ${missed} game${missed === 1 ? '' : 's'}`,

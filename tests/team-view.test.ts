@@ -101,6 +101,8 @@ describe('team page — players', () => {
       { name: 'Matt Savoie', href: expect.stringMatching(/^\/players\//), note: 'no games this season', long: true },
     ]);
     expect(outOfLineup(roster, [], gp)).toEqual([]);
+    // No season table (club-stats failed): never claim "no games this season".
+    expect(outOfLineup(roster, played, new Map()).map(o => o.note)).toEqual(['missed 1 game', 'missed 3+ games']);
   });
   it('countries we have nation pages for, linked', () => {
     const n = nationGroups(fx.roster as any[]);
