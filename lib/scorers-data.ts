@@ -18,10 +18,23 @@ export const seasonOf = (d: string) => {
 };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-async function web(path: string): Promise<any> {
-  const res = await fetch(`${WEB}${path}`, { next: { revalidate: TTL }, signal: AbortSignal.timeout(10_000) } as RequestInit);
-  if (!res.ok) throw new Error(`NHL API ${res.status}: ${path}`);
-  return res.json();
+const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+// The NHL API answers 429 when a build renders many pages at once (the
+// 2026-12-22 deploy failed on a boxscore): wait and try again, a few times.
+async function web(path: string, tries = 4): Promise<any> {
+  for (let i = 0; ; i++) {
+    const res = await fetch(`${WEB}${path}`, { next: { revalidate: TTL }, signal: AbortSignal.timeout(10_000) } as RequestInit);
+    if (res.ok) return res.json();
+    if (i + 1 >= tries || (res.status !== 429 && res.status < 500)) throw new Error(`NHL API ${res.status}: ${path}`);
+    const after = Number(res.headers.get('retry-after'));
+    await wait(after > 0 && after <= 10 ? after * 1000 : 1500 * 2 ** i);
+  }
+}
+
+// A few at a time, not every boxscore at once.
+async function inBatches<T>(items: T[], size: number, fn: (x: T) => Promise<void>): Promise<void> {
+  for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(fn));
 }
 
 async function tonightGames(date: string): Promise<TonightGame[]> {
@@ -43,7 +56,7 @@ async function lastLineups(date: string, teams: Set<string>): Promise<Record<str
     }
   }
   const out: Record<string, number[]> = {};
-  await Promise.all([...new Set(lastGame.values())].map(async id => {
+  await inBatches([...new Set(lastGame.values())], 4, async id => {
     const b = await web(`/gamecenter/${id}/boxscore`);
     for (const side of ['awayTeam', 'homeTeam'] as const) {
       const abbrev = b[side]?.abbrev as string;
@@ -51,7 +64,7 @@ async function lastLineups(date: string, teams: Set<string>): Promise<Record<str
       const p = b.playerByGameStats?.[side] ?? {};
       out[abbrev] = [...(p.forwards ?? []), ...(p.defense ?? [])].map((x: any) => x.playerId);
     }
-  }));
+  });
   return out;
 }
 

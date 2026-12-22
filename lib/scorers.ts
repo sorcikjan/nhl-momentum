@@ -60,7 +60,9 @@ export type ScorerPick = {
   reason: string;
 };
 export type ScorerGame = { id: number; start: string; away: string; home: string; picks: ScorerPick[] };
-export type ScorersView = { date: string; games: ScorerGame[]; top: ScorerPick[] };
+// `pending`: the NHL API could not be read while the site was being built; the
+// page fills in on its next hourly refresh.
+export type ScorersView = { date: string; games: ScorerGame[]; top: ScorerPick[]; pending?: boolean };
 
 // The one sentence under a top pick: the strongest of the three reasons, in numbers.
 export function reasonFor(p: Pick<ScorerPick, 'pos' | 'gp' | 'goals' | 'shotsPerGame' | 'shootingPct' | 'leagueShootingPct' | 'shotsRankPct' | 'opp' | 'oppShotsAllowedRank'>): string {

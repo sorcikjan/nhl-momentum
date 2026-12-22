@@ -118,7 +118,9 @@ export function ScorersBody({ v, record }: { v: ScorersView; record: RecordSumma
         <p className="mt-1.5 text-[14px]" style={{ color: 'var(--text-muted)' }}>The NHL players most likely to score at least one goal.</p>
       </header>
 
-      {v.games.length === 0 ? (
+      {v.pending ? (
+        <p className="rounded-2xl border p-4 text-[14px]" style={CARD}>Tonight&apos;s chances are being calculated. Check back in a few minutes.</p>
+      ) : v.games.length === 0 ? (
         <p className="rounded-2xl border p-4 text-[14px]" style={CARD}>No NHL games tonight. The next slate shows up here on game day.</p>
       ) : (
         <>
