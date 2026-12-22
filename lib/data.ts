@@ -398,6 +398,10 @@ async function buildRankings() {
         pace: pacePct(r.momentum_ppm, r.season_ppm),
       }])) as Record<number, { games: number; goals: number; assists: number; pace: number | null }>,
     momentumLeaders: { skaters: momentumLeaderSkaters, goalies: momentumLeaderGoalies },
+    // Skaters who missed their team's last MISSED_OUT games (injured, scratched,
+    // in the minors): nation pages leave them out of "tonight".
+    sidelined: (sortedSkaters as Array<{ player_id: number; consecutive_games_missed?: number }>)
+      .filter(s => isSidelined(s.consecutive_games_missed)).map(s => s.player_id),
     hottestByTeam,
     sparklineSnapshots: (rawSparklines ?? []) as { player_id: number; calculated_at: string; momentum_ppm: number }[],
   };

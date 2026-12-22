@@ -42,7 +42,7 @@ export type NationText = {
     formKicker: string; formTitle: string; heatSub: string; perPoint: string;
     // `m` is minutes per point, already written ("12 min").
     vsLeague: string; leader: (name: string, m: string) => string; median: (m: string) => string; and: string;
-    howHeat: string; empty: string; notPlayed: string;
+    howHeat: string; empty: string; notPlayed: string; out: string;
     goalieKicker: string; goalieTitle: string; goalieSub: string; goalieAvg: (pct: string) => string; goalieEmpty: string;
     bestInNhl: string; allResults: string;
     title: string; description: string; snippetTail: string;
@@ -119,7 +119,7 @@ export const CS: NationText = {
     formKicker: 'FORMA · MINUTY NA BOD', formTitle: 'Kdo je ve formě.',
     heatSub: 'Heat = kolik minut na ledě hráči trvá jeden bod v posledních 5 zápasech (méně = lepší forma), procento je rozdíl proti jeho tempu v celé sezoně.', perPoint: 'na bod',
     vsLeague: 'Pro srovnání v NHL:', leader: (n, h) => `nejlepší formu má ${n} (bod každých ${h})`, median: m => `polovina hráčů ligy potřebuje na bod víc než ${m}`, and: 'a',
-    howHeat: 'Jak funguje Heat', empty: 'Zatím žádné zápasy.', notPlayed: 'V sezoně zatím nehráli',
+    howHeat: 'Jak funguje Heat', empty: 'Zatím žádné zápasy.', notPlayed: 'V sezoně zatím nehráli', out: 'Mimo sestavu 3 a více zápasů',
     goalieKicker: 'BRANKÁŘI · POSLEDNÍCH 5 STARTŮ', goalieTitle: 'Čeští gólmani.',
     goalieSub: 'Úspěšnost zákroků v posledních pěti startech, bilance výher, proher a proher po prodloužení.',
     goalieAvg: p => `Průměr NHL v sezoně: ${p}.`, goalieEmpty: 'Zatím žádné starty.',
@@ -172,7 +172,7 @@ export const SK: NationText = {
     formKicker: 'FORMA · MINÚTY NA BOD', formTitle: 'Kto je vo forme.',
     heatSub: 'Heat = koľko minút na ľade hráčovi trvá jeden bod v posledných 5 zápasoch (menej = lepšia forma), percento je rozdiel oproti jeho tempu v celej sezóne.', perPoint: 'na bod',
     vsLeague: 'Pre porovnanie v NHL:', leader: (n, h) => `najlepšiu formu má ${n} (bod každých ${h})`, median: m => `polovica hráčov ligy potrebuje na bod viac než ${m}`, and: 'a',
-    howHeat: 'Ako funguje Heat', empty: 'Zatiaľ žiadne zápasy.', notPlayed: 'V sezóne zatiaľ nehrali',
+    howHeat: 'Ako funguje Heat', empty: 'Zatiaľ žiadne zápasy.', notPlayed: 'V sezóne zatiaľ nehrali', out: 'Mimo zostavy 3 a viac zápasov',
     goalieKicker: 'BRANKÁRI · POSLEDNÝCH 5 ŠTARTOV', goalieTitle: 'Slovenskí brankári.',
     goalieSub: 'Úspešnosť zákrokov v posledných piatich štartoch, bilancia výhier, prehier a prehier po predĺžení.',
     goalieAvg: p => `Priemer NHL v sezóne: ${p}.`, goalieEmpty: 'Zatiaľ žiadne štarty.',
@@ -225,7 +225,7 @@ export const SV: NationText = {
     formKicker: 'FORM · MINUTER PER POÄNG', formTitle: 'Vem är i form.',
     heatSub: 'Heat = hur många minuter på isen en poäng tar de senaste 5 matcherna (färre = bättre form), procenten är skillnaden mot spelarens takt under hela säsongen.', perPoint: 'per poäng',
     vsLeague: 'Som jämförelse i NHL:', leader: (n, h) => `bäst form har ${n} (en poäng var ${h})`, median: m => `halva ligan behöver mer än ${m} per poäng`, and: 'och',
-    howHeat: 'Så fungerar Heat', empty: 'Inga matcher än.', notPlayed: 'Har inte spelat i säsongen än',
+    howHeat: 'Så fungerar Heat', empty: 'Inga matcher än.', notPlayed: 'Har inte spelat i säsongen än', out: 'Borta 3 matcher eller fler',
     goalieKicker: 'MÅLVAKTER · SENASTE 5 STARTERNA', goalieTitle: 'Svenska målvakter.',
     goalieSub: 'Räddningsprocent de senaste fem starterna, vinster, förluster och förluster efter förlängning.',
     goalieAvg: p => `NHL-snitt i säsongen: ${p}.`, goalieEmpty: 'Inga starter än.',
@@ -279,7 +279,7 @@ export const FI: NationText = {
     formKicker: 'VIRE · MINUUTTIA PER PISTE', formTitle: 'Kuka on vireessä.',
     heatSub: 'Heat = montako jääminuuttia yhteen pisteeseen kuluu viidessä viime ottelussa (vähemmän = parempi vire), prosentti on ero pelaajan koko kauden tahtiin.', perPoint: 'per piste',
     vsLeague: 'Vertailuksi NHL:ssä:', leader: (n, h) => `paras vire on pelaajalla ${n} (piste ${h} välein)`, median: m => `puolella liigan pelaajista pisteeseen kuluu yli ${m}`, and: 'ja',
-    howHeat: 'Miten Heat toimii', empty: 'Ei vielä otteluita.', notPlayed: 'Eivät ole vielä pelanneet tällä kaudella',
+    howHeat: 'Miten Heat toimii', empty: 'Ei vielä otteluita.', notPlayed: 'Eivät ole vielä pelanneet tällä kaudella', out: 'Poissa vähintään 3 ottelusta',
     goalieKicker: 'MAALIVAHDIT · VIISI VIIME OTTELUA', goalieTitle: 'Suomalaiset maalivahdit.',
     goalieSub: 'Torjuntaprosentti viidessä viime ottelussa, voitot, tappiot ja jatkoaikatappiot.',
     goalieAvg: p => `NHL:n keskiarvo tällä kaudella: ${p}.`, goalieEmpty: 'Ei vielä otteluita.',
@@ -336,7 +336,7 @@ function german(o: { people: [string, string]; adj: string; Adj: string; name: s
       formKicker: 'FORM · MINUTEN PRO PUNKT', formTitle: 'Wer in Form ist.',
       heatSub: 'Heat = wie viele Minuten Eiszeit ein Punkt in den letzten 5 Spielen dauert (weniger = bessere Form), der Prozentwert ist der Unterschied zu seinem Tempo in der ganzen Saison.', perPoint: 'pro Punkt',
       vsLeague: 'Zum Vergleich in der NHL:', leader: (n, h) => `die beste Form hat ${n} (ein Punkt alle ${h})`, median: m => `die Hälfte der Liga braucht mehr als ${m} pro Punkt`, and: 'und',
-      howHeat: 'So funktioniert Heat', empty: 'Noch keine Spiele.', notPlayed: 'In dieser Saison noch nicht gespielt',
+      howHeat: 'So funktioniert Heat', empty: 'Noch keine Spiele.', notPlayed: 'In dieser Saison noch nicht gespielt', out: 'Fehlt seit 3 oder mehr Spielen',
       goalieKicker: w('GOALIES · LETZTE 5 EINSÄTZE'), goalieTitle: `${o.Adj} Goalies.`,
       goalieSub: 'Fangquote in den letzten fünf Einsätzen, Siege, Niederlagen und Niederlagen nach Verlängerung.',
       goalieAvg: p => `NHL-Schnitt in der Saison: ${p}.`, goalieEmpty: 'Noch keine Einsätze.',
@@ -394,7 +394,7 @@ export const LV: NationText = {
     formKicker: 'FORMA · MINŪTES UZ PUNKTU', formTitle: 'Kurš ir formā.',
     heatSub: 'Heat = cik minūšu uz ledus vajag vienam punktam pēdējās 5 spēlēs (mazāk = labāka forma), procenti ir starpība pret viņa tempu visā sezonā.', perPoint: 'uz punktu',
     vsLeague: 'Salīdzinājumam NHL:', leader: (n, h) => `labākā forma ir ${n} (punkts ik pēc ${h})`, median: m => `pusei līgas spēlētāju punktam vajag vairāk nekā ${m}`, and: 'un',
-    howHeat: 'Kā darbojas Heat', empty: 'Vēl nav spēļu.', notPlayed: 'Šajā sezonā vēl nav spēlējuši',
+    howHeat: 'Kā darbojas Heat', empty: 'Vēl nav spēļu.', notPlayed: 'Šajā sezonā vēl nav spēlējuši', out: 'Nav spēlējuši 3 vai vairāk spēles',
     goalieKicker: 'VĀRTSARGI · PĒDĒJĀS 5 SPĒLES', goalieTitle: 'Latviešu vārtsargi.',
     goalieSub: 'Atvairīto metienu procents pēdējās piecās spēlēs, uzvaras, zaudējumi un zaudējumi papildlaikā.',
     goalieAvg: p => `NHL vidējais sezonā: ${p}.`, goalieEmpty: 'Vēl nav spēļu.',
@@ -445,7 +445,7 @@ export const DA: NationText = {
     formKicker: 'FORM · MINUTTER PR. POINT', formTitle: 'Hvem er i form.',
     heatSub: 'Heat = hvor mange minutter på isen et point tager i de seneste 5 kampe (færre = bedre form), procenten er forskellen fra hans tempo i hele sæsonen.', perPoint: 'pr. point',
     vsLeague: 'Til sammenligning i NHL:', leader: (n, h) => `bedst form har ${n} (et point hvert ${h})`, median: m => `halvdelen af ligaen skal bruge mere end ${m} pr. point`, and: 'og',
-    howHeat: 'Sådan virker Heat', empty: 'Ingen kampe endnu.', notPlayed: 'Har ikke spillet i sæsonen endnu',
+    howHeat: 'Sådan virker Heat', empty: 'Ingen kampe endnu.', notPlayed: 'Har ikke spillet i sæsonen endnu', out: 'Ude i 3 kampe eller flere',
     goalieKicker: 'MÅLMÆND · SENESTE 5 STARTER', goalieTitle: 'Danske målmænd.',
     goalieSub: 'Redningsprocent i de seneste fem starter, sejre, nederlag og nederlag efter forlængelse.',
     goalieAvg: p => `NHL-gennemsnit i sæsonen: ${p}.`, goalieEmpty: 'Ingen starter endnu.',
@@ -503,7 +503,7 @@ export function english(o: { people: [string, string]; adj: string }): NationTex
       formKicker: 'FORM · MINUTES PER POINT', formTitle: 'Who is hot.',
       heatSub: 'Heat = minutes on ice per point over the last 5 games (fewer = hotter); the % is the change against his pace for the whole season.', perPoint: 'per point',
       vsLeague: 'Across the NHL:', leader: (n, h) => `${n} has the best form (a point every ${h})`, median: m => `half the league needs more than ${m} per point`, and: 'and',
-      howHeat: 'How Heat works', empty: 'No games yet.', notPlayed: 'No games this season yet',
+      howHeat: 'How Heat works', empty: 'No games yet.', notPlayed: 'No games this season yet', out: 'Out for 3+ games',
       goalieKicker: 'GOALIES · LAST 5 STARTS', goalieTitle: `${o.adj} goalies.`,
       goalieSub: 'Save % over the last five starts, wins, losses and OT losses.',
       goalieAvg: p => `NHL average this season: ${p}.`, goalieEmpty: 'No starts yet.',

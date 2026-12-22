@@ -119,6 +119,7 @@ export function NationBody({ n, data, updated }: { n: Nation; data: NationData; 
           <div className="grid gap-3 lg:grid-cols-2">
             {tonight.games.map(g => <TonightCard key={g.href} g={g} n={n} />)}
           </div>
+          {data.out.length > 0 && <div className="mt-3"><Note>{ui.out}: {data.out.join(', ')}.</Note></div>}
         </section>
       )}
 

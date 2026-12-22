@@ -104,3 +104,11 @@ describe('nation page', () => {
     expect(LVA.t.count(11, 'point')).toBe('11 punkti');
   });
 });
+
+describe('dated nation title', () => {
+  it('puts the day after the nation name', async () => {
+    const { datedTitle } = await import('@/components/nation/nation-page');
+    expect(datedTitle('Češi v NHL – výsledky, góly a forma českých hráčů', '23. 12.')).toBe('Češi v NHL 23. 12.: výsledky, góly a forma českých hráčů');
+    expect(datedTitle('Plain title', '12/23')).toBe('Plain title 12/23');
+  });
+});
