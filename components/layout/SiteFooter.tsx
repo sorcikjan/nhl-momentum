@@ -27,6 +27,7 @@ export function SiteFooter() {
       </nav>
       <nav className="flex flex-wrap gap-5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
         <Link href="/predictions" className="hover:text-[var(--text-bright)]">Tonight&apos;s predictions</Link>
+        <Link href="/goal-scorers" className="hover:text-[var(--text-bright)]">Who scores tonight</Link>
         <Link href="/about#heat" className="hover:text-[var(--text-bright)]">How Heat works</Link>
         <Link href="/about" className="hover:text-[var(--text-bright)]">About</Link>
         <Link href="/accuracy" className="hover:text-[var(--text-bright)]">Methodology</Link>
