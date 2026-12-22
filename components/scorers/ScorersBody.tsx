@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Headshot, TeamChip } from '@/components/ds';
-import { RECORD, type ScorerGame, type ScorerPick, type ScorersView } from '@/lib/scorers';
+import type { ScorerGame, ScorerPick, ScorersView } from '@/lib/scorers';
+import type { RecordSummary } from '@/lib/scorers-record';
 import { mugshot } from '@/lib/scorers-data';
 import { slugify } from '@/lib/urls';
 
@@ -15,16 +16,19 @@ const href = (p: ScorerPick) => `/players/${p.id}/${slugify(p.name)}`;
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).replace(':00', '');
 const lastName = (n: string) => n.split(' ').slice(1).join(' ') || n;
 
-export const SCORERS_FAQ = [
-  {
-    q: 'How accurate are these chances?',
-    a: `Since Nov 1, the ten likeliest scorers each night scored ${RECORD.topTenScoredPct}% of the time; an average NHL skater scores in ${RECORD.leagueScoredPct}% of his games. When we give players 20–25%, they score about 22% of the time; at 40–45%, about 41%. Checked on ${RECORD.playerGames.toLocaleString('en-US')} player games.`,
-  },
-  {
-    q: 'How is the chance to score worked out?',
-    a: 'How often a player shoots, times how often his shots go in, adjusted for how many shots tonight\'s opponent allows. A player with few games is pulled toward the league average for his position. Recent form, the opposing goalie and home ice were tested and did not make the numbers more accurate. Even a 45% player goes without a goal more often than not.',
-  },
-];
+export function scorersFaq(r: RecordSummary) {
+  const cal = r.calibration.map(c => `when we give players ${c.said}, they score about ${c.happened}% of the time`).join('; ');
+  return [
+    {
+      q: 'How accurate are these chances?',
+      a: `Since ${r.sinceLabel}, the ten likeliest scorers each night scored ${r.topTenPct}% of the time; the average player on these pages scores in ${r.basePct}% of his games.${cal ? ` ${cal[0].toUpperCase()}${cal.slice(1)}.` : ''} ${r.live ? `Graded every night on ${r.playerGames.toLocaleString('en-US')} player games.` : `Tested on ${r.playerGames.toLocaleString('en-US')} player games with only what was known before each game; the nightly record takes over after two weeks.`}`,
+    },
+    {
+      q: 'How is the chance to score worked out?',
+      a: 'How often a player shoots, times how often his shots go in, adjusted for how many shots tonight\'s opponent allows. A player with few games is pulled toward the league average for his position. Recent form, the opposing goalie and home ice were tested and did not make the numbers more accurate. Even a 45% player goes without a goal more often than not.',
+    },
+  ];
+}
 
 function Pick({ p, first, date }: { p: ScorerPick; first: boolean; date: string }) {
   const size = first ? 72 : 56;
@@ -85,7 +89,24 @@ function GameRow({ g, date }: { g: ScorerGame; date: string }) {
   );
 }
 
-export function ScorersBody({ v }: { v: ScorersView }) {
+// Last night's top 10, each marked if he scored: the record, one night at a time.
+function LastNight({ n }: { n: NonNullable<RecordSummary['lastNight']> }) {
+  const hits = n.top.filter(p => p.scored).length;
+  return (
+    <div className="flex flex-wrap gap-1.5 pb-3 text-[12px]">
+      <span className="py-1 pr-1" style={{ color: 'var(--text-muted)' }}>{monthLabel(n.date)}: {hits} of our top {n.top.length} scored</span>
+      {n.top.map(p => (
+        <span key={p.id} className="rounded-full px-2.5 py-1" style={{ background: 'var(--bg-raised)', boxShadow: p.scored ? 'inset 0 0 0 1px var(--green)' : undefined, color: p.scored ? 'var(--text-bright)' : undefined }}>
+          {lastName(p.name)}{p.scored ? ' ✓' : ''}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const monthLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+export function ScorersBody({ v, record }: { v: ScorersView; record: RecordSummary }) {
   const label = new Date(`${v.date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-5 px-1 pb-20 pt-2">
@@ -106,8 +127,8 @@ export function ScorersBody({ v }: { v: ScorersView }) {
           </section>
 
           <section className="flex items-center gap-3 rounded-2xl border px-4 py-3 text-[13.5px]" style={CARD}>
-            <b className="shrink-0 text-[24px] font-black" style={{ color: 'var(--green)' }}>{RECORD.topTenScoredPct}%</b>
-            <span>Our top 10 scored on {RECORD.topTenScoredPct}% of nights since Nov 1. An average player scores on {RECORD.leagueScoredPct}%.</span>
+            <b className="shrink-0 text-[24px] font-black" style={{ color: 'var(--green)' }}>{record.topTenPct}%</b>
+            <span>Our top 10 scored {record.topTenPct}% of the time since {record.sinceLabel}. An average player scores in {record.basePct}% of games.</span>
           </section>
 
           <section>
@@ -120,10 +141,11 @@ export function ScorersBody({ v }: { v: ScorersView }) {
         </>
       )}
 
-      {SCORERS_FAQ.map(f => (
+      {scorersFaq(record).map((f, i) => (
         <details key={f.q} className="rounded-2xl border px-4" style={CARD}>
           <summary className="flex min-h-[46px] cursor-pointer items-center text-[14px] font-bold" style={{ color: 'var(--text-bright)' }}>{f.q}</summary>
           <p className="pb-3 text-[13px]">{f.a}</p>
+          {i === 0 && record.lastNight && <LastNight n={record.lastNight} />}
         </details>
       ))}
       <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>

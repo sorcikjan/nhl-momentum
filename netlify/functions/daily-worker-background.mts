@@ -28,7 +28,7 @@ const handler: BackgroundHandler = async (event) => {
   // Which pages to render again afterwards (/api/revalidate): 'full' once a
   // day (the 08:00 run), otherwise the league-wide pages and recent games.
   const scope: 'full' | 'daily' | 'summary' = body.revalidate === 'full' || body.revalidate === 'daily' ? body.revalidate : 'summary';
-  const phases: string[] = body.phases ?? ['rosters', 'backfill', 'outcomes', 'outcomes-backfill', 'gamelogs', 'metrics', 'snapshots', 'odds', 'energy', 'extras', 'defense', 'career', 'assignments', 'recap', 'game-stories', 'prune'];
+  const phases: string[] = body.phases ?? ['rosters', 'backfill', 'outcomes', 'outcomes-backfill', 'gamelogs', 'metrics', 'snapshots', 'odds', 'energy', 'extras', 'defense', 'career', 'scorers', 'assignments', 'recap', 'game-stories', 'prune'];
   const dateParam: string = body.date ?? '';
   const dateSuffix = dateParam ? `&date=${dateParam}` : '';
 
@@ -305,6 +305,15 @@ const handler: BackgroundHandler = async (event) => {
       const r = await call(`${base}/api/ingest/career-base`, h, { timeoutMs: 290_000, retries: 0 });
       log.push(`career: ${r.data?.skipped ? 'already built' : r.data?.saved != null ? `${r.data.saved} players saved` : `err: ${r.error ?? r.data?.error}`}`);
     } catch (e) { log.push(`career: exception ${e}`); }
+  }
+
+  // 14. Goal scorers' track record (lib/scorers-record.ts): grade last night's
+  // saved chances, save tonight's. Two ops_state rows, NHL API otherwise.
+  if (phases.includes('scorers')) {
+    try {
+      const r = await call(`${base}/api/ingest/scorers`, h, { timeoutMs: 110_000, retries: 0 });
+      log.push(`scorers: ${r.data && !r.data.error ? `graded ${JSON.stringify(r.data.graded)}, saved ${JSON.stringify(r.data.saved)}` : `err: ${r.error ?? r.data?.error}`}`);
+    } catch (e) { log.push(`scorers: exception ${e}`); }
   }
 
   if (phases.includes('prune')) {

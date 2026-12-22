@@ -85,13 +85,14 @@ async function teamDefense(season: string, date: string): Promise<Record<string,
 }
 
 // Tonight in New York. An API failure throws, so ISR keeps the last good page.
-export async function fetchScorers(date = etDate()): Promise<ScorersView> {
+// perGame: picks kept per game (the page shows 5; the nightly record keeps all).
+export async function fetchScorers(date = etDate(), perGame = 5): Promise<ScorersView> {
   const games = await tonightGames(date);
   if (!games.length) return { date, games: [], top: [] };
   const season = seasonOf(date);
   const teams = new Set(games.flatMap(g => [g.away, g.home]));
   const [skaters, lineups, defense] = await Promise.all([seasonSkaters(season), lastLineups(date, teams), teamDefense(season, date)]);
-  return buildScorers({ date, games, season: skaters, lineups, defense });
+  return buildScorers({ date, games, season: skaters, lineups, defense }, perGame);
 }
 
 export const mugshot = (id: number, team: string, date: string) => `https://assets.nhle.com/mugs/nhl/${seasonOf(date)}/${team}/${id}.png`;
