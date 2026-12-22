@@ -8,12 +8,18 @@ const BASE = 'https://api-web.nhle.com/v1';
 // In API routes (the pipeline) cached for `revalidate` (5 min unless the caller
 // says otherwise); in page renders as long as the page (lib/cache-policy.ts),
 // unless `live` (a game being played).
+// A 429 or 5xx is retried twice with a short wait: after a deploy many pages
+// render at once and the NHL API rate-limits them (22 Dec 2026: team pages
+// lost their season table and called regulars "no games this season").
 async function get<T>(path: string, revalidate = 300, live = false): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
-    next: externalCache(revalidate, { live }),
-  });
-  if (!res.ok) throw new Error(`NHL API ${res.status}: ${path}`);
-  return res.json();
+  for (let i = 0; ; i++) {
+    const res = await fetch(`${BASE}${path}`, {
+      next: externalCache(revalidate, { live }),
+    });
+    if (res.ok) return res.json();
+    if (i >= 2 || (res.status !== 429 && res.status < 500)) throw new Error(`NHL API ${res.status}: ${path}`);
+    await new Promise(r => setTimeout(r, 1000 * 2 ** i));
+  }
 }
 
 // ─── Leaders ──────────────────────────────────────────────────────────────────
