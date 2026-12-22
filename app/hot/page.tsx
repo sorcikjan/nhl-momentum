@@ -17,7 +17,9 @@ export const revalidate = 86400; // backstop: pages change on /api/revalidate (l
 // One read of the saved rankings per render, shared by metadata and page.
 const rankingsOnce = cache(() => fetchRankings().catch(() => null));
 
-const TITLE = "Who's Hot in the NHL Right Now? Hottest Players, Last 5 Games | momentum.";
+// The homepage owns "who's hot in the NHL right now"; this page answers
+// "hottest NHL players", the full ranking.
+const TITLE = 'Hottest NHL Players Right Now — Every Skater Ranked, Last 5 Games | momentum.';
 const DESCRIPTION = "Who's hot in the NHL right now: every skater ranked by how often he scores, a point every so many minutes on ice over his last five games, who's heating up, who's going cold, and the hottest player on every team.";
 
 // The answer first (agentic-web research 2026-12-22: assistants cite pages
@@ -32,8 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: TITLE },
     description,
     alternates: { canonical: `${SITE_URL}/hot` },
-    openGraph: { title: "Who's hot in the NHL right now — momentum.", description },
-    twitter: { card: 'summary_large_image', title: "Who's hot in the NHL right now — momentum.", images: [SHARE_IMAGE.url] },
+    openGraph: { title: 'Hottest NHL players right now — momentum.', description },
+    twitter: { card: 'summary_large_image', title: 'Hottest NHL players right now — momentum.', images: [SHARE_IMAGE.url] },
   };
 }
 
