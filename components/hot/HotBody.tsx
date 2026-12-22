@@ -1,5 +1,6 @@
 import { PlayerList, SectionHeading, SectionLink, TeamChip } from '@/components/ds';
-import { BadgeLegend, RankingBoard, RankingTabs } from '@/components/ranking/RankingBoard';
+import { BadgeLegend, RankingTabs } from '@/components/ranking/RankingBoard';
+import { HeatBoardFilter } from '@/components/ranking/HeatBoardFilter';
 import { attackEntries } from '@/lib/ranking-board';
 import ShareButton from '@/components/ui/ShareButton';
 import { heatColor } from '@/lib/heat';
@@ -28,12 +29,17 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
           sub="Heat ranks every skater by how often he scores right now: minutes on ice per point over his last five games. Fewer is hotter. Recalculated after every game night."
           right={leader ? <ShareButton path="/hot" text={hotShareText([{ name: `${leader.first} ${leader.last}`, heat: leader.heat }, ...top.slice(0, 2).map(p => ({ name: p.name, heat: p.valueHeat ?? 0 }))])} /> : undefined}
         />
+        {view.updated && (
+          <p className="flex items-center gap-2 self-start rounded-full border px-3 py-1 text-[12px]" style={{ borderColor: 'var(--border-soft)', color: 'var(--text-muted)' }}>
+            <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: '#3ecf8e' }} />{view.updated}
+          </p>
+        )}
         <div className="flex flex-col gap-4">
           <RankingTabs active="attack" />
           {!leader ? (
             <p className="rounded-xl border p-6 text-sm" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}>Not enough games yet this season.</p>
           ) : (
-            <RankingBoard kind="attack" entries={attackEntries(view)} />
+            <HeatBoardFilter entries={attackEntries(view)} />
           )}
         </div>
       </section>
