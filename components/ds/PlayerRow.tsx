@@ -9,18 +9,22 @@ const TONE: Record<RowTone, string> = { rise: 'var(--rise)', cold: 'var(--cold)'
 
 // The one player row for every list: mark · photo · name / team · pos · last 5 ·
 // chip · number. Heat (minutes per point) takes the Heat colour; others (goalie SV%) are cold blue.
-export function PlayerRow({ r }: { r: PlayerRowData }) {
+// `dense`: a line inside a shared card (compact homepage, 2026-12-21), no box
+// of its own and a smaller photo; the list draws the dividers.
+export function PlayerRow({ r, dense = false }: { r: PlayerRowData; dense?: boolean }) {
   const ringed = shownRanks(r.ranks).length > 0;
   // The ring carries his place: a mark that only repeats a number goes.
   const mark = ringed && /^\d+$/.test(r.mark) ? null : r.mark;
   return (
     <Link
       href={r.href}
-      className="flex min-h-[52px] items-center gap-2.5 rounded-xl border px-3 py-2 transition-colors hover:bg-[var(--bg-hover)] lg:gap-3 lg:px-3.5"
-      style={{ background: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
+      className={dense
+        ? 'flex min-h-[48px] items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-[var(--bg-hover)] lg:gap-3 lg:px-3.5'
+        : 'flex min-h-[52px] items-center gap-2.5 rounded-xl border px-3 py-2 transition-colors hover:bg-[var(--bg-hover)] lg:gap-3 lg:px-3.5'}
+      style={dense ? undefined : { background: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
     >
       {mark != null && <span className="w-4 shrink-0 text-xs font-bold" style={{ ...MONO, color: r.markTone ? TONE[r.markTone] : 'var(--text-muted)' }}>{mark}</span>}
-      <RankRing src={r.photo} name={r.name} team={r.team} size={42} ranks={r.ranks} />
+      <RankRing src={r.photo} name={r.name} team={r.team} size={dense ? 34 : 42} ranks={r.ranks} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-sm font-bold" style={{ color: 'var(--text-bright)' }}>{r.name}</span>
         <span className="truncate text-xs" style={{ color: 'var(--text)' }}>
@@ -49,12 +53,38 @@ export function PlayerRow({ r }: { r: PlayerRowData }) {
   );
 }
 
-export function PlayerList({ rows, empty = 'Not enough games yet.' }: { rows: PlayerRowData[]; empty?: string }) {
-  if (!rows.length) return <p className="py-3 text-sm" style={{ color: 'var(--text-muted)' }}>{empty}</p>;
+export function PlayerList({ rows, empty = 'Not enough games yet.', dense = false }: { rows: PlayerRowData[]; empty?: string; dense?: boolean }) {
+  if (!rows.length) return <p className="px-3 py-3 text-sm" style={{ color: 'var(--text-muted)' }}>{empty}</p>;
+  if (dense) {
+    return (
+      <div className="flex flex-col divide-y" style={{ borderColor: 'var(--border-soft)' }}>
+        {rows.map(r => <div key={r.playerId} style={{ borderColor: 'var(--border-soft)' }}><PlayerRow r={r} dense /></div>)}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-2">
       {rows.map(r => <PlayerRow key={r.playerId} r={r} />)}
     </div>
+  );
+}
+
+// A dense list in its own card, with an optional "all" link at the bottom.
+export function PlayerCard({ rows, more }: { rows: PlayerRowData[]; more?: { href: string; label: string } }) {
+  return (
+    <div className="overflow-hidden rounded-2xl border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+      <PlayerList rows={rows} dense />
+      {more && <MoreLink {...more} />}
+    </div>
+  );
+}
+
+export function MoreLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className="flex min-h-[44px] items-center justify-center border-t text-[12px] font-bold uppercase transition-colors hover:bg-[var(--bg-hover)]"
+      style={{ ...MONO, borderColor: 'var(--border-soft)', color: 'var(--heat)', letterSpacing: 0.5 }}>
+      {label} →
+    </Link>
   );
 }
 

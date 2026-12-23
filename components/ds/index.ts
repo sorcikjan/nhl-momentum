@@ -14,4 +14,5 @@ export { FormStreak } from './FormStreak';
 export { ScoreRow } from './ScoreRow';
 export { ArchetypeBadge } from './ArchetypeBadge';
 export { HeatPulseMark } from './HeatPulseMark';
-export { PlayerRow, PlayerList, SectionLink } from './PlayerRow';
+export { PlayerRow, PlayerList, PlayerCard, MoreLink, SectionLink } from './PlayerRow';
+export { CardTabs, type CardTab } from './CardTabs';
