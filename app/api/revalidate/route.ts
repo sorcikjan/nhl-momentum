@@ -27,7 +27,9 @@ import { NHL_TAG } from '@/lib/cache-policy';
 // A full sweep on every run had crawlers re-render ~2,500 pages from the
 // database up to 6 times a day.
 
-const SUMMARY_PATHS = ['/sitemap.xml', '/', '/games', '/rankings', '/standings', '/stats', '/hot', '/hot/teams', '/hot/goalies', '/hot/defense', '/playoffs', '/accuracy', ...Object.values(NATIONS).flatMap(n => [n.path, ...topicPaths(n, currentSeason())])];
+// /predictions too: on a day without games nothing else renders it again, and
+// it kept calling yesterday's games "tonight" (23 Dec 2026).
+const SUMMARY_PATHS = ['/sitemap.xml', '/', '/games', '/predictions', '/rankings', '/standings', '/stats', '/hot', '/hot/teams', '/hot/goalies', '/hot/defense', '/playoffs', '/accuracy', ...Object.values(NATIONS).flatMap(n => [n.path, ...topicPaths(n, currentSeason())])];
 
 const RANKINGS_BUDGET_MS = 15_000;
 
