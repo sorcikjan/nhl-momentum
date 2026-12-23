@@ -10,11 +10,11 @@ const MONO = { fontFamily: 'var(--font-geist-mono), ui-monospace, monospace' } a
 // Every column must fit a 390 px phone (no sideways scroll, Heat stays visible):
 // on phones the streak, last 10 and the Heat bar drop out, the Heat number stays.
 export function StandingsTable({ caption, rows, detail = false }: { caption: string; rows: StandingRow[]; detail?: boolean }) {
-  const th = 'px-1.5 pb-2 pt-1.5 font-bold text-right sm:px-2';
+  const th = 'px-1 pb-2 pt-1.5 font-bold text-right sm:px-2';
   const wide = 'hidden sm:table-cell';
   return (
     <div className="overflow-hidden rounded-[14px] border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-      <table className="w-full border-collapse text-[13px]">
+      <table className="w-full border-collapse text-[12px] sm:text-[13px]">
         <caption className="px-4 pb-2.5 pt-3.5 text-left text-[15px] font-extrabold" style={{ color: 'var(--text-bright)' }}>{caption}</caption>
         <thead>
           <tr className="text-[10px]" style={{ ...MONO, color: 'var(--text-muted)', letterSpacing: 0.8 }}>
@@ -35,15 +35,15 @@ export function StandingsTable({ caption, rows, detail = false }: { caption: str
               <td className="py-[7px] pl-3 pr-1 text-[11px] sm:pl-4 sm:pr-2" style={{ ...MONO, color: 'var(--text-muted)' }}>{i + 1}</td>
               <td className="px-1.5 py-[7px] sm:px-2">
                 {t.href
-                  ? <Link href={t.href} className="flex items-center gap-2 font-semibold hover:underline" style={{ color: 'var(--text-bright)' }}><TeamChip abbrev={t.abbrev} size={22} />{t.name}</Link>
-                  : <span className="flex items-center gap-2 font-semibold" style={{ color: 'var(--text-bright)' }}><TeamChip abbrev={t.abbrev} size={22} />{t.name}</span>}
+                  ? <Link href={t.href} className="flex items-center gap-1.5 font-semibold sm:gap-2 hover:underline" style={{ color: 'var(--text-bright)' }}><TeamChip abbrev={t.abbrev} size={22} />{t.name}</Link>
+                  : <span className="flex items-center gap-1.5 font-semibold sm:gap-2" style={{ color: 'var(--text-bright)' }}><TeamChip abbrev={t.abbrev} size={22} />{t.name}</span>}
               </td>
-              <td className="px-1.5 py-[7px] text-right tabular-nums sm:px-2" style={{ color: 'var(--text)' }}>{t.gp}</td>
-              <td className="px-1.5 py-[7px] text-right tabular-nums sm:px-2" style={{ color: 'var(--text)' }}>{t.w}-{t.l}-{t.otl}</td>
-              <td className="px-1.5 py-[7px] text-right font-extrabold sm:px-2 tabular-nums" style={{ color: 'var(--text-bright)' }}>{t.pts}</td>
-              {detail && <td className="px-1.5 py-[7px] text-right tabular-nums sm:px-2" style={{ color: 'var(--text)' }}>{t.gd > 0 ? `+${t.gd}` : t.gd}</td>}
-              {detail && <td className={`px-1.5 py-[7px] text-right tabular-nums sm:px-2 ${wide}`} style={{ color: 'var(--text)' }}>{t.l10}</td>}
-              <td className={`px-1.5 py-[7px] text-right text-[11px] sm:px-2 ${wide}`} style={{ ...MONO, color: 'var(--text)' }}>{t.streak}</td>
+              <td className="px-1 py-[7px] text-right tabular-nums sm:px-2" style={{ color: 'var(--text)' }}>{t.gp}</td>
+              <td className="px-1 py-[7px] text-right tabular-nums sm:px-2" style={{ color: 'var(--text)' }}>{t.w}-{t.l}-{t.otl}</td>
+              <td className="px-1 py-[7px] text-right font-extrabold sm:px-2 tabular-nums" style={{ color: 'var(--text-bright)' }}>{t.pts}</td>
+              {detail && <td className="px-1 py-[7px] text-right tabular-nums sm:px-2" style={{ color: 'var(--text)' }}>{t.gd > 0 ? `+${t.gd}` : t.gd}</td>}
+              {detail && <td className={`px-1 py-[7px] text-right tabular-nums sm:px-2 ${wide}`} style={{ color: 'var(--text)' }}>{t.l10}</td>}
+              <td className={`px-1 py-[7px] text-right text-[11px] sm:px-2 ${wide}`} style={{ ...MONO, color: 'var(--text)' }}>{t.streak}</td>
               <td className="py-[7px] pl-1.5 pr-3 sm:pl-2 sm:pr-4">
                 {t.heat == null ? <span className="block text-right" style={{ color: 'var(--text-muted)' }}>–</span> : (
                   <span className="flex items-center justify-end gap-2">
