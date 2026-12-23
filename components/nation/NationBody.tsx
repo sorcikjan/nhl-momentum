@@ -119,10 +119,11 @@ export function NationBody({ n, data, updated }: { n: Nation; data: NationData; 
           <div className="grid gap-3 lg:grid-cols-2">
             {tonight.games.map(g => <TonightCard key={g.href} g={g} n={n} />)}
           </div>
+          {data.out.length > 0 && <div className="mt-3"><Note>{ui.out}: {data.out.join(', ')}.</Note></div>}
         </section>
       )}
 
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
         <section data-section="nation-heat">
           <SectionHeading kicker={ui.formKicker} title={ui.formTitle}
             sub={skaterSub}

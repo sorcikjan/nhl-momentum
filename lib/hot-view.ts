@@ -5,10 +5,14 @@ import { heatLeader, type HeatLeader } from '@/lib/home';
 import { skaterRow, type PlayerRowData } from '@/lib/player-row';
 import { pacePct } from '@/lib/player-row';
 import { ranksOf, type RankMaps } from '@/lib/rank-maps';
+import { newestCalculatedAt, updatedStamp, whyLine } from '@/lib/hot-why';
 
 export type TeamHot = { team: string; teamName: string; row: PlayerRowData };
 export type HotView = {
-  leader: HeatLeader | null; top: PlayerRowData[]; more: PlayerRowData[];
+  // `why`: one sentence on why he is up there (lib/hot-why.ts).
+  leader: (HeatLeader & { why?: string }) | null; top: PlayerRowData[]; more: PlayerRowData[];
+  // "Updated Tue 6:40 AM ET", from the newest snapshot in the list.
+  updated?: string | null;
   heatingUp: PlayerRowData[]; coolingOff: PlayerRowData[]; teams: TeamHot[];
 };
 
@@ -19,10 +23,12 @@ export function hotView(r: { momentumLeaders?: { skaters?: any[] }; breakoutWatc
   const maps: RankMaps = { attack: r?.heatRankByPlayer, defense };
   const row = (s: any, mark: string, kind: 'rank' | 'up' | 'cool'): PlayerRowData => ({ ...skaterRow(s, mark, kind), ranks: ranksOf(s.player_id, maps) });
   const shown = new Set(leaders.slice(0, 10).map(s => s.player_id));
+  const ranked = (s: any, i: number): PlayerRowData => ({ ...row(s, String(i), 'rank'), why: whyLine(s) });
   return {
-    leader: leaders[0] ? { ...heatLeader(leaders[0]), ranks: ranksOf(leaders[0].player_id, maps) } : null,
-    top: leaders.slice(1, 10).map((s, i) => row(s, String(i + 2), 'rank')),
-    more: leaders.slice(10, 50).map((s, i) => row(s, String(i + 11), 'rank')),
+    leader: leaders[0] ? { ...heatLeader(leaders[0]), ranks: ranksOf(leaders[0].player_id, maps), why: whyLine(leaders[0]) } : null,
+    top: leaders.slice(1, 10).map((s, i) => ranked(s, i + 2)),
+    more: leaders.slice(10, 50).map((s, i) => ranked(s, i + 11)),
+    updated: updatedStamp(newestCalculatedAt(leaders.slice(0, 50))),
     // New names only: not the ones already in the top ten.
     heatingUp: (r?.breakoutWatch ?? []).filter(s => !shown.has(s.player_id) && (pacePct(s.momentum_ppm, s.season_ppm) ?? 0) > 0).slice(0, 10).map(s => row(s, '↑', 'up')),
     coolingOff: (r?.coolingWatch ?? []).slice(0, 10).map(s => row(s, '↓', 'cool')),

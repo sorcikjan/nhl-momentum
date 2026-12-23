@@ -10,6 +10,13 @@ import { SITE_URL } from '@/lib/site';
 // One nation page (app/cesi-v-nhl, app/svenskar-i-nhl…): its metadata and
 // body, in the nation's language. Each route keeps its own `revalidate`,
 // which Next reads from the route file.
+// "Češi v NHL – výsledky, góly…" + "23. 12." → "Češi v NHL 23. 12.: výsledky, góly…".
+export function datedTitle(title: string, day: string): string {
+  const i = title.indexOf(' – ');
+  return i < 0 ? `${title} ${day}` : `${title.slice(0, i)} ${day}: ${title.slice(i + 3)}`;
+}
+const localDay = (n: Nation, d = new Date()) => d.toLocaleDateString(n.locale, { day: 'numeric', month: 'numeric', timeZone: n.timeZone });
+
 export function nationPage(n: Nation) {
   const { title, description } = n.t.ui;
   const metadata: Metadata = {
@@ -24,9 +31,17 @@ export function nationPage(n: Nation) {
   const nationData = cache(() => fetchNationData(n));
 
   // The snippet changes with every night: its summary first, then what's on the page.
+  // A daily page: the date in the title tells searchers (and AI assistants,
+  // which favour fresh answers) it is today's ("Češi v NHL 23. 12.: výsledky…").
   async function generateMetadata(): Promise<Metadata> {
     const summary = (await nationData().catch(() => null))?.night?.summary;
-    return { ...metadata, description: summary ? `${summary}${n.t.ui.snippetTail}` : description };
+    const dated = datedTitle(title, localDay(n));
+    return {
+      ...metadata,
+      title: { absolute: `${dated} | momentum.` },
+      openGraph: { ...metadata.openGraph, title: dated },
+      description: summary ? `${summary}${n.t.ui.snippetTail}` : description,
+    };
   }
 
   async function Page() {
@@ -39,7 +54,8 @@ export function nationPage(n: Nation) {
       await new Promise(r => setTimeout(r, 3000));
       data = await fetchNationData(n).catch(() => data);
     }
-    const updated = new Date().toLocaleDateString(n.locale, { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: n.timeZone });
+    const now = new Date();
+    const updated = `${now.toLocaleDateString(n.locale, { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: n.timeZone })} · ${now.toLocaleTimeString(n.locale, { hour: 'numeric', minute: '2-digit', timeZone: n.timeZone })}`;
     return (
       <>
         <JsonLd data={{

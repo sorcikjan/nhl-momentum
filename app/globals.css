@@ -75,7 +75,9 @@ body {
 .article-body ol { list-style: decimal; }
 .article-body li + li { margin-top: 0.4em; }
 .article-body blockquote { border-left: 3px solid var(--heat); padding-left: 1em; color: var(--text-dim); }
-.article-body table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; display: block; overflow-x: auto; }
+/* Tables must fit a 390 px phone: headers wrap instead of scrolling sideways. */
+.article-body table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .article-body th { text-align: left; color: var(--text-dim); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
-.article-body th, .article-body td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
+.article-body th, .article-body td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); }
+@media (max-width: 639px) { .article-body th, .article-body td { padding: 8px 6px; } .article-body th { font-size: 11px; letter-spacing: 0; } }
 .article-body hr { border: 0; border-top: 1px solid var(--border-soft); }
