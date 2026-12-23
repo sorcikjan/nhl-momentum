@@ -28,7 +28,14 @@ export type RankEntry = {
   sub: string;    // "Season: every 21 min · 3G 8A in 5 games"
   // His places in the other rankings (a second ring on his photo), when known.
   ranks?: Ranks;
+  // Attack only: why he is up there, one sentence; shown in place of `sub`,
+  // with the last-5 numbers moved up next to team and position.
+  why?: string;
+  l5?: string;    // "4G 5A in 5"
 };
+
+// Forward or defenseman, for the position filter.
+export const isDefense = (e: RankEntry) => e.pos === 'D';
 
 export const mugshot = (id: number) => `https://assets.nhle.com/mugs/nhl/latest/${id}.png`;
 
@@ -53,14 +60,14 @@ export function attackEntries(view: HotView): RankEntry[] {
       rank: 1, playerId: l.playerId, name: `${l.first} ${l.last}`, team: l.team, pos: l.pos, href: l.href, photo: l.photo ?? mugshot(l.playerId),
       line: attackLine(minText(l.ppm)),
       sub: join(l.seasonPpm ? `Season: every ${minText(l.seasonPpm)}` : null, `${l.goals}G ${l.assists}A in 5 games`),
-      ranks: l.ranks,
+      ranks: l.ranks, why: l.why || undefined, l5: `${l.goals}G ${l.assists}A in ${l.games || 5}`,
     });
   }
   const row = (r: PlayerRowData, i: number): RankEntry => ({
     rank: i + 2, playerId: r.playerId, name: r.name, team: r.team, pos: r.pos, href: r.href, photo: r.photo ?? mugshot(r.playerId),
     line: attackLine(r.value),
     sub: join(r.seasonValue ? `Season: every ${r.seasonValue}` : null, l5Text(r.l5)),
-    ranks: r.ranks,
+    ranks: r.ranks, why: r.why || undefined, l5: `${l5Text(r.l5)} in 5`,
   });
   return [...out, ...[...view.top, ...view.more].map(row)];
 }

@@ -25,6 +25,8 @@ export type PlayerRowData = {
   seasonValue?: string | null;
   // Points in the last five games (skaters).
   points?: number;
+  // Why he ranks where he does, one sentence (Heat board).
+  why?: string;
   // Places in the rankings: the rings around the photo (a numeric mark that
   // repeats the place is then left out).
   ranks?: Ranks;

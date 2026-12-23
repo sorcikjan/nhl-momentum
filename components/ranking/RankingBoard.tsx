@@ -11,6 +11,12 @@ const ringRanks = (kind: RankKind, e: RankEntry) => ({ ...e.ranks, [kind]: e.ran
 // one sentence and his season. Ten shown, the rest behind "Show more".
 const SHOWN = 10;
 
+// "Show 11th–50th"; a filtered list has gaps, so then "Show 7 more".
+function moreLabel(hidden: RankEntry[]): string {
+  const first = hidden[0].rank, last = hidden[hidden.length - 1].rank;
+  return last - first + 1 === hidden.length ? `Show ${ordinal(first)}–${ordinal(last)}` : `Show ${hidden.length} more`;
+}
+
 function Leader({ kind, e, pool }: { kind: RankKind; e: RankEntry; pool?: number }) {
   return (
     <Link href={e.href} className="flex flex-col items-center gap-3 rounded-2xl border px-4 pb-5 pt-6 text-center transition-colors hover:bg-[var(--bg-hover)]"
@@ -18,10 +24,10 @@ function Leader({ kind, e, pool }: { kind: RankKind; e: RankEntry; pool?: number
       <RankRing src={e.photo} name={e.name} team={e.team} size={132} ranks={ringRanks(kind, e)} />
       <span className="flex flex-col gap-1">
         <span className="text-[22px] font-extrabold tracking-tight" style={{ color: 'var(--text-bright)' }}>{e.name}</span>
-        <span className="text-[13px]" style={{ color: 'var(--text-muted)' }}>{e.team} · {e.pos} · {pool ? `1st of ${pool}` : `1st in ${RANK_KINDS[kind].label.toLowerCase()}`}</span>
+        <span className="text-[13px]" style={{ color: 'var(--text-muted)' }}>{e.team} · {e.pos}{e.l5 ? ` · ${e.l5}` : ''} · {pool ? `${ordinal(Math.max(1, e.rank))} of ${pool}` : `${ordinal(Math.max(1, e.rank))} in ${RANK_KINDS[kind].label.toLowerCase()}`}</span>
       </span>
       <span className="text-xl font-bold" style={{ color: RANK_KINDS[kind].color }}>{e.line}</span>
-      <span className="text-[13px] leading-snug" style={{ color: 'var(--text)' }}>{e.sub}</span>
+      <span className="text-[13px] leading-snug" style={{ color: 'var(--text)' }}>{e.why ?? e.sub}</span>
     </Link>
   );
 }
@@ -33,10 +39,12 @@ function Row({ kind, e }: { kind: RankKind; e: RankEntry }) {
       <RankRing src={e.photo} name={e.name} team={e.team} size={56} ranks={ringRanks(kind, e)} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-[15px] font-bold" style={{ color: 'var(--text-bright)' }}>
-          {e.name} <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>{e.team} · {e.pos}</span>
+          {e.name} <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>{e.team} · {e.pos}{e.l5 ? ` · ${e.l5}` : ''}</span>
         </span>
         <span className="text-[14px] font-semibold" style={{ color: RANK_KINDS[kind].color }}>{e.line}</span>
-        <span className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>{e.sub}</span>
+        {e.why
+          ? <span className="text-[12.5px] leading-snug" style={{ color: 'var(--text)' }}>{e.why}</span>
+          : <span className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>{e.sub}</span>}
       </span>
     </Link>
   );
@@ -56,7 +64,7 @@ export function RankingBoard({ kind, entries, pool }: { kind: RankKind; entries:
         <details className="group">
           <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-center rounded-xl border text-[13px] font-bold [&::-webkit-details-marker]:hidden"
             style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-bright)' }}>
-            <span className="group-open:hidden">Show {ordinal(SHOWN + 1)}–{ordinal(SHOWN + hidden.length)}</span>
+            <span className="group-open:hidden">{moreLabel(hidden)}</span>
             <span className="hidden group-open:inline">Show fewer</span>
           </summary>
           <div className="mt-2 flex flex-col gap-2">
