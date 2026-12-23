@@ -123,7 +123,7 @@ export function NationBody({ n, data, updated }: { n: Nation; data: NationData; 
         </section>
       )}
 
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
         <section data-section="nation-heat">
           <SectionHeading kicker={ui.formKicker} title={ui.formTitle}
             sub={skaterSub}
