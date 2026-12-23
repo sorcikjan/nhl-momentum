@@ -64,6 +64,8 @@ export type NationData = {
   skaters: PlayerRowData[];
   goalies: PlayerRowData[];
   notPlayed: string[];
+  // Out for their team's last few games: left out of tonight, named once.
+  out: string[];
   league: { leader: { name: string; heat: number } | null; medianHeat: number | null; skaters: number; goalieAvg: number | null };
   tonight: { label: string; games: TonightGame[] } | null;
   season: { skaters: SeasonLine[]; goalies: SeasonGoalieLine[] };
@@ -126,6 +128,8 @@ export async function fetchNationData(n: Nation): Promise<NationData> {
   const teams = new Set(players.map(p => p.team));
   const heatBy = rankings?.heatByPlayer ?? {};
   const formBy = rankings?.formByPlayer ?? {};
+  // Older saved rankings have no list: then nobody is left out.
+  const sidelined = new Set<number>((rankings as { sidelined?: number[] } | null)?.sidelined ?? []);
   let partial = rosters.some(r => r.roster == null);
 
   // Nights with finished games, newest first: the latest one is "last night".
@@ -241,13 +245,14 @@ export async function fetchNationData(n: Nation): Promise<NationData> {
       } : null));
     }),
     notPlayed,
+    out: players.filter(p => sidelined.has(p.id)).map(p => p.name),
     league: {
       leader: top ? { name: `${top.players?.first_name ?? ''} ${top.players?.last_name ?? ''}`.trim(), heat: heatBy[top.player_id] ?? 0 } : null,
       medianHeat: median(heats),
       skaters: heats.length,
       goalieAvg: shots > 0 ? seasonGoalies.reduce((s, g) => s + g.saves, 0) / shots : null,
     },
-    tonight: await tonightGames(n, players),
+    tonight: await tonightGames(n, players.filter(p => !sidelined.has(p.id))),
     season: {
       skaters: players.filter(p => !p.goalie && pointsBy.has(p.id)).map(p => {
         const r = seasonSkaters.find(x => x.playerId === p.id)!;
