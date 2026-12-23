@@ -2,6 +2,7 @@
 // pages are new or changed, so they're crawled now instead of in days. The key
 // is public by design — it's served at /<key>.txt to prove we own the host.
 import { SITE_URL } from '@/lib/site';
+import { NATIONS } from '@/lib/nations';
 
 export const INDEXNOW_KEY = '84a62127cc90d0a95f42bf3466d89af9';
 
@@ -25,3 +26,11 @@ export async function notifyIndexNow(paths: string[]): Promise<boolean> {
     return false;
   }
 }
+
+// Pages whose answer changes every game night ("who's hot right now", "who
+// scores tonight", each nation's night). AI assistants that read Bing favour
+// fresh answers (agentic-web research 2026-12-22), so they go with each night.
+export const DAILY_PATHS = [
+  '/hot', '/hot/defense', '/hot/goalies', '/hot/teams', '/goal-scorers',
+  ...Object.values(NATIONS).map(n => n.path),
+];
