@@ -331,6 +331,17 @@ const handler: BackgroundHandler = async (event) => {
     log.push(`revalidate ${scope}: ${res.ok ? 'ok' : `err: HTTP ${res.status}`}`);
   } catch (e) { log.push(`revalidate: exception ${e}`); }
 
+  // Render the expired pages before Googlebot does (netlify/lib/prewarm.ts).
+  try {
+    await fetch(`${base}/.netlify/functions/prewarm-background`, {
+      method: 'POST',
+      headers: { ...h, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ delayMs: 30_000 }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    log.push('prewarm: started');
+  } catch (e) { log.push(`prewarm: not started (${e})`); }
+
   console.log('[daily-worker] complete:', log.join(' | '));
 
   // Every phase reports failures as "err:"/"exception" in its log line.
