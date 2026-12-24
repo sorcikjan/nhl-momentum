@@ -23,6 +23,8 @@ export const SECTION_META = {
   winProb: { kicker: 'LIVE WIN PROBABILITY', title: '' },
   liveStats: { kicker: 'LIVE STATS', title: '' },
   topPerformers: { kicker: 'TOP PERFORMERS', title: '' },
+  timeline: { kicker: 'HOW IT WENT', title: 'Every goal, minute by minute.' },
+  numbers: { kicker: 'BY THE NUMBERS', title: '' }, // title from numbersTitle()
   threeStars: { kicker: 'THREE STARS · OFFICIAL', title: "Tonight's best." },
   keyPlayers: { kicker: 'KEY PLAYERS · HOW THEY DID', title: 'The three hottest on each side.' },
   pick: { kicker: 'OUR PICK · HOW IT PLAYED', title: '' }, // title from pickHeadline()
@@ -31,14 +33,18 @@ export const SECTION_META = {
   goals: { kicker: 'EVERY GOAL · WATCH', title: 'How the goals went in.' },
   recap: { kicker: 'AI RECAP', title: '' },
   highlights: { kicker: 'IF YOU MISSED IT', title: '' },
+  next: { kicker: "WHAT'S NEXT", title: 'Both teams play again.' },
 } as const;
 
 export type SectionKey = keyof typeof SECTION_META;
 
+// One column on every screen (game page v2, 2026-12-24): the reading order is
+// the same on mobile and desktop. `side` stays for callers, always empty.
 const PLAN: Record<GameView, { main: SectionKey[]; side: SectionKey[] }> = {
-  upcoming: { main: ['prediction', 'goalies', 'watch', 'specialTeams'], side: ['h2h', 'lineup'] },
-  live: { main: ['momentum', 'playByPlay'], side: ['winProb', 'liveStats', 'topPerformers'] },
-  final: { main: ['story', 'goals', 'threeStars', 'keyPlayers', 'pick', 'heatImpact'], side: ['recap', 'highlights'] },
+  upcoming: { main: ['prediction', 'goalies', 'watch', 'specialTeams', 'h2h', 'lineup'], side: [] },
+  live: { main: ['momentum', 'winProb', 'liveStats', 'playByPlay', 'topPerformers'], side: [] },
+  // The answer is in the hero; then the game drawn, the numbers, the stars, the story, what's next.
+  final: { main: ['timeline', 'numbers', 'threeStars', 'story', 'recap', 'next', 'goals', 'keyPlayers', 'pick', 'heatImpact', 'highlights'], side: [] },
 };
 
 // Design order for the view, keeping only sections that have data.

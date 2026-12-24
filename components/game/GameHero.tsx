@@ -32,7 +32,7 @@ function Team({ s, align, won, picked, showScore }: { s: Side; align: 'left' | '
 // Game hero (design DesktopGameUpcoming / Live / Final hero), regular season:
 // split team gradients, eyebrow, big matchup, one-line story. Full-bleed.
 export function GameHero({
-  view, away, home, eyebrow, venue, storyline, pickSide, liveLabel,
+  view, away, home, eyebrow, venue, storyline, pickSide, liveLabel, chips = [], storyLabel = 'The story:',
 }: {
   view: GameView;
   away: Side;
@@ -42,6 +42,8 @@ export function GameHero({
   storyline: string | null;
   pickSide: 'home' | 'away' | null;
   liveLabel?: string | null;
+  chips?: string[];
+  storyLabel?: string | null;
 }) {
   const showScore = view !== 'upcoming' && away.score != null && home.score != null;
   const awayWon = showScore && away.score! > home.score!;
@@ -83,8 +85,13 @@ export function GameHero({
 
         {storyline && (
           <p className="max-w-[800px] text-base font-bold leading-snug lg:text-[22px]" style={{ color: 'var(--text-bright)', letterSpacing: -0.5, textWrap: 'pretty' }}>
-            <span style={{ color: 'var(--heat)' }}>The story:</span> {storyline}
+            {storyLabel && <span style={{ color: 'var(--heat)' }}>{storyLabel}</span>} {storyline}
           </p>
+        )}
+        {chips.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {chips.map(c => <span key={c} className="rounded-full px-2.5 py-1 text-xs" style={{ background: 'rgba(255,255,255,0.08)', color: 'var(--text-bright)' }}>{c}</span>)}
+          </div>
         )}
       </div>
     </section>

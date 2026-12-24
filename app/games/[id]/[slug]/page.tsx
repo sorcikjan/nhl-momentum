@@ -36,7 +36,11 @@ import { boxFromDb, boxFromNhl } from '@/lib/box-score';
 import HighlightsCard from '@/components/games/HighlightsCard';
 import { GoalStrip } from '@/components/home/BestGoals';
 import { gameGoals, withClips, type Moment } from '@/lib/moments';
-import { getScore } from '@/lib/nhl-api';
+import { getScore, getStandings, getTeamScheduleNow } from '@/lib/nhl-api';
+import { gameTimeline, gameAnswer, leagueGoalsPerGame, statBars, numbersTitle, nextGameAfter, type Timeline, type StatBar, type NextGame } from '@/lib/game-timeline';
+import GameTimeline from '@/components/games/GameTimeline';
+import StatBars from '@/components/games/StatBars';
+import NextGames from '@/components/games/NextGames';
 import GoalieMatchupCard from '@/components/games/GoalieMatchupCard';
 import { KeyPlayers } from '@/components/game/KeyPlayers';
 import { pregameKeyPlayers, type SnapSkater } from '@/lib/key-players';
@@ -339,10 +343,29 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   let nightTitle: string | null = null;
   let story: Awaited<ReturnType<typeof fetchGameStory>> = null;
   let goals: Moment[] = [];
+  let timeline: Timeline | null = null;
+  let leagueGpg: number | null = null;
+  let nextGames: { abbrev: string; next: NextGame | null }[] = [];
   if (isFinal) {
-    // Every goal with its NHL.com clip. Best effort: no feed, no section.
+    // One read of the score feed: every goal for the timeline, and the clips.
+    // NHL API only (standings for the league's goals a game, schedules for
+    // what's next); each is best effort: no data, no section.
+    const [scoreFeed, standings, awaySched, homeSched] = gameDate
+      ? await Promise.all([
+        getScore(gameDate).catch(() => ({})),
+        getStandings(gameDate).catch(() => null),
+        getTeamScheduleNow(awayAbbrev).catch(() => null),
+        getTeamScheduleNow(homeAbbrev).catch(() => null),
+      ])
+      : [{}, null, null, null];
+    timeline = gameTimeline(scoreFeed, Number(id));
+    leagueGpg = leagueGoalsPerGame(standings);
+    nextGames = gameDate ? [
+      { abbrev: awayAbbrev, next: nextGameAfter(awaySched, gameDate) },
+      { abbrev: homeAbbrev, next: nextGameAfter(homeSched, gameDate) },
+    ] : [];
     goals = gameDate
-      ? await withClips(gameGoals(await getScore(gameDate).catch(() => ({})), Number(id), Object.fromEntries(pregameHeat)))
+      ? await withClips(gameGoals(scoreFeed, Number(id), Object.fromEntries(pregameHeat)))
       : [];
     const winnerAbbrev = (homeScore ?? 0) > (awayScore ?? 0) ? homeAbbrev : awayAbbrev;
     const loserAbbrev = winnerAbbrev === homeAbbrev ? awayAbbrev : homeAbbrev;
@@ -485,6 +508,25 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     pick: prediction ? { abbrev: favoredAbbrev, pct: favoredPct } : null,
     pickResult: outcome?.correct_winner == null ? null : outcome.correct_winner ? 'hit' : 'miss',
   });
+  // ── Finished game, visual first (lib/game-timeline.ts): the answer in one
+  // line with its comparisons, then the game drawn and the numbers as bars.
+  const places = { away: teamColor(awayAbbrev).name, home: teamColor(homeAbbrev).name };
+  const winSide = isFinal && homeScore != null && awayScore != null ? (awayScore > homeScore ? 'away' : homeScore > awayScore ? 'home' : null) : null;
+  const bars: StatBar[] = isFinal && teamGameStats.length
+    ? statBars(teamGameStats, { away: awayScore ?? 0, home: homeScore ?? 0 }, places)
+    : [];
+  const answer = isFinal ? gameAnswer(timeline, { abbrev: awayAbbrev, place: places.away }, { abbrev: homeAbbrev, place: places.home }) : null;
+  const heroChips: string[] = [];
+  if (isFinal && timeline?.goals.length) {
+    const n = timeline.goals.length;
+    if (leagueGpg != null) heroChips.push(`${n} goal${n === 1 ? '' : 's'} · a league game averages ${leagueGpg}`);
+    const pp = timeline.goals.filter(g => g.strength === 'pp').length;
+    if (pp) heroChips.push(`${pp} of ${n} on the power play`);
+  }
+  if (isFinal && prediction && outcome?.correct_winner != null) {
+    heroChips.push(`Our pick ${favoredIsHome ? homeAbbrev : awayAbbrev} ${Math.round(Math.max(prediction.home_win_probability, prediction.away_win_probability) * 100)}% · ${outcome.correct_winner ? 'hit' : 'missed'}`);
+  }
+
   const box = (child: React.ReactNode, padded = true) => (
     <div className={`rounded-xl border ${padded ? 'p-4' : ''}`} style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>{child}</div>
   );
@@ -522,6 +564,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     if (liveStatsRows.length) nodes.liveStats = <LiveStatsGrid rows={liveStatsRows} awayAbbrev={awayAbbrev} homeAbbrev={homeAbbrev} />;
     if (heatRoster.length) nodes.topPerformers = <HeatingUpCard players={heatRoster} />;
   } else {
+    if (timeline?.goals.length) nodes.timeline = <GameTimeline timeline={timeline} away={awayAbbrev} home={homeAbbrev} />;
+    if (bars.length) nodes.numbers = <StatBars bars={bars} away={awayAbbrev} home={homeAbbrev} />;
+    if (nextGames.some(n => n.next)) nodes.next = <NextGames teams={nextGames} />;
     if (threeStars?.length) nodes.threeStars = (
       <ThreeStarsRow stars={threeStars} heatByPlayerId={new Map([...awaySkaters, ...homeSkaters].map(s => [s.playerId as number, ppmToHeat(s.momentumPpm ?? s.compositePpm)]))} />
     );
@@ -544,11 +589,12 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const heroEyebrow = view === 'final' ? `FINAL · ${dayET}` : view === 'live' ? `LIVE · ${clockLabel ?? dayET}` : [dayET, timeET].filter(Boolean).join(' · ');
   // One real line: last night's recap headline, or who leads the Heat coming in.
   const heroStory = view === 'final'
-    ? story?.headline ?? recapHeadline ?? null
+    ? answer ?? story?.headline ?? recapHeadline ?? null
     : heatRoster[0] ? `${heatRoster[0].name} comes in at ${heatRoster[0].heat} Heat — the hottest player on the ice.` : null;
   const titleFor = (k: SectionKey) =>
     k === 'prediction' ? `${teamColor(favoredAbbrev).name} win.` : k === 'pick' ? pickHeadline(outcome?.correct_winner ?? null)
-      : k === 'story' ? story?.headline ?? '' : SECTION_META[k].title;
+      : k === 'story' ? story?.headline ?? ''
+      : k === 'numbers' ? numbersTitle(bars, winSide, places) : SECTION_META[k].title;
 
   const pageUrl = `${SITE_URL}${gameUrl(Number(id), awayAbbrev, homeAbbrev, gameDate)}`;
   return (
@@ -576,29 +622,24 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         storyline={heroStory}
         pickSide={favoredIsHome == null ? null : favoredIsHome ? 'home' : 'away'}
         liveLabel={clockLabel}
+        chips={heroChips}
+        storyLabel={view === 'final' && answer ? null : 'The story:'}
       />
 
+      {/* One column on every screen: the same reading order as on a phone. */}
+      <div className="mx-auto max-w-[820px]">
       <div className="mb-4 flex justify-end">
         <ShareButton text={shareText} />
       </div>
 
-      <div className="mb-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 space-y-8" data-column="main">
-          {plan.main.map(k => (
-            <section key={k} id={k} data-section={k} className="scroll-mt-20">
-              <SectionHeading kicker={SECTION_META[k].kicker} title={titleFor(k)} />
-              {nodes[k]}
-            </section>
-          ))}
-        </div>
-        <div className="min-w-0 space-y-4" data-column="side">
-          {plan.side.map(k => (
-            <section key={k} id={k} data-section={k} className="scroll-mt-20">
-              {SECTION_META[k].title && <SectionHeading kicker={SECTION_META[k].kicker} title={SECTION_META[k].title} />}
-              {nodes[k]}
-            </section>
-          ))}
-        </div>
+      <div className="mb-8 min-w-0 space-y-8" data-column="main">
+        {plan.main.map(k => (
+          <section key={k} id={k} data-section={k} className="scroll-mt-20">
+            {/* Cards that carry their own kicker inside the box get no heading. */}
+            {!(SELF_TITLED.has(k) && !titleFor(k)) && <SectionHeading kicker={SECTION_META[k].kicker} title={titleFor(k)} />}
+            {nodes[k]}
+          </section>
+        ))}
       </div>
 
       {/* ── Market Odds (unchanged — already real, no-vig, multi-book) ── */}
@@ -697,7 +738,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           {homeBox && <BoxScore abbrev={homeAbbrev} name={homeName} href={homeId ? teamUrl(homeId, homeName) : null} team={homeBox} heat={boxHeat} />}
         </section>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div className="mb-4 grid grid-cols-1 gap-4">
           <LineupCard
             abbrev={awayAbbrev} teamName={awayName} logo={awayLogo}
             skaters={awaySkaters}
@@ -714,9 +755,13 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           />
         </div>
       )}
+      </div>
     </div>
   );
 }
+
+// Side-column cards of the old two-column layout: their kicker is inside the box.
+const SELF_TITLED = new Set<SectionKey>(['winProb', 'liveStats', 'topPerformers', 'recap', 'highlights']);
 
 function LineupCard({
   abbrev, teamName, logo, skaters, goalie, isLive, teamId,

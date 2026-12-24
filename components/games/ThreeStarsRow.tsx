@@ -10,13 +10,13 @@ export default function ThreeStarsRow({ stars, heatByPlayerId }: { stars: any[];
   if (!stars.length) return null;
   return (
     <div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {stars.map((star) => {
           const medal = (star.star as 1 | 2 | 3) ?? 3;
           const heat = heatByPlayerId?.get(star.playerId) ?? null;
           const statLine = star.position === 'G'
             ? `${star.savePctg !== undefined ? (star.savePctg * 100).toFixed(1) + '% SV%' : '—'}`
-            : `${star.goals ?? 0}G ${star.assists ?? 0}A${star.plusMinus != null ? ` · ${star.plusMinus > 0 ? '+' : ''}${star.plusMinus}` : ''}`;
+            : `${star.goals ?? 0} G · ${star.assists ?? 0} A`;
           return (
             <Link
               key={star.star}
@@ -26,7 +26,9 @@ export default function ThreeStarsRow({ stars, heatByPlayerId }: { stars: any[];
                 background: 'var(--bg-card)',
                 border: `1px solid ${medal === 1 ? 'rgba(255,90,36,0.35)' : 'var(--border)'}`,
                 borderRadius: 12,
-                padding: 18,
+                padding: '10px 8px',
+                textAlign: 'center',
+                minWidth: 0,
                 boxShadow: medal === 1 ? '0 0 16px rgba(255,90,36,0.12)' : 'none',
                 display: 'block',
               }}
@@ -35,8 +37,8 @@ export default function ThreeStarsRow({ stars, heatByPlayerId }: { stars: any[];
               <div
                 className="font-sans font-black absolute"
                 style={{
-                  top: 14, right: 14,
-                  fontSize: 28,
+                  top: 8, right: 8,
+                  fontSize: 15,
                   color: MEDAL_COLOR[medal],
                   opacity: 0.85,
                   lineHeight: 1,
@@ -47,29 +49,29 @@ export default function ThreeStarsRow({ stars, heatByPlayerId }: { stars: any[];
 
               {/* Team logo or headshot */}
               {star.headshot ? (
-                <img src={img(star.headshot, 32)} alt={star.name?.default ?? ''} className="w-8 h-8 rounded-full object-cover mb-2.5" />
+                <img src={img(star.headshot, 48)} alt={star.name?.default ?? ''} className="mx-auto mb-1.5 h-11 w-11 rounded-full object-cover" />
               ) : (
-                <div className="w-8 h-8 rounded-lg mb-2.5 flex items-center justify-center text-xs font-bold" style={{ background: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--text)' }}>
+                <div className="mx-auto mb-1.5 flex h-11 w-11 items-center justify-center rounded-full text-xs font-bold" style={{ background: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--text)' }}>
                   {(star.name?.default ?? '?')[0]}
                 </div>
               )}
 
               {/* Name */}
               <div
-                className="font-sans font-extrabold leading-tight mb-1"
-                style={{ fontSize: 17, color: 'var(--text-bright)', letterSpacing: '-0.02em', paddingRight: 36 }}
+                className="mb-0.5 truncate font-sans font-extrabold leading-tight"
+                style={{ fontSize: 13, color: 'var(--text-bright)', letterSpacing: '-0.01em' }}
               >
                 {star.name?.default ?? ''}
               </div>
 
               {/* Stat line */}
-              <div className="font-mono mb-3" style={{ fontSize: 10, color: 'var(--text)', letterSpacing: '0.02em' }}>
+              <div className="mb-1.5 font-mono" style={{ fontSize: 10, color: 'var(--text)', letterSpacing: '0.02em' }}>
                 {statLine}
               </div>
 
               {/* Heat badge */}
               {heat !== null && (
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center justify-center gap-1.5">
                   <HeatBadge heat={heat} size="sm" />
                 </div>
               )}

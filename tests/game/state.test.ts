@@ -18,12 +18,14 @@ describe('gameView', () => {
 
 describe('sectionPlan', () => {
   const all = new Set(Object.keys(SECTION_META));
-  it('orders upcoming sections like the design', () => {
-    expect(sectionPlan('upcoming', all)).toEqual({ main: ['prediction', 'goalies', 'watch', 'specialTeams'], side: ['h2h', 'lineup'] });
+  it('orders upcoming sections in one column', () => {
+    expect(sectionPlan('upcoming', all)).toEqual({ main: ['prediction', 'goalies', 'watch', 'specialTeams', 'h2h', 'lineup'], side: [] });
   });
-  it('orders live and final sections like the design', () => {
-    expect(sectionPlan('live', all)).toEqual({ main: ['momentum', 'playByPlay'], side: ['winProb', 'liveStats', 'topPerformers'] });
-    expect(sectionPlan('final', all)).toEqual({ main: ['story', 'goals', 'threeStars', 'keyPlayers', 'pick', 'heatImpact'], side: ['recap', 'highlights'] });
+  it('orders live and final sections in one column, final visual first (v2 prototype)', () => {
+    expect(sectionPlan('live', all)).toEqual({ main: ['momentum', 'winProb', 'liveStats', 'playByPlay', 'topPerformers'], side: [] });
+    expect(sectionPlan('final', all).main.slice(0, 5)).toEqual(['timeline', 'numbers', 'threeStars', 'story', 'recap']);
+    expect(sectionPlan('final', all).main).toContain('next');
+    expect(sectionPlan('final', all).side).toEqual([]);
   });
   it('drops sections without data but keeps the rest', () => {
     const plan = sectionPlan('upcoming', new Set(['goalies', 'watch']));
