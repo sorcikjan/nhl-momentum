@@ -16,6 +16,16 @@ export function playerUrl(id: number | string, firstName: string, lastName: stri
   return `/players/${id}/${slugify(`${firstName} ${lastName}`)}`;
 }
 
+// A profile link from one "First Last" string. An abbreviated name ("N. MacKinnon",
+// as the NHL gives three stars) can't make the slug: then /players/{id}, which
+// redirects. Links should avoid that hop (crawlers count each redirect).
+export function playerUrlFromName(id: number | string, full: string | null | undefined): string {
+  const name = (full ?? '').trim();
+  const sp = name.indexOf(' ');
+  if (sp <= 0 || /^[A-Z]\.?$/.test(name.slice(0, sp))) return `/players/${id}`;
+  return playerUrl(id, name.slice(0, sp), name.slice(sp + 1));
+}
+
 export function teamUrl(id: number | string, name: string) {
   return `/teams/${id}/${slugify(name)}`;
 }

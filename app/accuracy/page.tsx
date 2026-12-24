@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 import { SHARE_IMAGE } from '@/lib/seo';
 import ModelStatsCard from '@/components/accuracy/ModelStatsCard';
 import MatchComparisonTable from '@/components/accuracy/MatchComparisonTable';
@@ -9,6 +10,7 @@ import { SectionHeading } from '@/components/ds';
 export const revalidate = 86400; // backstop: pages change on /api/revalidate (lib/cache-policy.ts)
 
 export const metadata: Metadata = {
+  alternates: { canonical: `${SITE_URL}/accuracy` },
   title: 'Prediction Accuracy',
   description: 'Track Momentum model performance — winner prediction accuracy, score error by version, and per-game history.',
   openGraph: {

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 import { SHARE_IMAGE } from '@/lib/seo';
 import Link from 'next/link';
 import { FilterChips, SectionHeading } from '@/components/ds';
@@ -13,6 +14,7 @@ import { assertDatabaseUp } from '@/lib/supabase';
 export const revalidate = 86400; // backstop: pages change on /api/revalidate (lib/cache-policy.ts)
 
 export const metadata: Metadata = {
+  alternates: { canonical: `${SITE_URL}/games` },
   title: 'NHL Schedule & Predictions',
   description: 'Every NHL game, every AI win prediction, grouped by day — with live scores, betting-market comparisons, and who to watch.',
   openGraph: {

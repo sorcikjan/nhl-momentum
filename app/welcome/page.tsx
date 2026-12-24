@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 import { SHARE_IMAGE } from '@/lib/seo';
 import Link from 'next/link';
 import HeatCircle from '@/components/ui/HeatCircle';
@@ -9,6 +10,7 @@ import { ppmToHeat } from '@/lib/heat';
 export const revalidate = 86400; // backstop: pages change on /api/revalidate (lib/cache-policy.ts)
 
 export const metadata: Metadata = {
+  alternates: { canonical: `${SITE_URL}/welcome` },
   title: 'Hockey Intelligence, Daily',
   description: 'Momentum ranks every NHL player by Heat: how often he scores right now, a point every so many minutes on ice over his last five games, updated every game. AI-powered predictions, rankings, and stories for fans who want more than box scores.',
   openGraph: {

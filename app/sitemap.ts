@@ -33,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/standings`,    lastModified: now, changeFrequency: 'hourly',  priority: 0.9 },
     { url: `${base}/stats`,        lastModified: now, changeFrequency: 'hourly',  priority: 0.9 },
     { url: `${base}/games`,        lastModified: now, changeFrequency: 'hourly',  priority: 0.9 },
-    { url: `${base}/predictions`,  lastModified: now, changeFrequency: 'hourly',  priority: 0.9 },
+    // Not /predictions: its canonical is today's dated page, listed below.
     { url: `${base}/goal-scorers`, lastModified: now, changeFrequency: 'hourly',  priority: 0.8 },
     { url: `${base}/points-pace`, lastModified: now, changeFrequency: 'daily',   priority: 0.7 },
     { url: `${base}/recaps`,       lastModified: now, changeFrequency: 'daily',   priority: 0.8 },
