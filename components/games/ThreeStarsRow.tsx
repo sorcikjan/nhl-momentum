@@ -6,7 +6,7 @@ const MEDAL_LABEL = { 1: '★1', 2: '★2', 3: '★3' } as const;
 const MEDAL_COLOR = { 1: 'var(--heat)', 2: '#c9a961', 3: 'var(--silver)' } as const;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function ThreeStarsRow({ stars, heatByPlayerId }: { stars: any[]; heatByPlayerId?: Map<number, number> }) {
+export default function ThreeStarsRow({ stars, heatByPlayerId, hrefByPlayerId }: { stars: any[]; heatByPlayerId?: Map<number, number>; hrefByPlayerId?: Map<number, string> }) {
   if (!stars.length) return null;
   return (
     <div>
@@ -20,7 +20,7 @@ export default function ThreeStarsRow({ stars, heatByPlayerId }: { stars: any[];
           return (
             <Link
               key={star.star}
-              href={star.playerId ? `/players/${star.playerId}` : '#'}
+              href={star.playerId ? hrefByPlayerId?.get(star.playerId) ?? `/players/${star.playerId}` : '#'}
               className="hover:opacity-80 transition-opacity relative"
               style={{
                 background: 'var(--bg-card)',

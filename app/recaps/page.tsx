@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 import { img } from '@/lib/img';
 import Link from 'next/link';
 import { SHARE_IMAGE } from '@/lib/seo';
@@ -10,6 +11,7 @@ import { gameStoryCard, groupByWeek, nightCard, nightStories, rankStoryCards, ty
 export const revalidate = 86400; // backstop: pages change on /api/revalidate (lib/cache-policy.ts)
 
 export const metadata: Metadata = {
+  alternates: { canonical: `${SITE_URL}/recaps` },
   title: 'NHL Stories — Every Game Night, Told Through the Numbers',
   description: 'Stories from every NHL game night: who decided each game, the standout performances, and how the numbers saw it coming. Highlights and scores for every game.',
   openGraph: {

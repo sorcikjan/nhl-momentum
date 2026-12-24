@@ -7,6 +7,7 @@ import { heatColor } from '@/lib/heat';
 import type { HotView } from '@/lib/hot-view';
 import { hotShareText } from '@/lib/share';
 import Link from 'next/link';
+import { latestWeek } from '@/lib/hot-week';
 
 export const HEAT_FAQ = [
   { q: 'What is Heat?', a: "Heat ranks players by how often they score right now: minutes on ice per point over their last five games. \"A point every 9 min\" is an elite run; most regulars need 20 to 30 minutes. Fewer minutes is hotter. It is recalculated after every game." },
@@ -78,7 +79,7 @@ export function HotBody({ view, updated }: { view: HotView; updated: string }) {
       <BadgeLegend kind="attack" photo={leader?.photo} />
 
       <section data-section="faq">
-        <SectionHeading kicker="ABOUT HEAT" title="Questions, answered." right={<span className="flex gap-4"><SectionLink href="/hot/week">This week&apos;s hot &amp; cold</SectionLink><SectionLink href="/hot/defense">Best defense</SectionLink><SectionLink href="/hot/goalies">Hottest goalies</SectionLink></span>} />
+        <SectionHeading kicker="ABOUT HEAT" title="Questions, answered." right={<span className="flex gap-4"><SectionLink href={`/hot/week/${latestWeek()}`}>This week&apos;s hot &amp; cold</SectionLink><SectionLink href="/hot/defense">Best defense</SectionLink><SectionLink href="/hot/goalies">Hottest goalies</SectionLink></span>} />
         <div className="grid grid-cols-1 gap-3">
           {HEAT_FAQ.map(f => (
             <div key={f.q} className="rounded-xl border px-5 py-4" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>

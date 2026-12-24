@@ -7,7 +7,7 @@ import {
   fetchGameStory, fetchMatch, fetchRecap, fetchSeasonPickAccuracy, fetchTeamSpecialTeams,
   fetchKeyPlayerForm, fetchPostGameHeat, fetchRankings, teamLogoUrl,
 } from '@/lib/data';
-import { gameUrl, teamUrl, playerUrl, recapUrl } from '@/lib/urls';
+import { gameUrl, teamUrl, playerUrl, recapUrl, playerUrlFromName } from '@/lib/urls';
 import { decimalToNormProb, formatBookmaker } from '@/lib/odds-api';
 import { minText, ppmToHeat, heatColor } from '@/lib/heat';
 import { periodScoresFromMomentum } from '@/lib/play-by-play';
@@ -523,7 +523,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     if (heatRoster.length) nodes.topPerformers = <HeatingUpCard players={heatRoster} />;
   } else {
     if (threeStars?.length) nodes.threeStars = (
-      <ThreeStarsRow stars={threeStars} heatByPlayerId={new Map([...awaySkaters, ...homeSkaters].map(s => [s.playerId as number, ppmToHeat(s.momentumPpm ?? s.compositePpm)]))} />
+      <ThreeStarsRow stars={threeStars} hrefByPlayerId={new Map([...awaySkaters, ...homeSkaters, awayGoalieSnap, homeGoalieSnap].filter(s => s?.playerId && s?.playerName).map(s => [s.playerId as number, playerUrlFromName(s.playerId, s.playerName)]))} heatByPlayerId={new Map([...awaySkaters, ...homeSkaters].map(s => [s.playerId as number, ppmToHeat(s.momentumPpm ?? s.compositePpm)]))} />
     );
     if (keyPlayersNode) nodes.keyPlayers = keyPlayersNode;
     if (prediction) nodes.pick = (
@@ -765,7 +765,7 @@ function LineupCard({
               const playerId = isLive ? p.player_id : p.playerId;
               const playerHref = isLive && p.player_id && p.players?.first_name
                 ? playerUrl(p.player_id, p.players.first_name, p.players.last_name)
-                : playerId ? `/players/${playerId}` : '#';
+                : playerId ? playerUrlFromName(playerId, p.playerName) : '#';
               return (
                 <tr key={i} className="border-t" style={{ borderColor: 'var(--border)', background: i % 2 === 0 ? 'var(--bg)' : 'var(--bg-card)' }}>
                   <td className="px-3 py-1.5">
