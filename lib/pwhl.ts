@@ -20,7 +20,7 @@ export type Skater = {
 };
 export type GameLine = { date: string; g: number; a: number; toiSec: number; opp: string; home: boolean };
 export type FormRow = {
-  id: string; name: string; team: string; teamId: string; isD: boolean; photo: string | null;
+  id: string; name: string; team: string; teamId: string; isD: boolean; photo: string | null; country: string;
   gp: number; g: number; a: number; pts: number;
   minPerPoint: number | null; // ice-time minutes per point, last five games
   series: number[];          // points in each of the last five games, oldest first
@@ -55,13 +55,13 @@ export function leagueMinPerPoint(skaters: Pick<Skater, 'toiSec' | 'pts'>[]): nu
 }
 
 // A skater's last five games (logs in any order) into one form row.
-export function lastFive(s: Pick<Skater, 'id' | 'name' | 'team' | 'teamId' | 'isD' | 'photo'>, games: GameLine[]): FormRow {
+export function lastFive(s: Pick<Skater, 'id' | 'name' | 'team' | 'teamId' | 'isD' | 'photo' | 'country'>, games: GameLine[]): FormRow {
   const five = [...games].sort((x, y) => x.date.localeCompare(y.date)).slice(-5);
   const g = five.reduce((a, x) => a + x.g, 0);
   const a = five.reduce((acc, x) => acc + x.a, 0);
   const toi = five.reduce((acc, x) => acc + x.toiSec, 0);
   return {
-    id: s.id, name: s.name, team: s.team, teamId: s.teamId, isD: s.isD, photo: s.photo,
+    id: s.id, name: s.name, team: s.team, teamId: s.teamId, isD: s.isD, photo: s.photo, country: s.country,
     gp: five.length, g, a, pts: g + a,
     minPerPoint: minutesPerPoint(toi, g + a),
     series: five.map(x => x.g + x.a),
@@ -78,6 +78,14 @@ export function byForm(a: FormRow, b: FormRow): number {
   }
   return a.minPerPoint - b.minPerPoint || b.pts - a.pts;
 }
+
+// Birth country (as the feed spells it) → our flag code (components/nation/Flag).
+const FLAGS: Record<string, string> = {
+  Canada: 'CAN', 'United States': 'USA', Czechia: 'CZE', 'Czech Republic': 'CZE', Sweden: 'SWE', Finland: 'FIN',
+  Russia: 'RUS', Switzerland: 'CHE', Germany: 'DEU', Italy: 'ITA', Austria: 'AUT', Japan: 'JPN', Denmark: 'DNK',
+  Norway: 'NOR', Hungary: 'HUN', Slovakia: 'SVK', Latvia: 'LVA',
+};
+export const flagCode = (country: string) => FLAGS[country] ?? null;
 
 export const isCzech = (s: Pick<Skater, 'country'>) => CZECH.has(s.country);
 

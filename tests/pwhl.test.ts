@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  byForm, countryRanks, currentSeasonId, lastFive, leagueMinPerPoint, minutesPerPoint,
+  byForm, countryRanks, flagCode, currentSeasonId, lastFive, leagueMinPerPoint, minutesPerPoint,
   parseGame, parseGameLine, parseSkater, parseStandings, parseToi, upcomingWith, type GameLine,
 } from '@/lib/pwhl';
 
@@ -27,7 +27,7 @@ describe('pwhl numbers', () => {
       line('2026-12-20', 1, 0, '15:00'), line('2026-12-05', 0, 1, '15:00'), line('2026-12-23', 0, 2, '15:00'),
       line('2026-12-09', 0, 0, '15:00'), line('2026-12-13', 0, 1, '15:00'), line('2026-12-01', 3, 3, '15:00'),
     ];
-    const r = lastFive({ id: '1', name: 'A', team: 'SEA', teamId: '8', isD: false, photo: null }, games);
+    const r = lastFive({ id: '1', name: 'A', team: 'SEA', teamId: '8', isD: false, photo: null, country: 'Canada' }, games);
     expect(r.gp).toBe(5);
     expect(r.series).toEqual([1, 0, 1, 1, 2]);
     expect(r.pts).toBe(5);
@@ -36,7 +36,7 @@ describe('pwhl numbers', () => {
   });
 
   it('sorts by minutes per point, pointless last', () => {
-    const base = { id: '', team: '', teamId: '', photo: null, isD: false, g: 0, a: 0, pts: 1, series: [], last: null };
+    const base = { id: '', team: '', teamId: '', photo: null, country: '', isD: false, g: 0, a: 0, pts: 1, series: [], last: null };
     const rows = [
       { ...base, name: 'none', gp: 5, minPerPoint: null },
       { ...base, name: 'slow', gp: 5, minPerPoint: 40 },
@@ -49,6 +49,14 @@ describe('pwhl numbers', () => {
     const r = countryRanks([{ country: 'Canada' }, { country: 'Canada' }, { country: 'Czechia' }, { country: 'Sweden' }]);
     expect(r.find(x => x.country === 'Czechia')).toEqual({ country: 'Czechia', count: 1, rank: 2 });
     expect(r.find(x => x.country === 'Sweden')?.rank).toBe(2);
+  });
+});
+
+describe('pwhl flags', () => {
+  it('maps feed countries to flag codes', () => {
+    expect(flagCode('United States')).toBe('USA');
+    expect(flagCode('Czechia')).toBe('CZE');
+    expect(flagCode('Atlantis')).toBeNull();
   });
 });
 

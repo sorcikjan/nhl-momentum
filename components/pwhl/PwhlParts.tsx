@@ -1,5 +1,6 @@
 import { img } from '@/lib/img';
-import { teamLogo, type FormRow, type StandingRow, type Upcoming } from '@/lib/pwhl';
+import { Flag } from '@/components/nation/Flag';
+import { flagCode, teamLogo, type FormRow, type StandingRow, type Upcoming } from '@/lib/pwhl';
 
 // Shared pieces of the PWHL pilot pages (/pwhl in English, /cesky-v-pwhl in
 // Czech): a form list, standings and upcoming games. Photos and logos come
@@ -14,12 +15,18 @@ export type FormLabels = {
   pos: (isD: boolean) => string; empty: string;
 };
 
-// A team's logo, 50×50 from the league's assets.
+// A team's logo on a light tile: the new league's logos are what people
+// don't know yet, and several are dark, invisible on our background.
 export function Logo({ teamId, size = 16 }: { teamId: string; size?: number }) {
   const src = teamLogo(teamId);
   if (!src) return null;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={img(src, size)} alt="" width={size} height={size} className="shrink-0" style={{ width: size, height: size, objectFit: 'contain' }} loading="lazy" />;
+  const pad = Math.round(size * 0.14);
+  return (
+    <span className="inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size, padding: pad, borderRadius: Math.round(size * 0.22), background: '#F2EFE9' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={img(src, size)} alt="" width={size - 2 * pad} height={size - 2 * pad} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+    </span>
+  );
 }
 
 function Photo({ src, name }: { src: string | null; name: string }) {
@@ -31,7 +38,7 @@ function Photo({ src, name }: { src: string | null; name: string }) {
   );
 }
 
-export function FormList({ rows, teams, l }: { rows: FormRow[]; teams: Map<string, string>; l: FormLabels }) {
+export function FormList({ rows, teams, l, flags = true }: { rows: FormRow[]; teams: Map<string, string>; l: FormLabels; flags?: boolean }) {
   if (!rows.length) return <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{l.empty}</p>;
   return (
     <ol className="rounded-xl border px-3" style={CARD}>
@@ -42,12 +49,15 @@ export function FormList({ rows, teams, l }: { rows: FormRow[]; teams: Map<strin
             <span className="w-8 shrink-0 text-center text-2xl font-bold" style={{ ...MONO, color: i < 3 ? 'var(--heat)' : 'var(--text-bright)' }}>{i + 1}</span>
             <Photo src={r.photo} name={r.name} />
             <span className="flex min-w-0 flex-col gap-0.5">
-              <b className="truncate text-[15px]" style={{ color: 'var(--text-bright)' }}>{r.name}</b>
+              <b className="flex min-w-0 items-center gap-2 text-[15px]" style={{ color: 'var(--text-bright)' }}>
+                <span className="truncate">{r.name}</span>
+                {flags && flagCode(r.country) && <span title={r.country} className="inline-flex"><Flag code={flagCode(r.country)!} width={18} /></span>}
+              </b>
               <span className="text-sm" style={{ color: 'var(--text-bright)' }}>
                 {l.games(r)}{minutes && <span style={{ color: 'var(--heat)' }}> · {minutes}</span>}
               </span>
-              <span className="flex min-w-0 items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                <Logo teamId={r.teamId} size={14} /><span className="truncate">{teams.get(r.team) ?? r.team} · {l.pos(r.isD)}</span>
+              <span className="mt-0.5 flex min-w-0 items-center gap-2 text-xs" style={{ color: 'var(--text)' }}>
+                <Logo teamId={r.teamId} size={24} /><span className="truncate"><b style={{ color: 'var(--text-bright)' }}>{teams.get(r.team) ?? r.team}</b> · {l.pos(r.isD)}</span>
               </span>
             </span>
           </li>
@@ -59,7 +69,7 @@ export function FormList({ rows, teams, l }: { rows: FormRow[]; teams: Map<strin
 
 export function Standings({ rows, l }: { rows: StandingRow[]; l: { gp: string; wl: string; pts: string } }) {
   const conferences = [...new Set(rows.map(r => r.conference))];
-  const grid = { gridTemplateColumns: '18px minmax(0,1fr) 28px 44px 32px' } as const;
+  const grid = { gridTemplateColumns: '16px minmax(0,1fr) 26px 40px 30px' } as const;
   return (
     <div className="flex flex-col gap-4">
       {conferences.map(c => (
@@ -70,7 +80,7 @@ export function Standings({ rows, l }: { rows: StandingRow[]; l: { gp: string; w
           {rows.filter(r => r.conference === c).map((r, i) => (
             <div key={r.team} className="grid items-center gap-2 border-t py-2 text-sm" style={{ ...grid, borderColor: 'var(--border-soft)', color: 'var(--text)' }}>
               <span style={{ color: 'var(--text-muted)' }}>{i + 1}</span>
-              <b className="flex min-w-0 items-center gap-2" style={{ color: 'var(--text-bright)' }}><Logo teamId={r.teamId} size={18} /><span className="truncate">{r.name}</span></b>
+              <b className="flex min-w-0 items-center gap-2" style={{ color: 'var(--text-bright)' }}><Logo teamId={r.teamId} size={26} /><span className="truncate">{r.name}</span></b>
               <span>{r.gp}</span><span>{r.w}-{r.l}</span>
               <b className="text-right" style={{ color: 'var(--text-bright)' }}>{r.pts}</b>
             </div>
@@ -89,9 +99,9 @@ export function UpcomingCard({ g, when, derby }: { g: Upcoming; when: string; de
         {g.derby && derby ? `${derby} · ` : ''}{when}
       </span>
       <span className="flex flex-wrap items-center gap-1.5 text-sm font-bold" style={{ color: 'var(--text-bright)' }}>
-        <Logo teamId={g.awayId} size={20} />{g.awayName}
+        <Logo teamId={g.awayId} size={30} />{g.awayName}
         <span style={{ color: 'var(--text-muted)' }}>@</span>
-        <Logo teamId={g.homeId} size={20} />{g.homeName}
+        <Logo teamId={g.homeId} size={30} />{g.homeName}
       </span>
       <span className="text-xs" style={{ color: 'var(--text)' }}>
         {g.awayPlayers.length > 0 && <>{g.away}: <b style={{ color: 'var(--text-bright)' }}>{g.awayPlayers.join(', ')}</b></>}

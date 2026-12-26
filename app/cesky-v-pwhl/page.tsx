@@ -94,7 +94,7 @@ export default async function CzechPwhlPage() {
       <section data-section="pwhl-cz-form">
         <SectionHeading kicker="FORMA · POSLEDNÍCH 5 ZÁPASŮ" title="Forma všech Češek"
           sub={`Góly + asistence za posledních 5 zápasů a kolik minut na ledě potřebuje na jeden bod. Čím méně, tím lepší forma${d.leagueMpp ? `, průměr ligy je ${dec(d.leagueMpp)} minuty` : ''}.`} />
-        <FormList rows={rows} teams={teams} l={LABELS} />
+        <FormList rows={rows} teams={teams} l={LABELS} flags={false} />
         <div className="mt-3 flex flex-col gap-1">
           {short.length > 0 && <Note>Méně než 5 zápasů: {short.map(r => `${r.name} (${r.gp})`).join(', ')}.</Note>}
           {d.partial && <Note>Část dat ligy se nepodařilo načíst, zkusíme to znovu za hodinu.</Note>}
