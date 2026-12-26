@@ -16,6 +16,8 @@ describe('pageType', () => {
     ['/hot', 'hot'],
     ['/accuracy', 'accuracy'],
     ['/welcome', 'welcome'],
+    ['/pwhl', 'pwhl'],
+    ['/cesky-v-pwhl', 'pwhl'],
     ['/nope', 'other'],
   ])('%s → %s', (path, type) => {
     expect(pageType(path)).toBe(type);
