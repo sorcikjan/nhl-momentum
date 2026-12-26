@@ -10,80 +10,112 @@ const MONO = { fontFamily: 'var(--font-geist-mono), ui-monospace, monospace' } a
 const CARD = { background: 'var(--bg-card)', borderColor: 'var(--border-soft)' } as const;
 
 export type FormLabels = {
-  // [value, caption]: ["4+2", "v 5 zápasech"], ["23,2", "minuty na bod"].
-  games: (r: FormRow) => [string, string]; minutes: (r: FormRow) => [string, string] | null;
+  // The user's own wording: "4+2 in 5 games", "10.2 minutes for a point".
+  games: (r: FormRow) => string; minutes: (r: FormRow) => string | null;
+  // The ranking table: column heads, then the bare numbers under them.
+  head: { player: string; games: string; minutes: string };
+  short: (gp: number) => string; // "4 games", shown when fewer than five
+  num: (n: number) => string;    // 10.2 / 10,2
   pos: (isD: boolean) => string; empty: string;
 };
 
-// A team's logo on a light tile: the new league's logos are what people
-// don't know yet, and several are dark, invisible on our background.
+// A team's logo on a light tile: the league is new, its logos are part of
+// what people come to see, and several are dark on our background.
 export function Logo({ teamId, size = 16 }: { teamId: string; size?: number }) {
   const src = teamLogo(teamId);
   if (!src) return null;
-  const pad = Math.round(size * 0.14);
+  const pad = Math.round(size * 0.12);
   return (
     <span className="inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size, padding: pad, borderRadius: Math.round(size * 0.22), background: '#F2EFE9' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={img(src, size)} alt="" width={size - 2 * pad} height={size - 2 * pad} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+      <img src={img(src, size * 2)} alt="" width={size - 2 * pad} height={size - 2 * pad} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
     </span>
   );
 }
 
-function Photo({ src, name }: { src: string | null; name: string }) {
+function Photo({ src, name, size }: { src: string | null; name: string; size: number }) {
   return (
-    <span className="inline-flex h-11 w-11 shrink-0 overflow-hidden rounded-full" style={{ background: 'var(--bg-hover)' }}>
+    <span className="inline-flex shrink-0 overflow-hidden rounded-full" style={{ width: size, height: size, background: 'var(--bg-hover)' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img src={img(src, 44)} alt={name} width={44} height={44} className="h-full w-full object-cover object-top" loading="lazy" />}
+      {src && <img src={img(src, size * 2)} alt={name} width={size} height={size} className="h-full w-full object-cover object-top" />}
     </span>
   );
 }
 
-function Stat({ value, caption, color }: { value: string; caption: string; color: string }) {
+const flagOf = (r: FormRow, on: boolean) => on && flagCode(r.country)
+  ? <span title={r.country} className="ml-1.5 inline-flex align-[-1px]"><Flag code={flagCode(r.country)!} width={16} /></span> : null;
+
+// Number one gets the stage: big photo, the team, and the two plain lines.
+function Leader({ r, team, l, flags }: { r: FormRow; team: string; l: FormLabels; flags: boolean }) {
+  const minutes = l.minutes(r);
   return (
-    <span className="flex flex-col items-end leading-none">
-      <b className="text-lg" style={{ ...MONO, color }}>{value}</b>
-      <span className="mt-0.5 whitespace-nowrap text-[10px]" style={{ color: 'var(--text-muted)' }}>{caption}</span>
-    </span>
+    <div className="flex flex-col gap-4 rounded-2xl border p-4" style={{ ...CARD, borderColor: 'var(--heat)' }}>
+      <div className="flex items-center gap-4">
+        <span className="text-6xl font-bold leading-none" style={{ ...MONO, color: 'var(--heat)' }}>1</span>
+        <Photo src={r.photo} name={r.name} size={84} />
+        <span className="flex min-w-0 flex-col gap-1.5">
+          <b className="text-xl leading-tight" style={{ color: 'var(--text-bright)' }}>{r.name}{flagOf(r, flags)}</b>
+          <span className="flex items-center gap-2 text-sm">
+            <Logo teamId={r.teamId} size={28} />
+            <b className="leading-tight" style={{ color: 'var(--text-bright)' }}>{team}</b>
+          </span>
+          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{l.pos(r.isD)}</span>
+        </span>
+      </div>
+      <div className="flex flex-col gap-0.5 border-t pt-3 text-lg font-semibold" style={{ borderColor: 'var(--border-soft)' }}>
+        <span style={{ color: 'var(--text-bright)' }}>{l.games(r)}</span>
+        {minutes && <span style={{ color: 'var(--heat)' }}>{minutes}</span>}
+      </div>
+    </div>
   );
 }
+
+// Ranks 2+: a real table. Rank | who she is | her numbers, each in its own
+// column, the column heads say what the numbers are.
+const COLS = { gridTemplateColumns: '24px minmax(0,1fr) 50px 56px' } as const;
 
 export function FormList({ rows, teams, l, flags = true }: { rows: FormRow[]; teams: Map<string, string>; l: FormLabels; flags?: boolean }) {
   if (!rows.length) return <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{l.empty}</p>;
+  const [first, ...rest] = rows;
   return (
-    <ol className="rounded-xl border px-3" style={CARD}>
-      {rows.map((r, i) => {
-        const minutes = l.minutes(r);
-        const games = l.games(r);
-        return (
-          // Three columns, each with one job: rank | who she is | her numbers.
-          <li key={r.id} className="flex items-center gap-2.5 border-t py-3 first:border-t-0" style={{ borderColor: 'var(--border-soft)' }}>
-            <span className="w-6 shrink-0 text-center text-2xl font-bold" style={{ ...MONO, color: i < 3 ? 'var(--heat)' : 'var(--text-bright)' }}>{i + 1}</span>
-            <Photo src={r.photo} name={r.name} />
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <b className="text-[15px] leading-tight" style={{ color: 'var(--text-bright)' }}>
-                {r.name}
-                {flags && flagCode(r.country) && <span title={r.country} className="ml-1.5 inline-flex align-[-1px]"><Flag code={flagCode(r.country)!} width={16} /></span>}
-              </b>
-              <span className="flex min-w-0 items-center gap-1.5 text-xs" style={{ color: 'var(--text)' }}>
-                <Logo teamId={r.teamId} size={22} />
-                <b className="min-w-0 leading-tight" style={{ color: 'var(--text-bright)' }}>{teams.get(r.team) ?? r.team}</b>
-              </span>
-              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{l.pos(r.isD)}</span>
-            </span>
-            <span className="flex w-[74px] shrink-0 flex-col items-end gap-1.5 text-right">
-              <Stat value={games[0]} caption={games[1]} color="var(--text-bright)" />
-              {minutes && <Stat value={minutes[0]} caption={minutes[1]} color="var(--heat)" />}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
+    <div className="flex flex-col gap-5">
+      <Leader r={first} team={teams.get(first.team) ?? first.team} l={l} flags={flags} />
+      {rest.length > 0 && (
+        <div>
+          <div className="grid items-end gap-2 pb-2 text-[10px] font-bold uppercase leading-tight" style={{ ...COLS, ...MONO, color: 'var(--text-muted)', letterSpacing: 0.8 }}>
+            <span>#</span><span>{l.head.player}</span><span className="text-right">{l.head.games}</span><span className="text-right">{l.head.minutes}</span>
+          </div>
+          <ol>
+            {rest.map((r, k) => (
+              <li key={r.id} className="grid items-center gap-2 border-t py-3" style={{ ...COLS, borderColor: 'var(--border-soft)' }}>
+                <span className="text-2xl font-bold" style={{ ...MONO, color: k < 2 ? 'var(--heat)' : 'var(--text-bright)' }}>{k + 2}</span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <Photo src={r.photo} name={r.name} size={36} />
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <b className="text-[15px] leading-tight" style={{ color: 'var(--text-bright)' }}>{r.name}{flagOf(r, flags)}</b>
+                    <span className="flex min-w-0 items-center gap-1.5 text-xs">
+                      <Logo teamId={r.teamId} size={20} />
+                      <span className="min-w-0 leading-tight" style={{ color: 'var(--text)' }}>{teams.get(r.team) ?? r.team}</span>
+                    </span>
+                  </span>
+                </span>
+                <span className="flex flex-col items-end">
+                  <b className="text-lg leading-none" style={{ ...MONO, color: 'var(--text-bright)' }}>{r.g}+{r.a}</b>
+                  {r.gp < 5 && <span className="mt-1 text-[10px]" style={{ color: 'var(--text-muted)' }}>{l.short(r.gp)}</span>}
+                </span>
+                <b className="text-right text-lg leading-none" style={{ ...MONO, color: 'var(--heat)' }}>{r.minPerPoint != null ? l.num(r.minPerPoint) : '–'}</b>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
   );
 }
 
 export function Standings({ rows, l }: { rows: StandingRow[]; l: { gp: string; wl: string; pts: string } }) {
   const conferences = [...new Set(rows.map(r => r.conference))];
-  const grid = { gridTemplateColumns: '16px minmax(0,1fr) 26px 40px 30px' } as const;
+  const grid = { gridTemplateColumns: '16px minmax(0,1fr) 26px 40px 30px' } as const; // GP, W-L, points
   return (
     <div className="flex flex-col gap-4">
       {conferences.map(c => (
@@ -94,7 +126,7 @@ export function Standings({ rows, l }: { rows: StandingRow[]; l: { gp: string; w
           {rows.filter(r => r.conference === c).map((r, i) => (
             <div key={r.team} className="grid items-center gap-2 border-t py-2 text-sm" style={{ ...grid, borderColor: 'var(--border-soft)', color: 'var(--text)' }}>
               <span style={{ color: 'var(--text-muted)' }}>{i + 1}</span>
-              <b className="flex min-w-0 items-center gap-2" style={{ color: 'var(--text-bright)' }}><Logo teamId={r.teamId} size={26} /><span className="truncate">{r.name}</span></b>
+              <b className="flex min-w-0 items-center gap-2" style={{ color: 'var(--text-bright)' }}><Logo teamId={r.teamId} size={32} /><span className="truncate">{r.name}</span></b>
               <span>{r.gp}</span><span>{r.w}-{r.l}</span>
               <b className="text-right" style={{ color: 'var(--text-bright)' }}>{r.pts}</b>
             </div>

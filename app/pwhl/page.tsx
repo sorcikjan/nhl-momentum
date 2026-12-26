@@ -17,8 +17,10 @@ const day = (d = new Date()) => d.toLocaleDateString('en-US', { month: 'short', 
 const dec = (n: number) => n.toFixed(1);
 
 const LABELS: FormLabels = {
-  games: r => [`${r.g}+${r.a}`, `in ${r.gp} ${r.gp === 1 ? 'game' : 'games'}`],
-  minutes: r => (r.minPerPoint ? [dec(r.minPerPoint), 'min for a point'] : null),
+  games: r => `${r.g}+${r.a} in ${r.gp} ${r.gp === 1 ? 'game' : 'games'}`,
+  minutes: r => (r.minPerPoint ? `${dec(r.minPerPoint)} minutes for a point` : null),
+  head: { player: 'Player', games: 'Last 5 games', minutes: 'Minutes for a point' },
+  short: gp => `${gp} games`, num: dec,
   pos: isD => (isD ? 'defense' : 'forward'), empty: 'Not enough games yet.',
 };
 

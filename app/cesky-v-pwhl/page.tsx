@@ -25,8 +25,10 @@ const dec = (n: number) => n.toLocaleString('cs-CZ', { minimumFractionDigits: 1,
 const day = (d = new Date()) => d.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', timeZone: TZ });
 
 const LABELS: FormLabels = {
-  games: r => [`${r.g}+${r.a}`, `v ${r.gp} ${r.gp === 1 ? 'zápase' : 'zápasech'}`],
-  minutes: r => (r.minPerPoint ? [dec(r.minPerPoint), 'minuty na bod'] : null),
+  games: r => `${r.g}+${r.a} v ${r.gp} ${r.gp === 1 ? 'zápase' : 'zápasech'}`,
+  minutes: r => (r.minPerPoint ? `${dec(r.minPerPoint)} minuty na bod` : null),
+  head: { player: 'Hráčka', games: 'Posledních 5 zápasů', minutes: 'Minut na bod' },
+  short: gp => `${gp} ${gp === 1 ? 'zápas' : gp < 5 ? 'zápasy' : 'zápasů'}`, num: dec,
   pos: isD => (isD ? 'obránkyně' : 'útočnice'), empty: 'Zatím žádná Češka neodehrála zápas.',
 };
 
