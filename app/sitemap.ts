@@ -41,6 +41,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}${AUTHOR.path}`, changeFrequency: 'monthly', priority: 0.4 },
     ...Object.values(NATIONS).map(n => ({ url: `${base}${n.path}`, lastModified: now, changeFrequency: 'hourly' as const, priority: 0.8 })),
     ...Object.values(NATIONS).flatMap(n => topicPaths(n, currentSeason())).map(path => ({ url: `${base}${path}`, lastModified: now, changeFrequency: 'daily' as const, priority: 0.7 })),
+    { url: `${base}/pwhl`,         lastModified: now, changeFrequency: 'daily',   priority: 0.6 },
+    { url: `${base}/cesky-v-pwhl`, lastModified: now, changeFrequency: 'daily',   priority: 0.7 },
     { url: `${base}/welcome`,      changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/about`,        changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/accuracy`,     lastModified: now, changeFrequency: 'daily',   priority: 0.5 },

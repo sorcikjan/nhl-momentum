@@ -10,7 +10,7 @@
 
 # Player photos from the NHL, resized by the image CDN (lib/img.ts).
 [images]
-  remote_images = ["https://assets\\.nhle\\.com/.*"]
+  remote_images = ["https://assets\\.nhle\\.com/.*", "https://assets\\.leaguestat\\.com/pwhl/.*"]
 
 [functions]
   directory = "netlify/functions"

@@ -10,6 +10,6 @@ export function img(src: string | null | undefined, width: number): string | nul
 export function img(src: string | null | undefined, width: number) {
   if (!CDN || !src) return src;
   const ours = src.startsWith('/');
-  if (!ours && !src.startsWith('https://assets.nhle.com/')) return src;
+  if (!ours && !src.startsWith('https://assets.nhle.com/') && !src.startsWith('https://assets.leaguestat.com/')) return src;
   return `/.netlify/images?url=${encodeURIComponent(src)}&w=${Math.round(width * 2)}&fm=webp&q=75`;
 }

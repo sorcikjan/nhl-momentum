@@ -141,6 +141,7 @@ export function NationBody({ n, data, updated }: { n: Nation; data: NationData; 
       <div className="flex flex-wrap gap-5 border-t pt-5" style={{ borderColor: 'var(--border-soft)' }}>
         <SectionLink href="/hot">{ui.bestInNhl}</SectionLink>
         <SectionLink href="/">{ui.allResults}</SectionLink>
+        {n.code === 'CZE' && <SectionLink href="/cesky-v-pwhl">Češky v PWHL</SectionLink>}
       </div>
     </div>
   );

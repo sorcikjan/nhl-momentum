@@ -40,6 +40,8 @@ export function pageType(pathname: string): string {
     case 'teams': return 'team';
     case 'predictions': return detail ? 'predictions_day' : 'predictions';
     case 'recaps': return detail ? 'recap' : 'recaps';
+    case 'pwhl':
+    case 'cesky-v-pwhl': return 'pwhl';
     case 'rankings':
     case 'hot':
     case 'accuracy':
