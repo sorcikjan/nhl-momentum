@@ -27,7 +27,7 @@ describe('pwhl numbers', () => {
       line('2026-12-20', 1, 0, '15:00'), line('2026-12-05', 0, 1, '15:00'), line('2026-12-23', 0, 2, '15:00'),
       line('2026-12-09', 0, 0, '15:00'), line('2026-12-13', 0, 1, '15:00'), line('2026-12-01', 3, 3, '15:00'),
     ];
-    const r = lastFive({ id: '1', name: 'A', team: 'SEA', isD: false }, games);
+    const r = lastFive({ id: '1', name: 'A', team: 'SEA', teamId: '8', isD: false, photo: null }, games);
     expect(r.gp).toBe(5);
     expect(r.series).toEqual([1, 0, 1, 1, 2]);
     expect(r.pts).toBe(5);
@@ -36,7 +36,7 @@ describe('pwhl numbers', () => {
   });
 
   it('sorts by minutes per point, pointless last', () => {
-    const base = { id: '', team: '', isD: false, g: 0, a: 0, pts: 1, series: [], last: null };
+    const base = { id: '', team: '', teamId: '', photo: null, isD: false, g: 0, a: 0, pts: 1, series: [], last: null };
     const rows = [
       { ...base, name: 'none', gp: 5, minPerPoint: null },
       { ...base, name: 'slow', gp: 5, minPerPoint: 40 },
@@ -54,7 +54,7 @@ describe('pwhl numbers', () => {
 
 describe('pwhl schedule', () => {
   const g = (away: string, home: string, iso: string | null, final = false) =>
-    ({ id: away + home, date: (iso ?? '2026-12-27').slice(0, 10), startISO: iso, final, away, home, awayName: away, homeName: home, awayScore: 0, homeScore: 0 });
+    ({ id: away + home, date: (iso ?? '2026-12-27').slice(0, 10), startISO: iso, final, away, home, awayId: '', homeId: '', awayName: away, homeName: home, awayScore: 0, homeScore: 0 });
   const players = [{ name: 'Tejralová', team: 'SEA' }, { name: 'Hymlárová', team: 'MIN' }, { name: 'Křížová', team: 'NY' }];
   const now = new Date('2026-12-26T10:00:00Z');
 
@@ -75,13 +75,13 @@ describe('pwhl schedule', () => {
 
 describe('pwhl feed parsing', () => {
   it('parses a skater, a game line, a game, standings and the season', () => {
-    expect(parseSkater({ player_id: '62', name: 'Aneta Tejralová', team_code: 'SEA', team_name: 'Seattle Torrent', position: 'LD', birthcntry: 'Czechia', games_played: '5', goals: '1', assists: '3', points: '4', ice_time: '5580' }))
-      .toMatchObject({ id: '62', isD: true, country: 'Czechia', pts: 4, toiSec: 5580 });
+    expect(parseSkater({ player_id: '62', name: 'Aneta Tejralová', team_code: 'SEA', team_name: 'Seattle Torrent', position: 'LD', birthcntry: 'Czechia', games_played: '5', goals: '1', assists: '3', points: '4', ice_time: '5580', team_id: '8', photo: 'https://assets.leaguestat.com/pwhl/60x60/62.jpg' }))
+      .toMatchObject({ id: '62', isD: true, country: 'Czechia', pts: 4, toiSec: 5580, teamId: '8', photo: 'https://assets.leaguestat.com/pwhl/120x160/62.jpg' });
     expect(parseGameLine({ date_played: '2026-12-20', goals: '1', assists: '0', ice_time_minutes_seconds: '14:45', home: '1', home_team_code: 'SEA', visiting_team_code: 'VGS' }))
       .toEqual({ date: '2026-12-20', g: 1, a: 0, toiSec: 885, home: true, opp: 'VGS' });
     expect(parseGame({ game_id: '1', date_played: '2026-12-27', time_tbd: '1', GameDateISO8601: '2026-12-27T00:00:00-05:00', final: '0', visiting_team_code: 'NY', home_team_code: 'SJ' }).startISO).toBeNull();
-    expect(parseStandings([{ name: 'Eastern Conference' }, { team_code: 'BOS', name: 'Boston Fleet', games_played: '6', wins: '4', losses: '2', points: '11' }]))
-      .toEqual([{ team: 'BOS', name: 'Boston Fleet', gp: 6, w: 4, l: 2, pts: 11, conference: 'Eastern Conference' }]);
+    expect(parseStandings([{ name: 'Eastern Conference' }, { team_code: 'BOS', team_id: '1', name: 'Boston Fleet', games_played: '6', wins: '4', losses: '2', points: '11' }]))
+      .toEqual([{ team: 'BOS', teamId: '1', name: 'Boston Fleet', gp: 6, w: 4, l: 2, pts: 11, conference: 'Eastern Conference' }]);
     const seasons = [
       { season_id: '11', career: '1', playoff: '0', start_date: '2026-12-04' },
       { season_id: '10', career: '0', playoff: '0', start_date: '2026-10-01' },

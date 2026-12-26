@@ -17,7 +17,8 @@ const day = (d = new Date()) => d.toLocaleDateString('en-US', { month: 'short', 
 const dec = (n: number) => n.toFixed(1);
 
 const LABELS: FormLabels = {
-  locale: 'en-US', gamesShort: 'GP', minPerPoint: 'min/point', vsLeague: x => `${x}× league`,
+  games: r => `${r.g}+${r.a} in ${r.gp} ${r.gp === 1 ? 'game' : 'games'}`,
+  minutes: r => (r.minPerPoint ? `${dec(r.minPerPoint)} minutes for a point` : null),
   pos: isD => (isD ? 'defense' : 'forward'), empty: 'Not enough games yet.',
 };
 
@@ -57,15 +58,15 @@ export default async function PwhlPage() {
 
       <section data-section="pwhl-hot">
         <SectionHeading kicker="FORM" title="Hottest skaters"
-          sub={`Goals + assists, points in each game and minutes on ice per point over the last five games, at least ${MIN_GAMES} played. Fewer minutes = hotter.`} />
-        <FormList rows={hot} teams={teams} leagueMpp={d.leagueMpp} l={LABELS} />
+          sub={`Goals + assists over the last five games and how many minutes on ice each point takes (at least ${MIN_GAMES} games). Fewer is hotter${d.leagueMpp ? `; the league average is ${dec(d.leagueMpp)} minutes` : ''}.`} />
+        <FormList rows={hot} teams={teams} l={LABELS} />
       </section>
 
       {d.standings.length > 0 && (
         <section data-section="pwhl-standings">
           <SectionHeading kicker="STANDINGS" title="PWHL standings"
             sub="Top four in each conference make the playoffs. A regulation win is worth 3 points, an overtime or shootout win 2, an overtime or shootout loss 1." />
-          <Standings rows={d.standings} l={{ team: 'Team', gp: 'GP', wl: 'W-L', pts: 'PTS' }} />
+          <Standings rows={d.standings} l={{ gp: 'GP', wl: 'W-L', pts: 'PTS' }} />
         </section>
       )}
 

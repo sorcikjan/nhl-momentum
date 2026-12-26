@@ -25,7 +25,8 @@ const dec = (n: number) => n.toLocaleString('cs-CZ', { minimumFractionDigits: 1,
 const day = (d = new Date()) => d.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', timeZone: TZ });
 
 const LABELS: FormLabels = {
-  locale: 'cs-CZ', gamesShort: 'z.', minPerPoint: 'min/bod', vsLeague: x => `${x}× liga`,
+  games: r => `${r.g}+${r.a} v ${r.gp} ${r.gp === 1 ? 'zápase' : 'zápasech'}`,
+  minutes: r => (r.minPerPoint ? `${dec(r.minPerPoint)} minuty na bod` : null),
   pos: isD => (isD ? 'obránkyně' : 'útočnice'), empty: 'Zatím žádná Češka neodehrála zápas.',
 };
 
@@ -92,8 +93,8 @@ export default async function CzechPwhlPage() {
 
       <section data-section="pwhl-cz-form">
         <SectionHeading kicker="FORMA · POSLEDNÍCH 5 ZÁPASŮ" title="Forma všech Češek"
-          sub={`Góly + asistence, body v každém zápase a minuty na ledě na jeden bod${d.leagueMpp ? ` (průměr ligy ${dec(d.leagueMpp)})` : ''}. Čím méně minut, tím lepší forma.`} />
-        <FormList rows={rows} teams={teams} leagueMpp={d.leagueMpp} l={LABELS} />
+          sub={`Góly + asistence za posledních 5 zápasů a kolik minut na ledě potřebuje na jeden bod. Čím méně, tím lepší forma${d.leagueMpp ? `, průměr ligy je ${dec(d.leagueMpp)} minuty` : ''}.`} />
+        <FormList rows={rows} teams={teams} l={LABELS} />
         <div className="mt-3 flex flex-col gap-1">
           {short.length > 0 && <Note>Méně než 5 zápasů: {short.map(r => `${r.name} (${r.gp})`).join(', ')}.</Note>}
           {d.partial && <Note>Část dat ligy se nepodařilo načíst, zkusíme to znovu za hodinu.</Note>}

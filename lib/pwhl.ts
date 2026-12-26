@@ -15,12 +15,12 @@ export const MIN_GAMES = 4; // fewer games and minutes per point is noise
 const CZECH = new Set(['Czechia', 'Czech Republic']);
 
 export type Skater = {
-  id: string; name: string; team: string; teamName: string; pos: string; isD: boolean;
+  id: string; name: string; team: string; teamId: string; teamName: string; pos: string; isD: boolean; photo: string | null;
   country: string; gp: number; g: number; a: number; pts: number; toiSec: number;
 };
 export type GameLine = { date: string; g: number; a: number; toiSec: number; opp: string; home: boolean };
 export type FormRow = {
-  id: string; name: string; team: string; isD: boolean;
+  id: string; name: string; team: string; teamId: string; isD: boolean; photo: string | null;
   gp: number; g: number; a: number; pts: number;
   minPerPoint: number | null; // ice-time minutes per point, last five games
   series: number[];          // points in each of the last five games, oldest first
@@ -28,9 +28,9 @@ export type FormRow = {
 };
 export type Game = {
   id: string; date: string; startISO: string | null; final: boolean;
-  away: string; home: string; awayName: string; homeName: string; awayScore: number; homeScore: number;
+  away: string; home: string; awayId: string; homeId: string; awayName: string; homeName: string; awayScore: number; homeScore: number;
 };
-export type StandingRow = { team: string; name: string; gp: number; w: number; l: number; pts: number; conference: string };
+export type StandingRow = { team: string; teamId: string; name: string; gp: number; w: number; l: number; pts: number; conference: string };
 
 const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 
@@ -55,13 +55,13 @@ export function leagueMinPerPoint(skaters: Pick<Skater, 'toiSec' | 'pts'>[]): nu
 }
 
 // A skater's last five games (logs in any order) into one form row.
-export function lastFive(s: Pick<Skater, 'id' | 'name' | 'team' | 'isD'>, games: GameLine[]): FormRow {
+export function lastFive(s: Pick<Skater, 'id' | 'name' | 'team' | 'teamId' | 'isD' | 'photo'>, games: GameLine[]): FormRow {
   const five = [...games].sort((x, y) => x.date.localeCompare(y.date)).slice(-5);
   const g = five.reduce((a, x) => a + x.g, 0);
   const a = five.reduce((acc, x) => acc + x.a, 0);
   const toi = five.reduce((acc, x) => acc + x.toiSec, 0);
   return {
-    id: s.id, name: s.name, team: s.team, isD: s.isD,
+    id: s.id, name: s.name, team: s.team, teamId: s.teamId, isD: s.isD, photo: s.photo,
     gp: five.length, g, a, pts: g + a,
     minPerPoint: minutesPerPoint(toi, g + a),
     series: five.map(x => x.g + x.a),
@@ -104,13 +104,21 @@ export function upcomingWith(games: Game[], players: Pick<Skater, 'name' | 'team
 
 // --- feed parsing -----------------------------------------------------------
 
+// The feed links 60×60 photos; the same image exists at 120×160 (sharper on
+// phones). Team logos by team id, 50×50.
+const ASSETS = 'https://assets.leaguestat.com/pwhl';
+export function largePhoto(url: string): string | null {
+  return /\/pwhl\/60x60\/\d+\.jpg$/.test(url) ? url.replace('/60x60/', '/120x160/') : url || null;
+}
+export const teamLogo = (teamId: string) => (teamId ? `${ASSETS}/logos/50x50/${teamId}.png` : null);
+
 type Raw = Record<string, unknown>;
 const str = (v: unknown) => (v == null ? '' : String(v));
 
 export function parseSkater(r: Raw): Skater {
   return {
-    id: str(r.player_id), name: str(r.name), team: str(r.team_code), teamName: str(r.team_name),
-    pos: str(r.position), isD: isDefense(str(r.position)), country: str(r.birthcntry),
+    id: str(r.player_id), name: str(r.name), team: str(r.team_code), teamId: str(r.team_id), teamName: str(r.team_name),
+    pos: str(r.position), isD: isDefense(str(r.position)), country: str(r.birthcntry), photo: largePhoto(str(r.photo)),
     gp: num(r.games_played), g: num(r.goals), a: num(r.assists), pts: num(r.points), toiSec: num(r.ice_time),
   };
 }
@@ -128,7 +136,7 @@ export function parseGame(r: Raw): Game {
   return {
     id: str(r.game_id || r.id), date: str(r.date_played), startISO: tbd ? null : str(r.GameDateISO8601) || null,
     final: str(r.final) === '1',
-    away: str(r.visiting_team_code), home: str(r.home_team_code),
+    away: str(r.visiting_team_code), home: str(r.home_team_code), awayId: str(r.visiting_team), homeId: str(r.home_team),
     awayName: str(r.visiting_team_name), homeName: str(r.home_team_name),
     awayScore: num(r.visiting_goal_count), homeScore: num(r.home_goal_count),
   };
@@ -140,7 +148,7 @@ export function parseStandings(rows: Raw[]): StandingRow[] {
   const out: StandingRow[] = [];
   for (const r of rows) {
     if (!r.team_code) { conference = str(r.name); continue; }
-    out.push({ team: str(r.team_code), name: str(r.name), gp: num(r.games_played), w: num(r.wins), l: num(r.losses), pts: num(r.points), conference });
+    out.push({ team: str(r.team_code), teamId: str(r.team_id), name: str(r.name), gp: num(r.games_played), w: num(r.wins), l: num(r.losses), pts: num(r.points), conference });
   }
   return out;
 }

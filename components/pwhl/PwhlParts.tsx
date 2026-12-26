@@ -1,54 +1,54 @@
-import type { FormRow, StandingRow, Upcoming } from '@/lib/pwhl';
+import { img } from '@/lib/img';
+import { teamLogo, type FormRow, type StandingRow, type Upcoming } from '@/lib/pwhl';
 
 // Shared pieces of the PWHL pilot pages (/pwhl in English, /cesky-v-pwhl in
-// Czech): a form list, standings and upcoming games. No team logos (we have
-// none licensed): team names in text.
+// Czech): a form list, standings and upcoming games. Photos and logos come
+// from the league's own assets (as NHL headshots come from NHL.com).
 
 const MONO = { fontFamily: 'var(--font-geist-mono), ui-monospace, monospace' } as const;
 const CARD = { background: 'var(--bg-card)', borderColor: 'var(--border-soft)' } as const;
 
 export type FormLabels = {
-  locale: string; gamesShort: string; minPerPoint: string; vsLeague: (x: string) => string;
+  // "4+2 v 5 zápasech", "23,2 minuty na bod": plain words, no table headers.
+  games: (r: FormRow) => string; minutes: (r: FormRow) => string | null;
   pos: (isD: boolean) => string; empty: string;
 };
 
-const dec = (n: number, locale: string) => n.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// A team's logo, 50×50 from the league's assets.
+export function Logo({ teamId, size = 16 }: { teamId: string; size?: number }) {
+  const src = teamLogo(teamId);
+  if (!src) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={img(src, size)} alt="" width={size} height={size} className="shrink-0" style={{ width: size, height: size, objectFit: 'contain' }} loading="lazy" />;
+}
 
-// Points in each of the last five games as small bars, a zero as a stub.
-function Bars({ series }: { series: number[] }) {
-  const max = Math.max(1, ...series);
+function Photo({ src, name }: { src: string | null; name: string }) {
   return (
-    <span className="flex h-[22px] items-end gap-[2px]" aria-hidden>
-      {series.map((v, i) => (
-        <i key={i} className="block w-[6px] rounded-sm" style={{ height: 4 + 18 * v / max, background: v ? 'var(--heat)' : 'var(--border-soft)' }} />
-      ))}
+    <span className="inline-flex h-11 w-11 shrink-0 overflow-hidden rounded-full" style={{ background: 'var(--bg-hover)' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {src && <img src={img(src, 44)} alt={name} width={44} height={44} className="h-full w-full object-cover object-top" loading="lazy" />}
     </span>
   );
 }
 
-export function FormList({ rows, teams, leagueMpp, l }: { rows: FormRow[]; teams: Map<string, string>; leagueMpp: number | null; l: FormLabels }) {
+export function FormList({ rows, teams, l }: { rows: FormRow[]; teams: Map<string, string>; l: FormLabels }) {
   if (!rows.length) return <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{l.empty}</p>;
   return (
     <ol className="rounded-xl border px-3" style={CARD}>
       {rows.map((r, i) => {
-        const factor = r.minPerPoint && leagueMpp ? leagueMpp / r.minPerPoint : null;
+        const minutes = l.minutes(r);
         return (
-          <li key={r.id} className="grid items-center gap-1.5 border-t py-2.5 first:border-t-0"
-            style={{ gridTemplateColumns: '16px minmax(0,1fr) 38px 40px 56px', borderColor: 'var(--border-soft)' }}>
-            <span className="text-xs" style={{ ...MONO, color: 'var(--text-muted)' }}>{i + 1}</span>
-            <span className="min-w-0">
-              <b className="block truncate text-sm" style={{ color: 'var(--text-bright)' }}>{r.name}</b>
-              <span className="block truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>{teams.get(r.team) ?? r.team} · {l.pos(r.isD)}</span>
-            </span>
-            <span>
-              <b className="block text-sm" style={{ color: 'var(--text-bright)' }}>{r.g}+{r.a}</b>
-              <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>{r.gp} {l.gamesShort}</span>
-            </span>
-            <Bars series={r.series} />
-            <span className="text-right">
-              <b className="block text-sm" style={{ ...MONO, color: 'var(--text-bright)' }}>{r.minPerPoint ? dec(r.minPerPoint, l.locale) : '–'}</b>
-              <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>{l.minPerPoint}</span>
-              {factor && <span className="block text-[10px]" style={{ color: factor >= 1 ? 'var(--heat)' : 'var(--text-muted)' }}>{l.vsLeague(dec(factor, l.locale))}</span>}
+          <li key={r.id} className="flex items-center gap-3 border-t py-3 first:border-t-0" style={{ borderColor: 'var(--border-soft)' }}>
+            <span className="w-8 shrink-0 text-center text-2xl font-bold" style={{ ...MONO, color: i < 3 ? 'var(--heat)' : 'var(--text-bright)' }}>{i + 1}</span>
+            <Photo src={r.photo} name={r.name} />
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <b className="truncate text-[15px]" style={{ color: 'var(--text-bright)' }}>{r.name}</b>
+              <span className="text-sm" style={{ color: 'var(--text-bright)' }}>
+                {l.games(r)}{minutes && <span style={{ color: 'var(--heat)' }}> · {minutes}</span>}
+              </span>
+              <span className="flex min-w-0 items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <Logo teamId={r.teamId} size={14} /><span className="truncate">{teams.get(r.team) ?? r.team} · {l.pos(r.isD)}</span>
+              </span>
             </span>
           </li>
         );
@@ -57,7 +57,7 @@ export function FormList({ rows, teams, leagueMpp, l }: { rows: FormRow[]; teams
   );
 }
 
-export function Standings({ rows, l }: { rows: StandingRow[]; l: { team: string; gp: string; wl: string; pts: string } }) {
+export function Standings({ rows, l }: { rows: StandingRow[]; l: { gp: string; wl: string; pts: string } }) {
   const conferences = [...new Set(rows.map(r => r.conference))];
   const grid = { gridTemplateColumns: '18px minmax(0,1fr) 28px 44px 32px' } as const;
   return (
@@ -68,9 +68,9 @@ export function Standings({ rows, l }: { rows: StandingRow[]; l: { team: string;
             <span /><span>{c.toUpperCase()}</span><span>{l.gp}</span><span>{l.wl}</span><span className="text-right">{l.pts}</span>
           </div>
           {rows.filter(r => r.conference === c).map((r, i) => (
-            <div key={r.team} className="grid gap-2 border-t py-2 text-sm" style={{ ...grid, borderColor: 'var(--border-soft)', color: 'var(--text)' }}>
+            <div key={r.team} className="grid items-center gap-2 border-t py-2 text-sm" style={{ ...grid, borderColor: 'var(--border-soft)', color: 'var(--text)' }}>
               <span style={{ color: 'var(--text-muted)' }}>{i + 1}</span>
-              <b className="truncate" style={{ color: 'var(--text-bright)' }}>{r.name}</b>
+              <b className="flex min-w-0 items-center gap-2" style={{ color: 'var(--text-bright)' }}><Logo teamId={r.teamId} size={18} /><span className="truncate">{r.name}</span></b>
               <span>{r.gp}</span><span>{r.w}-{r.l}</span>
               <b className="text-right" style={{ color: 'var(--text-bright)' }}>{r.pts}</b>
             </div>
@@ -88,7 +88,11 @@ export function UpcomingCard({ g, when, derby }: { g: Upcoming; when: string; de
       <span className="text-[10px] font-bold" style={{ ...MONO, color: g.derby ? 'var(--heat)' : 'var(--text-muted)', letterSpacing: 1.1 }}>
         {g.derby && derby ? `${derby} · ` : ''}{when}
       </span>
-      <span className="text-sm font-bold" style={{ color: 'var(--text-bright)' }}>{g.awayName} @ {g.homeName}</span>
+      <span className="flex flex-wrap items-center gap-1.5 text-sm font-bold" style={{ color: 'var(--text-bright)' }}>
+        <Logo teamId={g.awayId} size={20} />{g.awayName}
+        <span style={{ color: 'var(--text-muted)' }}>@</span>
+        <Logo teamId={g.homeId} size={20} />{g.homeName}
+      </span>
       <span className="text-xs" style={{ color: 'var(--text)' }}>
         {g.awayPlayers.length > 0 && <>{g.away}: <b style={{ color: 'var(--text-bright)' }}>{g.awayPlayers.join(', ')}</b></>}
         {g.awayPlayers.length > 0 && g.homePlayers.length > 0 && ' · '}
